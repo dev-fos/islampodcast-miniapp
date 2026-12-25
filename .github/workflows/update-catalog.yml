@@ -1,0 +1,92 @@
+name: تحديث الكتالوج اليومي
+
+on:
+  schedule:
+    # كل يوم 03:17 UTC (06:17 بتوقيت السعودية)
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+    inputs:
+      fresh:
+        description: 'إعادة بناء كاملة (تنزيل كل ملفات XML والخلاصات من جديد)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-catalog
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: تنزيل المستودع
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: تجهيز Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+
+      - name: فحص سلامة الكتالوج الحالي
+        run: node scripts/check-catalog.mjs
+
+      - name: بناء الكتالوج وتحديث ما تغيّر
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FRESH: ${{ inputs.fresh }}
+        run: |
+          if [ "$FRESH" = "true" ]; then
+            node scripts/build-catalog.mjs --fresh
+          else
+            node scripts/build-catalog.mjs
+          fi
+
+      - name: ملخص المزامنة في مخرجات التشغيل
+        if: always()
+        run: node scripts/sync-summary.mjs
+
+      - name: حفظ التغييرات في المستودع
+        env:
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog.json search-index.json sync-report.json
+          if git diff --cached --quiet; then
+            echo "لا تغييرات في الكتالوج."
+            exit 0
+          fi
+          CHANGED=$(node -e "console.log(require('./sync-report.json').changed)")
+          if [ "$CHANGED" != "true" ]; then
+            echo "تقرير المزامنة فقط تغيّر (لا تغييرات في المحتوى) — لا حاجة لدفع يعيد النشر."
+            exit 0
+          fi
+          node scripts/check-catalog.mjs
+          git commit -m "chore(catalog): تحديث تلقائي للكتالوج $(date -u +%F)"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:$BRANCH"; then
+              exit 0
+            fi
+            echo "فشل الدفع (محاولة $attempt) — إعادة المزامنة مع الفرع البعيد"
+            git pull --rebase --autostash origin "$BRANCH"
+            sleep $((attempt * 5))
+          done
+          echo "::error::تعذّر دفع تحديث الكتالوج بعد 3 محاولات"
+          exit 1
+
+      - name: رفع تقرير المزامنة
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: sync-report
+          path: sync-report.json
+          if-no-files-found: ignore
+
+      - name: إخفاق الجري عند وجود مصادر فشلت
+        if: always()
+        run: |
+          node -e "const r=require('./sync-report.json'); const n=(r.failed||[]).length; console.log('failed='+n); process.exit(n?1:0)"

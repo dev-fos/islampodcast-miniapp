@@ -1,0 +1,42 @@
+name: فحص الجودة
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['18', '22']
+    steps:
+      - name: تنزيل المستودع
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: تجهيز Node ${{ matrix.node }}
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: فحص صياغة JavaScript
+        run: |
+          node --check app.js
+          node --check rss.js
+          node --check theme.js
+          node --check serve.mjs
+          node --check scripts/build-catalog.mjs
+          node --check scripts/check-catalog.mjs
+          node --check scripts/sync-summary.mjs
+
+      - name: فحص سلامة الكتالوج والتقرير
+        run: node scripts/check-catalog.mjs
+
+      - name: اختبارات الوحدة والتكامل
+        run: npm test
