@@ -1579,6 +1579,7 @@
     return '<header class="pl-head">' +
       '<div class="pl-kicker">' + opts.kickerHtml + '</div>' +
       '<h1 class="pl-title" id="playlistTitle">' + esc(opts.title) + '</h1>' +
+      '<p class="pl-desc" id="playlistDesc" hidden></p>' +
       '<div class="pl-meta-row">' + opts.chipsHtml + '</div>' +
       '<div class="pl-actions">' + actions + '</div>' +
     '</header>';
@@ -1650,6 +1651,14 @@
     loadEpisodes(epState, token);
   }
 
+  function syncPlaylistDescription(epState) {
+    var el = document.getElementById('playlistDesc');
+    if (!el) return;
+    var desc = epState ? String(epState.description || '').trim() : '';
+    el.textContent = desc;
+    el.hidden = !desc;
+  }
+
   function syncPlaylistPageLink(epState) {
     var a = $('#playlistPageLink');
     if (!a) return;
@@ -1669,6 +1678,7 @@
       if (token !== state.routeToken || state.episodes !== epState) return;
       epState.items = parsed.items;
       epState.link = parsed.link || '';
+      epState.description = parsed.description || '';
       epState.status = 'ready';
       epState.error = null;
       var box = $('#episodes');
@@ -1676,6 +1686,7 @@
       box.innerHTML = episodesListHtml(epState);
       var playAll = $('#playAllBtn');
       if (playAll) playAll.disabled = false;
+      syncPlaylistDescription(epState);
       syncPlaylistPageLink(epState);
       syncEpisodeHighlight();
       applyPendingEpisode(epState);
@@ -1684,6 +1695,8 @@
       epState.status = 'error';
       epState.error = err;
       epState.link = '';
+      epState.description = '';
+      syncPlaylistDescription(epState);
       syncPlaylistPageLink(epState);
       var box = $('#episodes');
       if (!box) return;

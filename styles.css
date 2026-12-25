@@ -396,6 +396,7 @@ body.sheet-open .view { padding-bottom: 40px; }
 }
 .pl-kicker { font-size: .82rem; font-weight: 600; color: var(--gold); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .pl-title { font-size: clamp(1.3rem, 4.4vw, 1.85rem); font-weight: 700; line-height: 1.5; color: var(--text); text-wrap: balance; }
+.pl-desc { margin-top: 6px; font-size: .9rem; line-height: 1.85; color: var(--text-2); overflow-wrap: anywhere; text-wrap: pretty; }
 .pl-meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; background: var(--surface-3); color: var(--text-2); font-size: .82rem; font-weight: 500; }
 .chip .icon { width: 15px; height: 15px; color: var(--gold); }

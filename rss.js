@@ -211,7 +211,7 @@
     }
     if (perr && perr.length && !items.length) throw new Error('تعذّر قراءة ملف القائمة (XML غير صالح)');
 
-    var descEl2 = channel.getElementsByTagName('description')[0] || null;
+    var descEl2 = directChild(channel, 'description') || firstByTagNs(channel, 'itunes', 'summary');
     // رابط صفحة قائمة التشغيل في المصدر (الوسم <link> المباشر داخل channel وليس رابط الصورة)
     var channelLink = normalizeUrl(resolveHttpUrl(textOf(directChild(channel, 'link')), base));
     return {
