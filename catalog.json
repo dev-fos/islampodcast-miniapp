@@ -1,20 +1,20 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-25T18:08:13.326Z",
+  "generatedAt": "2026-12-25T19:02:40.529Z",
   "source": {
     "repo": "dev-fos/islampodcast",
     "branch": "main",
     "url": "https://github.com/dev-fos/islampodcast",
     "license": "MIT",
     "channelUrl": "https://t.me/islampodcast1",
-    "treeSha": "799ea6d061e9b90693503d7deb2e5235ab2d4597",
+    "treeSha": "c48d502ceeaebc35db97b8051ef60ea314231b42",
     "opmlSha": "df793d00aa45be939538b877f9128ed845b70ee2"
   },
   "stats": {
     "sheikhs": 16,
-    "sheikhPlaylists": 634,
-    "sheikhEpisodes": 17402,
-    "sheikhDurationSec": 29034190,
+    "sheikhPlaylists": 801,
+    "sheikhEpisodes": 20369,
+    "sheikhDurationSec": 41553314,
     "quranReaders": 14,
     "quranSurahs": 1511
   },
@@ -6424,40 +6424,2058 @@
       "imageSource": "https://github.com/dev-fos/islampodcast/blob/main/صالح-العصيمي/alosyme.jpg",
       "children": [
         {
-          "type": "playlist",
-          "kind": "feed",
-          "id": "صالح-العصيمي/برنامج-تيسير-العلم-1431.xml",
-          "title": "برنامج تيسير العلم 1431",
-          "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
-          "sha": "f40ae78c617bf9f42aa97291175cc97796d2c665",
-          "episodeCount": 40,
-          "durationSec": 218551
+          "type": "category",
+          "id": "folder:صالح-العصيمي/التعليم-المستمر",
+          "name": "التعليم المستمر",
+          "children": [
+            {
+              "type": "category",
+              "id": "folder:صالح-العصيمي/التعليم-المستمر/أيام-علمية",
+              "name": "أيام علمية",
+              "children": [
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/أيام-علمية/الأيام-العلمية.xml",
+                  "title": "الأيام العلمية",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "cb6666e21b45619efdf4cf2a5470842d84210d45",
+                  "episodeCount": 12,
+                  "durationSec": 50630
+                }
+              ],
+              "counts": {
+                "playlists": 1,
+                "episodes": 12,
+                "durationSec": 50630
+              }
+            },
+            {
+              "type": "category",
+              "id": "folder:صالح-العصيمي/التعليم-المستمر/برنامج-أساس-العلم",
+              "name": "برنامج أساس العلم",
+              "children": [
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-أساس-العلم/برنامج-أساس-العلم-في-سنته-الأولى-(الدمام).xml",
+                  "title": "برنامج أساس العلم في سنته الأولى (الدمام)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "e42f5afd8a9eca98c2cdec090e15248cda20a088",
+                  "episodeCount": 18,
+                  "durationSec": 116249
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-أساس-العلم/برنامج-أساس-العلم-في-سنته-الثانية-(البكيرية).xml",
+                  "title": "برنامج أساس العلم في سنته الثانية (البكيرية)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "74e93f608ecc61b754b1bbdd599c69f518d9af0a",
+                  "episodeCount": 17,
+                  "durationSec": 106697
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-أساس-العلم/برنامج-أساس-العلم-في-سنته-الثالثة-(جده).xml",
+                  "title": "برنامج أساس العلم في سنته الثالثة (جده)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "46e39f72f42f49b226e8f843550fbe2c406e8e26",
+                  "episodeCount": 15,
+                  "durationSec": 93338
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-أساس-العلم/برنامج-أساس-العلم-في-سنته-الرابعة-(خميس-مشيط).xml",
+                  "title": "برنامج أساس العلم في سنته الرابعة (خميس مشيط)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "e148101c9fb9aa230038da6587c2558e723277c0",
+                  "episodeCount": 20,
+                  "durationSec": 131076
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-أساس-العلم/برنامج-أساس-العلم-في-سنته-الخامسة-(حائل).xml",
+                  "title": "برنامج أساس العلم في سنته الخامسة (حائل)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "e289060b6e0962bbf2622ac18a1df4d2377a5c5e",
+                  "episodeCount": 22,
+                  "durationSec": 127652
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-أساس-العلم/برنامج-أساس-العلم-في-سنته-السادسة-(الأحساء).xml",
+                  "title": "برنامج أساس العلم في سنته السادسة (الأحساء)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "b89024329bb5e69b5af132d450d1b312cdc39067",
+                  "episodeCount": 22,
+                  "durationSec": 123939
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-أساس-العلم/برنامج-أساس-العلم-في-سنته-السادسة-(الكويت).xml",
+                  "title": "برنامج أساس العلم في سنته السادسة (الكويت)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "c6e36ef9c2ae0ac0bf78eb8d59e5ef7562b6125e",
+                  "episodeCount": 19,
+                  "durationSec": 113024
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-أساس-العلم/برنامج-أساس-العلم-في-سنته-السادسة-(تبوك).xml",
+                  "title": "برنامج أساس العلم في سنته السادسة (تبوك)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "b862cc36131302acf78d478a01ac4b00498911af",
+                  "episodeCount": 17,
+                  "durationSec": 105126
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-أساس-العلم/برنامج-أساس-العلم-في-سنته-السابعة-(عرعر).xml",
+                  "title": "برنامج أساس العلم في سنته السابعة (عرعر)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "937d9ad26352ef10c3d4e2ecfa25dd549fc0d25e",
+                  "episodeCount": 18,
+                  "durationSec": 120200
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-أساس-العلم/برنامج-أساس-العلم-في-سنته-الثامنة-(نجران).xml",
+                  "title": "برنامج أساس العلم في سنته الثامنة (نجران)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "782f847d4b73cfa4dd3a83d973732f8ecafdc105",
+                  "episodeCount": 19,
+                  "durationSec": 111865
+                }
+              ],
+              "counts": {
+                "playlists": 10,
+                "episodes": 187,
+                "durationSec": 1149166
+              }
+            },
+            {
+              "type": "category",
+              "id": "folder:صالح-العصيمي/التعليم-المستمر/برنامج-أصول-العلم-١-المستوى-الأول",
+              "name": "برنامج أصول العلم ١ المستوى الأول",
+              "children": [
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-أصول-العلم-١-المستوى-الأول/أصول-العلم-في-سنته-الأولى-1433-1434-(الرياض).xml",
+                  "title": "أصول العلم في سنته الأولى 1433-1434 (الرياض)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "3f1afe9579c3e795a668465cbb9573bd68edef7a",
+                  "episodeCount": 23,
+                  "durationSec": 174380
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-أصول-العلم-١-المستوى-الأول/أصول-العلم-في-سنته-الثانية-1434-1435-(شبرا).xml",
+                  "title": "أصول العلم في سنته الثانية 1434-1435 (شبرا)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "7b0960d7490f26bb00c56b5cf8de76c9b4e0cc74",
+                  "episodeCount": 28,
+                  "durationSec": 177936
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-أصول-العلم-١-المستوى-الأول/أصول-العلم-في-سنته-الثالثة-1435-1436-(الرياض).xml",
+                  "title": "أصول العلم في سنته الثالثة 1435-1436 (الرياض)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "bb29e76c03b71ea47e541826eed6e67e56479802",
+                  "episodeCount": 21,
+                  "durationSec": 129386
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-أصول-العلم-١-المستوى-الأول/أصول-العلم-في-سنته-الرابعة-1436-1437-(الرياض).xml",
+                  "title": "أصول العلم في سنته الرابعة 1436-1437 (الرياض)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "8bf5449f7f68f0c540b0e02da44943949c26293c",
+                  "episodeCount": 35,
+                  "durationSec": 207971
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-أصول-العلم-١-المستوى-الأول/أصول-العلم-في-سنته-الخامسة-1437-1438-(الخبر).xml",
+                  "title": "أصول العلم في سنته الخامسة 1437-1438 (الخبر)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "07b612026a496435d2ebfcd47efe1448e6c584f7",
+                  "episodeCount": 31,
+                  "durationSec": 166684
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-أصول-العلم-١-المستوى-الأول/أصول-العلم-في-سنته-السادسة-1438-1439-(عرعر).xml",
+                  "title": "أصول العلم في سنته السادسة 1438-1439 (عرعر)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "c1694fcea3630a3ddfa984649104683740d9cf65",
+                  "episodeCount": 4,
+                  "durationSec": 19446
+                }
+              ],
+              "counts": {
+                "playlists": 6,
+                "episodes": 142,
+                "durationSec": 875803
+              }
+            },
+            {
+              "type": "category",
+              "id": "folder:صالح-العصيمي/التعليم-المستمر/برنامج-أصول-العلم-٢-المستوى-الثاني",
+              "name": "برنامج أصول العلم ٢ المستوى الثاني",
+              "children": [
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-أصول-العلم-٢-المستوى-الثاني/برنامج-أصول-العلم-(المستوى-الثاني).xml",
+                  "title": "برنامج أصول العلم (المستوى الثاني)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "b2b4c8a539aacc3210d0e9ebb6a139d87c09bc39",
+                  "episodeCount": 39,
+                  "durationSec": 199491
+                }
+              ],
+              "counts": {
+                "playlists": 1,
+                "episodes": 39,
+                "durationSec": 199491
+              }
+            },
+            {
+              "type": "category",
+              "id": "folder:صالح-العصيمي/التعليم-المستمر/برنامج-أصول-العلم-٣-المستوى-الثالث",
+              "name": "برنامج أصول العلم ٣ المستوى الثالث",
+              "children": [
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-أصول-العلم-٣-المستوى-الثالث/دروس-(منهج-السالكين-وتوضيح-الفقه-في-الدين).xml",
+                  "title": "دروس (منهج السالكين وتوضيح الفقه في الدين)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "dee7ccd98d2e2703bfbc530e191fd20234eb3082",
+                  "episodeCount": 24,
+                  "durationSec": 152600
+                }
+              ],
+              "counts": {
+                "playlists": 1,
+                "episodes": 24,
+                "durationSec": 152600
+              }
+            },
+            {
+              "type": "category",
+              "id": "folder:صالح-العصيمي/التعليم-المستمر/برنامج-أصول-العلم-4-المستوى-الرابع",
+              "name": "برنامج أصول العلم 4 المستوى الرابع",
+              "children": [
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-أصول-العلم-4-المستوى-الرابع/شرح-(عمدة-الأحكام)-للمقدسي.xml",
+                  "title": "شرح (عمدة الأحكام) للمقدسي",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "e59546d00447efdb102e0e39aaf7f9c50959a90b",
+                  "episodeCount": 15,
+                  "durationSec": 82664
+                }
+              ],
+              "counts": {
+                "playlists": 1,
+                "episodes": 15,
+                "durationSec": 82664
+              }
+            },
+            {
+              "type": "category",
+              "id": "folder:صالح-العصيمي/التعليم-المستمر/برنامج-البداية-في-علوم-الغاية",
+              "name": "برنامج البداية في علوم الغاية",
+              "children": [
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-البداية-في-علوم-الغاية/برنامج-البداية-في-علوم-الغاية-الأول.xml",
+                  "title": "برنامج البداية في علوم الغاية - الأول",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "d553fda878a8650390f18dccf52c0a4e27d975fe",
+                  "episodeCount": 4,
+                  "durationSec": 24039
+                }
+              ],
+              "counts": {
+                "playlists": 1,
+                "episodes": 4,
+                "durationSec": 24039
+              }
+            },
+            {
+              "type": "category",
+              "id": "folder:صالح-العصيمي/التعليم-المستمر/برنامج-الدرس-الشهري",
+              "name": "برنامج الدرس الشهري",
+              "children": [
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-الدرس-الشهري/برنامج-الدرس-الشهري-بالدمام.xml",
+                  "title": "برنامج الدرس الشهري بالدمام",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "42a6daa8c833024a7638b87f46eb5c5c7a01cec6",
+                  "episodeCount": 10,
+                  "durationSec": 42816
+                }
+              ],
+              "counts": {
+                "playlists": 1,
+                "episodes": 10,
+                "durationSec": 42816
+              }
+            },
+            {
+              "type": "category",
+              "id": "folder:صالح-العصيمي/التعليم-المستمر/برنامج-الدرس-الواحد",
+              "name": "برنامج الدرس الواحد",
+              "children": [
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-الدرس-الواحد/برنامج-الدرس-الواحد-الأول-1423.xml",
+                  "title": "برنامج الدرس الواحد الأول 1423",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "bab9017efc9f362b700e07c80380cea6d4ed6e52",
+                  "episodeCount": 30,
+                  "durationSec": 103262
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-الدرس-الواحد/برنامج-الدرس-الواحد-الثاني-1424.xml",
+                  "title": "برنامج الدرس الواحد الثاني 1424",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "831276c4a8a08e87ad247de6493cf8b736cbec4c",
+                  "episodeCount": 30,
+                  "durationSec": 140523
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-الدرس-الواحد/برنامج-الدرس-الواحد-الثالث-1425.xml",
+                  "title": "برنامج الدرس الواحد الثالث 1425",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "9dfa008517450b0f16d8ffff446b2b3427345ec8",
+                  "episodeCount": 30,
+                  "durationSec": 166409
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-الدرس-الواحد/برنامج-الدرس-الواحد-الرابع-1426.xml",
+                  "title": "برنامج الدرس الواحد الرابع 1426",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "c612d229a6d956a71e5ce3fcacb6b47563142d62",
+                  "episodeCount": 31,
+                  "durationSec": 167792
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-الدرس-الواحد/برنامج-الدرس-الواحد-الخامس-1427.xml",
+                  "title": "برنامج الدرس الواحد الخامس 1427",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "8da59a4a7514b43e59d30b34cbaf7fa552079627",
+                  "episodeCount": 32,
+                  "durationSec": 177077
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-الدرس-الواحد/برنامج-الدرس-الواحد-السادس-1428.xml",
+                  "title": "برنامج الدرس الواحد السادس 1428",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "ed1c062328d1a9a8a5a280b76c231edbb546a7dd",
+                  "episodeCount": 31,
+                  "durationSec": 153129
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-الدرس-الواحد/برنامج-الدرس-الواحد-السابع-1429.xml",
+                  "title": "برنامج الدرس الواحد السابع 1429",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "464dc80689e35f189898b7fc9eb822ee3ec9d006",
+                  "episodeCount": 32,
+                  "durationSec": 173931
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-الدرس-الواحد/برنامج-الدرس-الواحد-الثامن-1430.xml",
+                  "title": "برنامج الدرس الواحد الثامن 1430",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "d3fc436dde1de9e3df4e0a00aa9e990f04c128a7",
+                  "episodeCount": 32,
+                  "durationSec": 181673
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-الدرس-الواحد/برنامج-الدرس-الواحد-التاسع-1431.xml",
+                  "title": "برنامج الدرس الواحد التاسع 1431",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "392158eb178395cf89030f0031bf45004016dd82",
+                  "episodeCount": 32,
+                  "durationSec": 189152
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-الدرس-الواحد/برنامج-الدرس-الواحد-العاشر-1432.xml",
+                  "title": "برنامج الدرس الواحد العاشر 1432",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "ac3063be61bd16262e8d3ccb9bcd62ff178b7bb4",
+                  "episodeCount": 30,
+                  "durationSec": 178299
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-الدرس-الواحد/برنامج-الدرس-الواحد-الحادي-عشر-1433.xml",
+                  "title": "برنامج الدرس الواحد الحادي عشر 1433",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "fd88c14c9d02681ebff55eb80ff85e052e40c6ef",
+                  "episodeCount": 2,
+                  "durationSec": 12119
+                }
+              ],
+              "counts": {
+                "playlists": 11,
+                "episodes": 312,
+                "durationSec": 1643366
+              }
+            },
+            {
+              "type": "category",
+              "id": "folder:صالح-العصيمي/التعليم-المستمر/برنامج-السرد-المجود",
+              "name": "برنامج السرد المجود",
+              "children": [
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-السرد-المجود/السرد-المجود-الأول-1433-(موطأ-الإمام-مالك).xml",
+                  "title": "السرد المجود الأول 1433 (موطأ الإمام مالك)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "ec16edacd75b1fa8eb472445b6ab9a51264d6319",
+                  "episodeCount": 18,
+                  "durationSec": 116557
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-السرد-المجود/السرد-المجود-الثاني-1434-(سنن-ابن-ماجه).xml",
+                  "title": "السرد المجود الثاني 1434 (سنن ابن ماجه)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "982e707c4d8b311f78b0dab1b6d064741986c056",
+                  "episodeCount": 17,
+                  "durationSec": 111207
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-السرد-المجود/السرد-المجود-الثالث-1435-(سنن-النسائي).xml",
+                  "title": "السرد المجود الثالث 1435 (سنن النسائي)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "b8a3363238c716a917c5ae61ce40406c37b70efc",
+                  "episodeCount": 15,
+                  "durationSec": 161822
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-السرد-المجود/السرد-المجود-الرابع-1436-(سنن-الترمذي).xml",
+                  "title": "السرد المجود الرابع 1436 (سنن الترمذي)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "34e514ebe2819dbcabad59dc64cffae832319802",
+                  "episodeCount": 18,
+                  "durationSec": 175486
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-السرد-المجود/السرد-المجود-الخامس-1437-(سنن-أبي-داود).xml",
+                  "title": "السرد المجود الخامس 1437 (سنن أبي داود)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "52f69ce3e42859ae01f747eb60f814bcc9148176",
+                  "episodeCount": 17,
+                  "durationSec": 164492
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-السرد-المجود/السرد-المجود-السادس-1439-(صحيح-مسلم).xml",
+                  "title": "السرد المجود السادس 1439 (صحيح مسلم)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "083fb142f4ddce5b26ac67b1df7ad7e7f79ffe8c",
+                  "episodeCount": 17,
+                  "durationSec": 165016
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-السرد-المجود/السرد-المجود-السابع-1440-(صحيح-البخاري).xml",
+                  "title": "السرد المجود السابع 1440 (صحيح البخاري)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "7c8e8084fcb6327098abafe7363b8b5cae7aa912",
+                  "episodeCount": 32,
+                  "durationSec": 211076
+                }
+              ],
+              "counts": {
+                "playlists": 7,
+                "episodes": 134,
+                "durationSec": 1105656
+              }
+            },
+            {
+              "type": "category",
+              "id": "folder:صالح-العصيمي/التعليم-المستمر/برنامج-الكتاب-الواحد",
+              "name": "برنامج الكتاب الواحد",
+              "children": [
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-الكتاب-الواحد/برنامج-الكتاب-الواحد-(كتاب-فتح-المجيد-شرح-كتاب-التوحيد).xml",
+                  "title": "برنامج الكتاب الواحد (كتاب فتح المجيد شرح كتاب التوحيد)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "a042b06783a0e14e19e6cd98fb9a556048cca073",
+                  "episodeCount": 42,
+                  "durationSec": 288489
+                }
+              ],
+              "counts": {
+                "playlists": 1,
+                "episodes": 42,
+                "durationSec": 288489
+              }
+            },
+            {
+              "type": "category",
+              "id": "folder:صالح-العصيمي/التعليم-المستمر/برنامج-اليوم-الواحد",
+              "name": "برنامج اليوم الواحد",
+              "children": [
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-اليوم-الواحد/برنامج-(اليوم-الواحد)-الأول-1425.xml",
+                  "title": "برنامج (اليوم الواحد) الأول 1425",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "bb73ca5cfb933b0ce52674f295e6c36ce0f9c95b",
+                  "episodeCount": 14,
+                  "durationSec": 90802
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-اليوم-الواحد/برنامج-(اليوم-الواحد)-الثاني-1426.xml",
+                  "title": "برنامج (اليوم الواحد) الثاني 1426",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "bf73091331b23ac5c31f47f32aa90b4429eeb954",
+                  "episodeCount": 24,
+                  "durationSec": 146678
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-اليوم-الواحد/برنامج-(اليوم-الواحد)-الثالث-1427.xml",
+                  "title": "برنامج (اليوم الواحد) الثالث 1427",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "847da0b07fc3e43dc1905b8211a2284b401ba221",
+                  "episodeCount": 13,
+                  "durationSec": 79421
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-اليوم-الواحد/برنامج-(اليوم-الواحد)-الرابع-1428.xml",
+                  "title": "برنامج (اليوم الواحد) الرابع 1428",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "1ebf7d7917637e0f6801d8ef36047e8fee42a182",
+                  "episodeCount": 11,
+                  "durationSec": 62528
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-اليوم-الواحد/برنامج-(اليوم-الواحد)-الخامس-1429.xml",
+                  "title": "برنامج (اليوم الواحد) الخامس 1429",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "b47e2d4d2a77b52a554d2865fab2bb84754fe3e8",
+                  "episodeCount": 12,
+                  "durationSec": 65644
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-اليوم-الواحد/برنامج-(اليوم-الواحد)-السادس-1430.xml",
+                  "title": "برنامج (اليوم الواحد) السادس 1430",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "3ac3b66424d6ab70c3c8772674f355b57283032d",
+                  "episodeCount": 12,
+                  "durationSec": 103083
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-اليوم-الواحد/برنامج-(اليوم-الواحد)-الثامن-1432.xml",
+                  "title": "برنامج (اليوم الواحد) الثامن 1432",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "e5fc31bba22212d5ad470ffbf18c254a394d47d3",
+                  "episodeCount": 15,
+                  "durationSec": 113265
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-اليوم-الواحد/برنامج-(اليوم-الواحد)-التاسع-1433.xml",
+                  "title": "برنامج (اليوم الواحد) التاسع 1433",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "31fc1fda04a873e210d4154ad3cff56692d9fc82",
+                  "episodeCount": 22,
+                  "durationSec": 103192
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-اليوم-الواحد/برنامج-(اليوم-الواحد)-العاشر-1434.xml",
+                  "title": "برنامج (اليوم الواحد) العاشر 1434",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "ae631d11602663628e9f0a318da6124e20e6fd6f",
+                  "episodeCount": 16,
+                  "durationSec": 115057
+                }
+              ],
+              "counts": {
+                "playlists": 9,
+                "episodes": 139,
+                "durationSec": 879670
+              }
+            },
+            {
+              "type": "category",
+              "id": "folder:صالح-العصيمي/التعليم-المستمر/برنامج-تعليم-الحجاج",
+              "name": "برنامج تعليم الحجاج",
+              "children": [
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-تعليم-الحجاج/تعليم-الحجاج-بالمدينة-1433.xml",
+                  "title": "تعليم الحجاج بالمدينة 1433",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "adb95a1dc0cd2bf2a2404f45933bbd781d3d180b",
+                  "episodeCount": 3,
+                  "durationSec": 16210
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-تعليم-الحجاج/تعليم-الحجاج-بمكة-1433.xml",
+                  "title": "تعليم الحجاج بمكة 1433",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "bc24fcd067bea8199bccdaea6aeac940ba43bb05",
+                  "episodeCount": 10,
+                  "durationSec": 44373
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-تعليم-الحجاج/تعليم-الحجاج-بمكة-1434.xml",
+                  "title": "تعليم الحجاج بمكة 1434",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "ed3206774698bd06b09bddfd76d50af1af586441",
+                  "episodeCount": 15,
+                  "durationSec": 45379
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-تعليم-الحجاج/تعليم-الحجاج-بمكة-1435.xml",
+                  "title": "تعليم الحجاج بمكة 1435",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "8dd09dc5f3742cbb7ab4ba0eba845a170c8e926b",
+                  "episodeCount": 19,
+                  "durationSec": 68143
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-تعليم-الحجاج/تعليم-الحجاج-بمكة-1436.xml",
+                  "title": "تعليم الحجاج بمكة 1436",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "cdd6f0ca3a595f1dae319221669d3aa3e540a880",
+                  "episodeCount": 9,
+                  "durationSec": 48642
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-تعليم-الحجاج/تعليم-الحجاج-بمكة-1438.xml",
+                  "title": "تعليم الحجاج بمكة 1438",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "6a87ef2c7ca852c5f4409b8696ae1a6de17d8dd0",
+                  "episodeCount": 25,
+                  "durationSec": 85136
+                }
+              ],
+              "counts": {
+                "playlists": 6,
+                "episodes": 81,
+                "durationSec": 307883
+              }
+            },
+            {
+              "type": "category",
+              "id": "folder:صالح-العصيمي/التعليم-المستمر/برنامج-تيسير-العلم",
+              "name": "برنامج تيسير العلم",
+              "children": [
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-تيسير-العلم/برنامج-تيسير-العلم-1429.xml",
+                  "title": "برنامج تيسير العلم 1429",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "4e88b7f85f846323651b58fe6f214da0e0b63e28",
+                  "episodeCount": 7,
+                  "durationSec": 37365
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-تيسير-العلم/برنامج-تيسير-العلم-1430.xml",
+                  "title": "برنامج تيسير العلم 1430",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "60eeeca5306e6ad8a14f3ea3b2a198d1eea8a8bd",
+                  "episodeCount": 37,
+                  "durationSec": 206547
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-تيسير-العلم/برنامج-تيسير-العلم-1431.xml",
+                  "title": "برنامج تيسير العلم 1431",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "45d4e37d40ba50b53b963ca126f197b3b92c431d",
+                  "episodeCount": 40,
+                  "durationSec": 208520
+                }
+              ],
+              "counts": {
+                "playlists": 3,
+                "episodes": 84,
+                "durationSec": 452432
+              }
+            },
+            {
+              "type": "category",
+              "id": "folder:صالح-العصيمي/التعليم-المستمر/برنامج-جمل-العلم",
+              "name": "برنامج جمل العلم",
+              "children": [
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-جمل-العلم/برنامج-جمل-العلم-السنة-الأولى-(المدينة-المنورة).xml",
+                  "title": "برنامج جمل العلم - السنة الأولى (المدينة المنورة)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "8c49d738048a487f1623b8e7e7c5561f53a11b77",
+                  "episodeCount": 12,
+                  "durationSec": 44919
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-جمل-العلم/برنامج-جمل-العلم-السنة-الأولى-(دولة-الكويت).xml",
+                  "title": "برنامج جمل العلم - السنة الأولى (دولة الكويت)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "4a7d37c2dbddd710cefbb5d58d84719b65f76f2c",
+                  "episodeCount": 12,
+                  "durationSec": 53995
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-جمل-العلم/برنامج-جمل-العلم-السنة-الثانية-(دولة-قطر).xml",
+                  "title": "برنامج جمل العلم - السنة الثانية (دولة قطر)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "aa4ac1f75b9f9641db955b5b5143b08177d64ba3",
+                  "episodeCount": 11,
+                  "durationSec": 59748
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-جمل-العلم/برنامج-جمل-العلم-السنة-الثالثة-(الإمارات).xml",
+                  "title": "برنامج جمل العلم - السنة الثالثة (الإمارات)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "a3228a5b77730791afbcf84164e59e62840c261c",
+                  "episodeCount": 11,
+                  "durationSec": 49791
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-جمل-العلم/برنامج-جمل-العلم-السنة-الثالثة-(دولة-البحرين).xml",
+                  "title": "برنامج جمل العلم - السنة الثالثة (دولة البحرين)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "7fc675b01e1e362f90dfe50b3e14269bb702b4d5",
+                  "episodeCount": 14,
+                  "durationSec": 62735
+                }
+              ],
+              "counts": {
+                "playlists": 5,
+                "episodes": 60,
+                "durationSec": 271188
+              }
+            },
+            {
+              "type": "category",
+              "id": "folder:صالح-العصيمي/التعليم-المستمر/برنامج-رؤوس-العلم",
+              "name": "برنامج رؤوس العلم",
+              "children": [
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-رؤوس-العلم/برنامج-رؤوس-العلم-في-سنته-الثانية-1439.xml",
+                  "title": "برنامج رؤوس العلم في سنته الثانية 1439",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "af1e6326556cd8a0fab3aa4e56a614192370fe97",
+                  "episodeCount": 5,
+                  "durationSec": 21622
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-رؤوس-العلم/رؤوس-العلم-في-سنته-الأولى-1438.xml",
+                  "title": "رؤوس العلم في سنته الأولى 1438",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "61f3178e72ba44a92a3083c3fb616609b24a0a89",
+                  "episodeCount": 5,
+                  "durationSec": 23732
+                }
+              ],
+              "counts": {
+                "playlists": 2,
+                "episodes": 10,
+                "durationSec": 45354
+              }
+            },
+            {
+              "type": "category",
+              "id": "folder:صالح-العصيمي/التعليم-المستمر/برنامج-سرد-المطولات",
+              "name": "برنامج سرد المطولات",
+              "children": [
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-سرد-المطولات/برنامج-سرد-المطولات-السنة-الأولى-(الدرر-السنية).xml",
+                  "title": "برنامج سرد المطولات - السنة الأولى (الدرر السنية)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "2530964311a14060e2ff0930022828ba259af46f",
+                  "episodeCount": 14,
+                  "durationSec": 118517
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-سرد-المطولات/برنامج-سرد-المطولات-السنة-الثانية-(الدرر-السنية).xml",
+                  "title": "برنامج سرد المطولات - السنة الثانية (الدرر السنية)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "1c70ad6acdc1a6edf3ef04c17fec9c2ad0b84470",
+                  "episodeCount": 10,
+                  "durationSec": 49494
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-سرد-المطولات/برنامج-سرد-المطولات-السنة-الثالثة-(الدرر-السنية).xml",
+                  "title": "برنامج سرد المطولات - السنة الثالثة (الدرر السنية)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "a45b1e8c2cf26e7b8bfd3d409b5992a6fbf12774",
+                  "episodeCount": 15,
+                  "durationSec": 90958
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-سرد-المطولات/برنامج-سرد-المطولات-السنة-الرابعة-(الدرر-السنية).xml",
+                  "title": "برنامج سرد المطولات - السنة الرابعة (الدرر السنية)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "5678f16046d64ed6755bd4ca9087d6c5655e4337",
+                  "episodeCount": 14,
+                  "durationSec": 75592
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-سرد-المطولات/برنامج-سرد-المطولات-السنة-الخامسة-(الدرر-السنية).xml",
+                  "title": "برنامج سرد المطولات - السنة الخامسة (الدرر السنية)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "a5c45207b917c899a557e99234fb8e129b1a1a69",
+                  "episodeCount": 16,
+                  "durationSec": 100777
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-سرد-المطولات/برنامج-سرد-المطولات-السنة-السادسة-(الدرر-السنية).xml",
+                  "title": "برنامج سرد المطولات - السنة السادسة (الدرر السنية)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "feb6512afc247989fe7098d3c9acd35e7544d499",
+                  "episodeCount": 12,
+                  "durationSec": 85883
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-سرد-المطولات/برنامج-سرد-المطولات-السنة-السابعة-(الدرر-السنية).xml",
+                  "title": "برنامج سرد المطولات - السنة السابعة (الدرر السنية)",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "433ab6994cd895098b02a066187eabbaddadcc5d",
+                  "episodeCount": 8,
+                  "durationSec": 50299
+                }
+              ],
+              "counts": {
+                "playlists": 7,
+                "episodes": 89,
+                "durationSec": 571520
+              }
+            },
+            {
+              "type": "category",
+              "id": "folder:صالح-العصيمي/التعليم-المستمر/برنامج-مفاتيح-العلم",
+              "name": "برنامج مفاتيح العلم",
+              "children": [
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-مفاتيح-العلم/02-برنامج-مفاتيح-العلم-1431-1432-02-المدينة-الثانية-الدوادمي.xml",
+                  "title": "02 برنامج مفاتيح العلم - 1431-1432 - 02 المدينة الثانية؛ الدوادمي",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "b583af7c1d01b62f9a404532dc3dfb0c8da75d74",
+                  "episodeCount": 9,
+                  "durationSec": 43867
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-مفاتيح-العلم/03-برنامج-مفاتيح-العلم-1432-1433-03-المدينة-الثالثة-الخرج.xml",
+                  "title": "03 برنامج مفاتيح العلم - 1432-1433 - 03 المدينة الثالثة؛ الخرج",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "6cf38d85b1cff01b6b36608b766f53c491c7c447",
+                  "episodeCount": 10,
+                  "durationSec": 59818
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-مفاتيح-العلم/04-برنامج-مفاتيح-العلم-1432-1433-04-المدينة-الرابعة-مكة-المكرمة.xml",
+                  "title": "04 برنامج مفاتيح العلم - 1432-1433- 04 المدينة الرابعة؛ مكة المكرمة",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "344cb45a8296148c8f24b23258e2abf81f69764b",
+                  "episodeCount": 11,
+                  "durationSec": 62361
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-مفاتيح-العلم/05-برنامج-مفاتيح-العلم-1435-1436-05-المدينة-الخامسة-حوطة-بني-تميم.xml",
+                  "title": "05 برنامج مفاتيح العلم - 1435-1436 - 05 المدينة الخامسة؛ حوطة بني تميم",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "e4e9f7c882d6422f08824a41e5e013d6ac7d768b",
+                  "episodeCount": 9,
+                  "durationSec": 55624
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-مفاتيح-العلم/06-برنامج-مفاتيح-العلم-1437-1438-06-المدينة-السادسة-القويعية.xml",
+                  "title": "06 برنامج مفاتيح العلم - 1437-1438 - 06 المدينة السادسة؛ القويعية",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "b90c0added9c898040fc60ff9c402f0a32ea3599",
+                  "episodeCount": 9,
+                  "durationSec": 58628
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-مفاتيح-العلم/07-برنامج-مفاتيح-العلم-1437-1438-07-المدينة-السابعة-تمرة.xml",
+                  "title": "07 برنامج مفاتيح العلم - 1437-1438 - 07 المدينة السابعة؛ تمرة",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "a211b6c62a1a9a832ac7ae5d4c69ed39e71d14d4",
+                  "episodeCount": 9,
+                  "durationSec": 54680
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-مفاتيح-العلم/08-برنامج-مفاتيح-العلم-1437-1438-08-المدينة-الثامنة-العقيق.xml",
+                  "title": "08 برنامج مفاتيح العلم - 1437-1438 - 08 المدينة الثامنة؛ العقيق",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "cb811ff0e84e2628d6f892eef3fbd3ee6256bcf2",
+                  "episodeCount": 4,
+                  "durationSec": 11288
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-مفاتيح-العلم/09-برنامج-مفاتيح-العلم-1437-1438-09-المدينة-التاسعة-البجادية.xml",
+                  "title": "09 برنامج مفاتيح العلم - 1437-1438 - 09 المدينة التاسعة؛ البجادية",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "28bb28d0690270487da5bfd507dc66dc0762be0f",
+                  "episodeCount": 9,
+                  "durationSec": 53370
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-مفاتيح-العلم/10-برنامج-مفاتيح-العلم-1437-1438-10-المدينة-العاشرة-بقيق.xml",
+                  "title": "10 برنامج مفاتيح العلم - 1437-1438 - 10 المدينة العاشرة؛ بقيق",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "73561bb218bd081303c7e8eddcbca178ce2e34e1",
+                  "episodeCount": 3,
+                  "durationSec": 22849
+                }
+              ],
+              "counts": {
+                "playlists": 9,
+                "episodes": 73,
+                "durationSec": 422485
+              }
+            },
+            {
+              "type": "category",
+              "id": "folder:صالح-العصيمي/التعليم-المستمر/برنامج-مناسك-الحج",
+              "name": "برنامج مناسك الحج",
+              "children": [
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-مناسك-الحج/برنامج-مناسك-الحج-الخامس-عشر-1440.xml",
+                  "title": "برنامج مناسك الحج الخامس عشر 1440",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "e600d8e37fed41fbbecfdcb9d1454cdbac598762",
+                  "episodeCount": 5,
+                  "durationSec": 33014
+                }
+              ],
+              "counts": {
+                "playlists": 1,
+                "episodes": 5,
+                "durationSec": 33014
+              }
+            },
+            {
+              "type": "category",
+              "id": "folder:صالح-العصيمي/التعليم-المستمر/برنامج-منتخب-الأبواب-والفصول",
+              "name": "برنامج منتخب الأبواب والفصول",
+              "children": [
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-منتخب-الأبواب-والفصول/برنامج-منتخب-الأبواب-والفصول-الأول-1429.xml",
+                  "title": "برنامج منتخب الأبواب والفصول - الأول 1429",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "73db976bf16d4c59a937429fbd56428e933d0418",
+                  "episodeCount": 8,
+                  "durationSec": 44518
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-منتخب-الأبواب-والفصول/برنامج-منتخب-الأبواب-والفصول-الثاني-1430.xml",
+                  "title": "برنامج منتخب الأبواب والفصول - الثاني 1430",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "05d637cba08bb4c43b31fc1c04004eac9f12ddb5",
+                  "episodeCount": 8,
+                  "durationSec": 36679
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-منتخب-الأبواب-والفصول/برنامج-منتخب-الأبواب-والفصول-الثالث-1431.xml",
+                  "title": "برنامج منتخب الأبواب والفصول - الثالث 1431",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "63febe00d5226507499d7361b82871a69f87bae8",
+                  "episodeCount": 8,
+                  "durationSec": 42507
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-منتخب-الأبواب-والفصول/برنامج-منتخب-الأبواب-والفصول-الرابع-1432.xml",
+                  "title": "برنامج منتخب الأبواب والفصول - الرابع 1432",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "2b4421526637cb2ef394b744df6aadd24368f3b3",
+                  "episodeCount": 8,
+                  "durationSec": 36750
+                }
+              ],
+              "counts": {
+                "playlists": 4,
+                "episodes": 32,
+                "durationSec": 160454
+              }
+            },
+            {
+              "type": "category",
+              "id": "folder:صالح-العصيمي/التعليم-المستمر/برنامج-مهمات-العلم",
+              "name": "برنامج مهمات العلم",
+              "children": [
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-مهمات-العلم/برنامج-مهمات-العلم-الأول-1431.xml",
+                  "title": "برنامج مهمات العلم الأول 1431",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "40d01b46ea0543532e16b1db5f32a9e38b96cc55",
+                  "episodeCount": 25,
+                  "durationSec": 130967
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-مهمات-العلم/برنامج-مهمات-العلم-الثاني-1432.xml",
+                  "title": "برنامج مهمات العلم الثاني 1432",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "4445500d2141b3cfa8accfa3b868010c5662d304",
+                  "episodeCount": 30,
+                  "durationSec": 169453
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-مهمات-العلم/برنامج-مهمات-العلم-الثالث-1433.xml",
+                  "title": "برنامج مهمات العلم الثالث 1433",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "533425dbf17f4e1f85cbd13301610071196b97ff",
+                  "episodeCount": 35,
+                  "durationSec": 191846
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-مهمات-العلم/برنامج-مهمات-العلم-الرابع-1434.xml",
+                  "title": "برنامج مهمات العلم الرابع 1434",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "f74f74c7c7f5bb99a6e610c4e5151ccd3de33070",
+                  "episodeCount": 34,
+                  "durationSec": 181421
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-مهمات-العلم/برنامج-مهمات-العلم-الخامس-1435.xml",
+                  "title": "برنامج مهمات العلم الخامس 1435",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "d946a93ab705a9eca0bdcb7eb90b730ceae7cefb",
+                  "episodeCount": 38,
+                  "durationSec": 194477
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-مهمات-العلم/برنامج-مهمات-العلم-السادس-1436.xml",
+                  "title": "برنامج مهمات العلم السادس 1436",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "dc1adb189b2d4602395cd7826f0389663db6719f",
+                  "episodeCount": 36,
+                  "durationSec": 200060
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-مهمات-العلم/برنامج-مهمات-العلم-السابع-1437.xml",
+                  "title": "برنامج مهمات العلم السابع 1437",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "1e3e0998f022f5f5e10ecd2307789226948f8712",
+                  "episodeCount": 37,
+                  "durationSec": 200399
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-مهمات-العلم/برنامج-مهمات-العلم-الثامن-1438.xml",
+                  "title": "برنامج مهمات العلم الثامن 1438",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "91bd3efc316bd16a5fbddef126b66e47c7e41672",
+                  "episodeCount": 36,
+                  "durationSec": 184059
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-مهمات-العلم/برنامج-مهمات-العلم-التاسع-1439.xml",
+                  "title": "برنامج مهمات العلم التاسع 1439",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "9c6cddbb934295f883b3022651a212b0c299d95e",
+                  "episodeCount": 37,
+                  "durationSec": 193622
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-مهمات-العلم/برنامج-مهمات-العلم-العاشر-1440.xml",
+                  "title": "برنامج مهمات العلم العاشر 1440",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "caa0d12141ff15bab24a76bb71f445b535a5974c",
+                  "episodeCount": 48,
+                  "durationSec": 209738
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-مهمات-العلم/برنامج-مهمات-العلم-الحادي-عشر-1441.xml",
+                  "title": "برنامج مهمات العلم الحادي عشر 1441",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "f6e18995413d00442e46ffb9028ed789100728a5",
+                  "episodeCount": 48,
+                  "durationSec": 164929
+                },
+                {
+                  "type": "playlist",
+                  "kind": "feed",
+                  "id": "صالح-العصيمي/التعليم-المستمر/برنامج-مهمات-العلم/برنامج-مهمات-العلم-الثاني-عشر-1442.xml",
+                  "title": "برنامج مهمات العلم الثاني عشر 1442",
+                  "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+                  "sha": "6d66ef96b85f50a68bb2bf4f2b20a03c3d910c40",
+                  "episodeCount": 35,
+                  "durationSec": 169605
+                }
+              ],
+              "counts": {
+                "playlists": 12,
+                "episodes": 439,
+                "durationSec": 2190576
+              }
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/التعليم-المستمر/المجالس-المدنية.xml",
+              "title": "المجالس المدنية",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "1a76cdb065ef328c925ba3208dfbb2400961611d",
+              "episodeCount": 45,
+              "durationSec": 149615
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/التعليم-المستمر/برنامج-أحكام-الصيام.xml",
+              "title": "برنامج أحكام الصيام",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "ace42515ab26f7555193d173fd88abdb023bce3a",
+              "episodeCount": 2,
+              "durationSec": 18482
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/التعليم-المستمر/برنامج-الحصن-الأمين.xml",
+              "title": "برنامج الحصن الأمين",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "c091e57e0404c08e6bc41c2e87fd032a8d26e09b",
+              "episodeCount": 17,
+              "durationSec": 44427
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/التعليم-المستمر/برنامج-الدرس-الواحد-في-الحرمين.xml",
+              "title": "برنامج الدرس الواحد في الحرمين",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "4f68a0e0114b6d5c2e56d70f359987a105f56cea",
+              "episodeCount": 4,
+              "durationSec": 23884
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/التعليم-المستمر/برنامج-المواعظ-الحسان.xml",
+              "title": "برنامج المواعظ الحسان",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "8a0c9934b8cc45c69562f54539d17846c47a9af9",
+              "episodeCount": 4,
+              "durationSec": 3923
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/التعليم-المستمر/برنامج-تحصين.xml",
+              "title": "برنامج تحصين",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "3a22f3100db13873cf9b5d8dd588124a41f2d665",
+              "episodeCount": 4,
+              "durationSec": 18629
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/التعليم-المستمر/برنامج-جواهر-العلم.xml",
+              "title": "برنامج جواهر العلم",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "beaf606c722b5c4c4c0a926f8d96fccae635a706",
+              "episodeCount": 8,
+              "durationSec": 50851
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/التعليم-المستمر/برنامج-صيانة-العلم.xml",
+              "title": "برنامج صيانة العلم",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "41d4c74d117d897f203857bbf2145e80e798e6de",
+              "episodeCount": 8,
+              "durationSec": 49788
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/التعليم-المستمر/برنامج-عاشوراء.xml",
+              "title": "برنامج عاشوراء",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "5d3b5130587a667d8baffe0594959b20e355fe31",
+              "episodeCount": 5,
+              "durationSec": 17382
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/التعليم-المستمر/برنامج-مناسك-الحج.xml",
+              "title": "برنامج مناسك الحج",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "d96a5524acfb8a8917474251c4ae8ff32f0caa42",
+              "episodeCount": 23,
+              "durationSec": 164117
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/التعليم-المستمر/برنامج-منافع-العلم.xml",
+              "title": "برنامج منافع العلم",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "e7a6f1b1de6908e8692b0b28ba47fc7bba64dea2",
+              "episodeCount": 11,
+              "durationSec": 75047
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/التعليم-المستمر/شرح-كتاب-إبطال-التنديد-باختصار-شرح-كتاب-التوحيد.xml",
+              "title": "شرح كتاب إبطال التنديد باختصار شرح كتاب التوحيد",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "554bb8c2e94f3f85fdc6f0681fa29f96e1317061",
+              "episodeCount": 10,
+              "durationSec": 40596
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/التعليم-المستمر/شرح-كتاب-أعلام-السنة-المنشورة-في-اعتقاد-الطائفة-المنصورة.xml",
+              "title": "شرح كتاب أعلام السنة المنشورة في اعتقاد الطائفة المنصورة",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "f951068b558491917d6c7b6dc6e973bb66a18fd3",
+              "episodeCount": 38,
+              "durationSec": 85566
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/التعليم-المستمر/شرح-كتاب-العدة-في-شرح-العمدة.xml",
+              "title": "شرح كتاب العدة في شرح العمدة",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "bfed685e4a5639442499d7ddc88d935b2076a132",
+              "episodeCount": 11,
+              "durationSec": 49437
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/التعليم-المستمر/شرح-كتاب-القواعد-والأصول-الجامعة-و-التقاسيم-والفروق-النافعة.xml",
+              "title": "شرح كتاب القواعد والأصول الجامعة و التقاسيم والفروق النافعة",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "16b5ae9a39738d105902509d9676ef3a80bea295",
+              "episodeCount": 7,
+              "durationSec": 11700
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/التعليم-المستمر/شرح-كتاب-القول-المنير-في-علم-أصول-التفسير.xml",
+              "title": "شرح كتاب القول المنير في علم أصول التفسير",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "7b821d79da26093c7536c6f5362b8d8ae6f80b1b",
+              "episodeCount": 10,
+              "durationSec": 25281
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/التعليم-المستمر/شرح-كتاب-بلوغ-القاصد-جل-المقاصد.xml",
+              "title": "شرح كتاب بلوغ القاصد جل المقاصد",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "35d5ba1e907e0613e14b6eb01300d61b8543047f",
+              "episodeCount": 51,
+              "durationSec": 110660
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/التعليم-المستمر/شرح-كتاب-تذكرة-السامع-والمتكلم.xml",
+              "title": "شرح كتاب تذكرة السامع والمتكلم",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "790ff1b804b3233e36c4a7a6f5438161c9188078",
+              "episodeCount": 35,
+              "durationSec": 69675
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/التعليم-المستمر/شرح-كتاب-تعليم-الأحب-أحاديث-النووي-وابن-رجب.xml",
+              "title": "شرح كتاب تعليم الأحب أحاديث النووي وابن رجب",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "cb0eadb23462dd98aa736fced4338b28258373dd",
+              "episodeCount": 20,
+              "durationSec": 35957
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/التعليم-المستمر/شرح-كتاب-فتح-الرحيم-الملك-العلام.xml",
+              "title": "شرح كتاب فتح الرحيم الملك العلام",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "85330a2c1a644ea4301ae7e582be07d8f7805eb8",
+              "episodeCount": 49,
+              "durationSec": 78053
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/التعليم-المستمر/شرح-كتاب-قرة-العين-بشرح-ورقات-إمام-الحرمين.xml",
+              "title": "شرح كتاب قرة العين بشرح ورقات إمام الحرمين",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "8e03900281622796c9dfa2e14e86b843e5ba1809",
+              "episodeCount": 28,
+              "durationSec": 48148
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/التعليم-المستمر/مفرقات-بدون-برامج.xml",
+              "title": "مفرقات بدون برامج",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "0798c305adc020fdf8b5c08bdfc3df09d96a1fdf",
+              "episodeCount": 10,
+              "durationSec": 36557
+            }
+          ],
+          "counts": {
+            "playlists": 121,
+            "episodes": 2333,
+            "durationSec": 12157071
+          }
         },
         {
-          "type": "playlist",
-          "kind": "feed",
-          "id": "صالح-العصيمي/برنامج-مهمات-العلم-الثاني-عشر-1442.xml",
-          "title": "برنامج مهمات العلم الثاني عشر 1442",
-          "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
-          "sha": "709bc6250ff8417d3bee1a54184467cd87ee4563",
-          "episodeCount": 35,
-          "durationSec": 194072
+          "type": "category",
+          "id": "folder:صالح-العصيمي/الخطب-المنبرية",
+          "name": "الخطب المنبرية",
+          "children": [
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/الخطب-المنبرية/خطب-(غير-مؤرخة).xml",
+              "title": "خطب (غير مؤرخة)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "b17be0cdbc4894b760e895a4d75fa7a017d2bbec",
+              "episodeCount": 14,
+              "durationSec": 9646
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/الخطب-المنبرية/خطب-عام-1431.xml",
+              "title": "خطب عام 1431",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "1bfe83c09c369b1d12ebaf3ae291ca10cbfacd7f",
+              "episodeCount": 2,
+              "durationSec": 2385
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/الخطب-المنبرية/خطب-عام-1433.xml",
+              "title": "خطب عام 1433",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "dfd97c034ee594a85c170b94b4e4948c5472dfd5",
+              "episodeCount": 5,
+              "durationSec": 3542
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/الخطب-المنبرية/خطب-عام-1434.xml",
+              "title": "خطب عام 1434",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "d5c066c9713bc31f9d57941ce90eb4984e10aec0",
+              "episodeCount": 7,
+              "durationSec": 4316
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/الخطب-المنبرية/خطب-عام-1435.xml",
+              "title": "خطب عام 1435",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "c2d466ca991a64ca5f266efb765a49172a4e57fb",
+              "episodeCount": 24,
+              "durationSec": 16429
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/الخطب-المنبرية/خطب-عام-1436.xml",
+              "title": "خطب عام 1436",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "99d5db53ff635605440fb894eaae63d596369206",
+              "episodeCount": 25,
+              "durationSec": 17428
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/الخطب-المنبرية/خطب-عام-1437.xml",
+              "title": "خطب عام 1437",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "22d73d36f3da486430b5bd25e750d8e19694ef48",
+              "episodeCount": 28,
+              "durationSec": 16811
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/الخطب-المنبرية/خطب-عام-1438.xml",
+              "title": "خطب عام 1438",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "dd40cb0b9037bd988c44c1569eecfc523ed29c9e",
+              "episodeCount": 34,
+              "durationSec": 16113
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/الخطب-المنبرية/خطب-عام-1439.xml",
+              "title": "خطب عام 1439",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "c16bdc69379bf47d77d73cd2da056b2ba5b2affa",
+              "episodeCount": 27,
+              "durationSec": 12914
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/الخطب-المنبرية/خطب-عام-1440.xml",
+              "title": "خطب عام 1440",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "72471b9bc036c98de163bce5dfc689f7ed04ed87",
+              "episodeCount": 29,
+              "durationSec": 15651
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/الخطب-المنبرية/خطب-عام-1441.xml",
+              "title": "خطب عام 1441",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "b54380bf8d5baa0063c69bdc08422debeb6cbe1e",
+              "episodeCount": 24,
+              "durationSec": 12580
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/الخطب-المنبرية/خطب-عام-1442.xml",
+              "title": "خطب عام 1442",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "013fdb468e76052f2ffffe19e695d8ac5039542a",
+              "episodeCount": 24,
+              "durationSec": 13409
+            }
+          ],
+          "counts": {
+            "playlists": 12,
+            "episodes": 243,
+            "durationSec": 141224
+          }
         },
         {
-          "type": "playlist",
-          "kind": "feed",
-          "id": "صالح-العصيمي/تقريب-شرح-(الأربعين-النووية).xml",
-          "title": "تقريب شرح (الأربعين النووية)",
-          "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
-          "sha": "ad34a2b58332cc4f9aa0d43d7bfd9ef27424bb7b",
-          "episodeCount": 45,
-          "durationSec": 32154
+          "type": "category",
+          "id": "folder:صالح-العصيمي/الكلمات-والمواعظ",
+          "name": "الكلمات والمواعظ",
+          "children": [
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/الكلمات-والمواعظ/كلمات-ومواعظ.xml",
+              "title": "كلمات ومواعظ",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "329034d2e9e71301bf6f628c70266b530c3f46f7",
+              "episodeCount": 71,
+              "durationSec": 33107
+            }
+          ],
+          "counts": {
+            "playlists": 1,
+            "episodes": 71,
+            "durationSec": 33107
+          }
+        },
+        {
+          "type": "category",
+          "id": "folder:صالح-العصيمي/اللقاءات-العلمية",
+          "name": "اللقاءات العلمية",
+          "children": [
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/اللقاءات-العلمية/اللقاءات-العلمية.xml",
+              "title": "اللقاءات العلمية",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "cf74ffa0b1589aaa92facebbeaef45d61ed727bf",
+              "episodeCount": 4,
+              "durationSec": 13875
+            }
+          ],
+          "counts": {
+            "playlists": 1,
+            "episodes": 4,
+            "durationSec": 13875
+          }
+        },
+        {
+          "type": "category",
+          "id": "folder:صالح-العصيمي/المحاضرات-العلمية",
+          "name": "المحاضرات العلمية",
+          "children": [
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/المحاضرات-العلمية/المحاضرات-العلمية.xml",
+              "title": "المحاضرات العلمية",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "5d21c15830c9e0c68d88bcd69a080bd75196a796",
+              "episodeCount": 26,
+              "durationSec": 107980
+            }
+          ],
+          "counts": {
+            "playlists": 1,
+            "episodes": 26,
+            "durationSec": 107980
+          }
+        },
+        {
+          "type": "category",
+          "id": "folder:صالح-العصيمي/تقريب-العلم",
+          "name": "تقريب العلم",
+          "children": [
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/تقريب-العلم/تقريب-شرح-(الأربعين-النووية).xml",
+              "title": "تقريب شرح (الأربعين النووية)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "4579a9d571be91961c24a1dc323f2eb7bd76fec1",
+              "episodeCount": 45,
+              "durationSec": 32273
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/تقريب-العلم/تقريب-شرح-(التحقيق-والإيضاح)-للعلامة-ابن-باز.xml",
+              "title": "تقريب شرح (التحقيق والإيضاح) للعلامة ابن باز",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "9b2b5501b3190a3a85b89ae09f9c51b1b4875b0b",
+              "episodeCount": 19,
+              "durationSec": 23902
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/تقريب-العلم/تقريب-شرح-(العروة-الوثقى).xml",
+              "title": "تقريب شرح (العروة الوثقى)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "3579b7e6b087cd6464670ae55e244fd2e73754d3",
+              "episodeCount": 8,
+              "durationSec": 20901
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/تقريب-العلم/تقريب-شرح-(تبصرة-القاصد-إلى-علم-المقاصد).xml",
+              "title": "تقريب شرح (تبصرة القاصد إلى علم المقاصد)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "3a623af0b8a13773edc475a441141087b55a44a8",
+              "episodeCount": 9,
+              "durationSec": 5092
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/تقريب-العلم/تقريب-شرح-(تفسير-معاني-الفاتحة-وقصار-المفصل).xml",
+              "title": "تقريب شرح (تفسير معاني الفاتحة وقصار المفصل)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "7d2f2e437f5518c2d39d66639eabe2ba1ab1b59f",
+              "episodeCount": 24,
+              "durationSec": 10527
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/تقريب-العلم/تقريب-شرح-(عمدة-الأحكام).xml",
+              "title": "تقريب شرح (عمدة الأحكام)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "8b6e432145a1a83a31bf4369f2a679f0808bc2ed",
+              "episodeCount": 20,
+              "durationSec": 77342
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/تقريب-العلم/تقريب-شرح-كتاب-(الآداب-العشرة).xml",
+              "title": "تقريب شرح كتاب (الآداب العشرة)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "0b019561d14c0f7e881d8b9740eed579aae410bc",
+              "episodeCount": 11,
+              "durationSec": 5308
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/تقريب-العلم/تقريب-شرح-كتاب-(الغرر-من-موقوف-الأثر).xml",
+              "title": "تقريب شرح كتاب (الغرر من موقوف الأثر)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "0406369d76e780c3d8ed6be5cb16186fff779ce0",
+              "episodeCount": 41,
+              "durationSec": 24747
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/تقريب-العلم/تقريب-شرح-كتاب-(المفتاح-في-الفقه).xml",
+              "title": "تقريب شرح كتاب (المفتاح في الفقه)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "8b8288d80d3056fa29ffba02fa5ccd6aacb75db0",
+              "episodeCount": 9,
+              "durationSec": 9469
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/تقريب-العلم/تقريب-شرح-كتاب-(معاني-الفاتحة-وقصار-المفصل).xml",
+              "title": "تقريب شرح كتاب (معاني الفاتحة وقصار المفصل)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "d965a8e4d85a79f206e89275fff20736d8791730",
+              "episodeCount": 24,
+              "durationSec": 9796
+            }
+          ],
+          "counts": {
+            "playlists": 10,
+            "episodes": 210,
+            "durationSec": 219357
+          }
+        },
+        {
+          "type": "category",
+          "id": "folder:صالح-العصيمي/سؤالات-البرامج",
+          "name": "سؤالات البرامج",
+          "children": [
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/سؤالات-البرامج/سؤالات-(المجالس-المدنية).xml",
+              "title": "سؤالات (المجالس المدنية)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "2d72990be848c0d983737a79a4b92c1b4b70134a",
+              "episodeCount": 6,
+              "durationSec": 4460
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/سؤالات-البرامج/سؤالات-برنامج-(أحكام-الصيام).xml",
+              "title": "سؤالات برنامج (أحكام الصيام)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "bb6220fba9e35e706fb261dbb66e9342b200ed14",
+              "episodeCount": 1,
+              "durationSec": 484
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/سؤالات-البرامج/سؤالات-برنامج-(أساس-العلم).xml",
+              "title": "سؤالات برنامج (أساس العلم)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "8c2c5f79421218c8c413738439cc9b4909424796",
+              "episodeCount": 13,
+              "durationSec": 12712
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/سؤالات-البرامج/سؤالات-برنامج-(أصول-العلم).xml",
+              "title": "سؤالات برنامج (أصول العلم)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "8224d71324410f8becb820c7c3e943433115a3c2",
+              "episodeCount": 6,
+              "durationSec": 16108
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/سؤالات-البرامج/سؤالات-برنامج-(التعليم-المستمر).xml",
+              "title": "سؤالات برنامج (التعليم المستمر)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "0bff836f6fd8ee316a6ef1949285c69b33036473",
+              "episodeCount": 15,
+              "durationSec": 8401
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/سؤالات-البرامج/سؤالات-برنامج-(الحصن-الأمين).xml",
+              "title": "سؤالات برنامج (الحصن الأمين)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "36dea79747c44b12744a6b9f682b613ef795faff",
+              "episodeCount": 1,
+              "durationSec": 815
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/سؤالات-البرامج/سؤالات-برنامج-(الدرس-الواحد).xml",
+              "title": "سؤالات برنامج (الدرس الواحد)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "85ac40fd25ab5020fdcf41deeb98904692f6842e",
+              "episodeCount": 6,
+              "durationSec": 18533
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/سؤالات-البرامج/سؤالات-برنامج-(السرد-المجود).xml",
+              "title": "سؤالات برنامج (السرد المجود)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "311569fcaf81dab21517042d978f7fbd0216d673",
+              "episodeCount": 2,
+              "durationSec": 3878
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/سؤالات-البرامج/سؤالات-برنامج-(الكتاب-الواحد).xml",
+              "title": "سؤالات برنامج (الكتاب الواحد)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "c2e833fbc08aad8bd773288fff8ae9f20b49187a",
+              "episodeCount": 2,
+              "durationSec": 7412
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/سؤالات-البرامج/سؤالات-برنامج-(تعليم-الحجاج).xml",
+              "title": "سؤالات برنامج (تعليم الحجاج)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "d13edc80e61f20731d56e7f06fee1e5ea116f5fd",
+              "episodeCount": 22,
+              "durationSec": 21516
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/سؤالات-البرامج/سؤالات-برنامج-(تيسير-العلم).xml",
+              "title": "سؤالات برنامج (تيسير العلم)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "a6f0705d333c6ad631b1a03f69330c156e870dd6",
+              "episodeCount": 2,
+              "durationSec": 2965
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/سؤالات-البرامج/سؤالات-برنامج-(جمل-العلم).xml",
+              "title": "سؤالات برنامج (جمل العلم)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "496da1c0a8efc8fa3bf3f7e8cfcf00428b4a5e08",
+              "episodeCount": 3,
+              "durationSec": 2924
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/سؤالات-البرامج/سؤالات-برنامج-(مفاتيح-العلم).xml",
+              "title": "سؤالات برنامج (مفاتيح العلم)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "150e22618f4c3857f37ce830acac6fd42ee36f23",
+              "episodeCount": 3,
+              "durationSec": 1137
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/سؤالات-البرامج/سؤالات-برنامج-(مناسك-الحج).xml",
+              "title": "سؤالات برنامج (مناسك الحج)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "1a186a08201bfa622d44c8ba17f050a92642e2a4",
+              "episodeCount": 3,
+              "durationSec": 772
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/سؤالات-البرامج/سؤالات-برنامج-(منافع-العلم).xml",
+              "title": "سؤالات برنامج (منافع العلم)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "fa65e232f8886ee2b7495cbe9ccf2d84f67119e1",
+              "episodeCount": 4,
+              "durationSec": 5778
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/سؤالات-البرامج/سؤالات-برنامج-(منتخب-الأبواب-والفصول).xml",
+              "title": "سؤالات برنامج (منتخب الأبواب والفصول)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "4ae22713d91a89ee1b99c3d0bc310159a50fe442",
+              "episodeCount": 24,
+              "durationSec": 1760
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/سؤالات-البرامج/سؤالات-برنامج-(مهمات-العلم).xml",
+              "title": "سؤالات برنامج (مهمات العلم)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "e22fca3d604f36dee3d529c390a21b5d80f0f1ea",
+              "episodeCount": 8,
+              "durationSec": 10457
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/سؤالات-البرامج/سؤالات-شرح-(تفسير-السعدي).xml",
+              "title": "سؤالات شرح (تفسير السعدي)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "d20a7bb95f0b5a7b541760b93f49997c6c7d6ea5",
+              "episodeCount": 4,
+              "durationSec": 2907
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/سؤالات-البرامج/سؤالات-طلاب-(برنامج-وعاية-العلم)-الرابع-بالرياض١٤٤٠.xml",
+              "title": "سؤالات طلاب (برنامج وعاية العلم) الرابع بالرياض١٤٤٠",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "3f79a4aedda3cce5a289d3ed181dd97a3f32fd64",
+              "episodeCount": 1,
+              "durationSec": 4334
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/سؤالات-البرامج/سؤالات-محاضرة-(-منارات-في-تأصيل-العلوم-الشرعية).xml",
+              "title": "سؤالات محاضرة ( منارات في تأصيل العلوم الشرعية)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "2506a7ee98036405a301ce0b2f571b364ad8eaa9",
+              "episodeCount": 1,
+              "durationSec": 298
+            }
+          ],
+          "counts": {
+            "playlists": 20,
+            "episodes": 127,
+            "durationSec": 127651
+          }
+        },
+        {
+          "type": "category",
+          "id": "folder:صالح-العصيمي/فقه-المناسبات",
+          "name": "فقه المناسبات",
+          "children": [
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/فقه-المناسبات/فقه-المناسبات-(-شهر-رمضان-وعيد-الفطر).xml",
+              "title": "فقه المناسبات ( شهر رمضان وعيد الفطر)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "a19b0ac356e27cdfc8b5ddf16d3af97dfd66a4b1",
+              "episodeCount": 34,
+              "durationSec": 105023
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/فقه-المناسبات/فقه-المناسبات-(الحج-والعشر-من-ذي-الحجة).xml",
+              "title": "فقه المناسبات (الحج والعشر من ذي الحجة)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "b410486c6282be41340696229c5e9cd052247807",
+              "episodeCount": 23,
+              "durationSec": 50662
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/فقه-المناسبات/فقه-المناسبات-(عاشوراء).xml",
+              "title": "فقه المناسبات (عاشوراء)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "f34f668951b8e03764f7b6a9109ac9e83da22bf1",
+              "episodeCount": 5,
+              "durationSec": 3189
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "صالح-العصيمي/فقه-المناسبات/فقه-المناسبات-(يوم-الجمعة).xml",
+              "title": "فقه المناسبات (يوم الجمعة)",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%B5%D8%A7%D9%84%D8%AD-%D8%A7%D9%84%D8%B9%D8%B5%D9%8A%D9%85%D9%8A/alosyme.jpg",
+              "sha": "8692b6946db4ee35e113db97646571c43a69e88a",
+              "episodeCount": 11,
+              "durationSec": 4762
+            }
+          ],
+          "counts": {
+            "playlists": 4,
+            "episodes": 73,
+            "durationSec": 163636
+          }
         }
       ],
       "counts": {
-        "playlists": 3,
-        "episodes": 120,
-        "durationSec": 444777
+        "playlists": 170,
+        "episodes": 3087,
+        "durationSec": 12963901
       }
     },
     {
