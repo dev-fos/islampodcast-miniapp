@@ -35,7 +35,8 @@
 - `NotAllowedError` يعرض رسالة «اضغط زر التشغيل للمتابعة».
 
 ### تيليجرام (Main Mini App)
-- دعم روابط `startapp` عبر `initDataUnsafe.start_param` أو `tgWebAppStartParam` (الاستعلام أو هاش الإقلاع): `quran`، `quran_<قارئ>`، `sheikh_<اسم OPML>` (نفس أسماء ملفات OPML في مستودع المصدر بدون الامتداد، مثل `sheikh_othmanalkhamees` و`sheikh_MeshariAlkharaz`، والمطابقة غير حسّاسة لحالة الأحرف)، `pl_<sha>`، `favorites`، `about`، مع تحقق صارم من الأحرف (`A-Za-z0-9_-` حتى 64) وتجاهل أي قيمة غير معروفة أو غير موجودة في الكتالوج، وتقديم أي مسار `#/...` صريح على `startapp`.
+- دعم روابط `startapp` عبر `initDataUnsafe.start_param` أو `tgWebAppStartParam` (الاستعلام أو هاش الإقلاع): `quran`، `quran_<قارئ>`، `<اسم OPML>` مباشرة بدون بادئة (نفس أسماء ملفات OPML في مستودع المصدر بدون الامتداد، مثل `othmanalkhamees` و`MeshariAlkharaz`، والمطابقة غير حسّاسة لحالة الأحرف)، `pl_<sha>`، `favorites`، `about`، مع تحقق صارم من الأحرف (`A-Za-z0-9_-` حتى 64) وتجاهل أي قيمة غير معروفة أو غير موجودة في الكتالوج، وتقديم أي مسار `#/...` صريح على `startapp`.
+- سرعات التشغيل المتاحة أصبحت `1×` و`1.1×` و`1.2×` و`1.25×` و`1.3×` فقط (بدل `0.75×–2×`)، مع تجاهل أي سرعة قديمة محفوظة محليًا أو سحابيًا والعودة إلى `1×`.
 - إصلاح زر الرجوع التيليجرامي/الداخلي ليعتمد على عمق تنقّل مخزَّن في `history.state.ipDepth`، فلا يخرج من التطبيق عند فتح صفحة عبر startapp أو رابط مباشر، ويعود إلى الرئيسية.
 - مناطق الأمان لوضع Full size: متغيرات `--tg-safe-area-inset-*` و`--tg-content-safe-area-inset-*` تُدمج مع `env(safe-area-inset-*)` في الشريط العلوي والمحتوى والمشغّل المصغّر وورقة المشغّل والتنبيهات.
 - تحديث سكربت تيليجرام إلى `telegram-web-app.js?65` (يُحمَّل بـ `defer` قبل سكربتات التطبيق)، وضبط `setBottomBarColor` مع ألوان السمة، وتحديث README بخطوات Bot Settings ← Configure Mini App ← Enable Mini App وروابط startapp، مع توثيق ذلك في `ARCHITECTURE.md` و`SECURITY.md` و`DEVELOPING.md`.

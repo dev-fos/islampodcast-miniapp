@@ -34,7 +34,7 @@
   var CLOUD_PART = 'islampodcast_v1_part_';
   var CLOUD_CHUNK = 3500;
   var APP_VERSION = '2.0';
-  var SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
+  var SPEEDS = [1, 1.1, 1.2, 1.25, 1.3];
   var HOME_TITLE = 'إسلام بودكاست';
   // مفاتيح startapp هي نفس أسماء ملفات OPML في مستودع المصدر (بدون الامتداد، بحروف صغيرة لأن المطابقة غير حسّاسة لحالة الأحرف)
   var STARTAPP_SHEIKHS = {
@@ -1206,11 +1206,11 @@
     if (p === 'quran') return '#/quran';
     if (p === 'favorites') return '#/favorites';
     if (p === 'about') return '#/about';
-    if (p.indexOf('sheikh_') === 0) {
-      var slug = p.slice(7).toLowerCase();
-      var folder = Object.prototype.hasOwnProperty.call(STARTAPP_SHEIKHS, slug) ? STARTAPP_SHEIKHS[slug] : '';
-      if (folder && findSheikh(folder)) return '#/sheikh/' + encodeURIComponent(folder);
-      return '';
+    // اسم ملف OPML مباشرة بدون بادئة (مثل othmanalkhamees أو BelWahinhya)
+    var opmlKey = p.toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(STARTAPP_SHEIKHS, opmlKey)) {
+      var folder = STARTAPP_SHEIKHS[opmlKey];
+      return (folder && findSheikh(folder)) ? '#/sheikh/' + encodeURIComponent(folder) : '';
     }
     if (p.indexOf('quran_') === 0) {
       var key = p.slice(6).toLowerCase();
@@ -1889,7 +1889,7 @@
         '<li><b>بحث فوري</b> في عناوين الحلقات والأقسام والقوائم والقرّاء.</li>' +
         '<li><b>كمّل سماعك</b> لاستئناف آخر حلقة من حيث توقفت.</li>' +
         '<li><b>المفضلة</b> ومزامنتها بين أجهزتك عبر التخزين السحابي في تيليجرام.</li>' +
-        '<li><b>مشغّل كامل</b>: سرعات <span class="num">0.75×</span>–<span class="num">2×</span>، مؤقّت نوم، تكرار، تشغيل عشوائي، وتحميل الحلقات.</li>' +
+        '<li><b>مشغّل كامل</b>: سرعات <span class="num">1×</span>–<span class="num">1.3×</span>، مؤقّت نوم، تكرار، تشغيل عشوائي، وتحميل الحلقات.</li>' +
       '</ul></section>' +
       '<section class="about-section"><h2 class="section-title">الخصوصية</h2><ul class="about-list">' +
         '<li>لا نجمع أي بيانات ولا نطلب تسجيل دخول؛ المفضلة والإعدادات تُحفظ على جهازك وفي <span dir="ltr">Telegram CloudStorage</span> إن توفر.</li>' +
