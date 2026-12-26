@@ -24,7 +24,7 @@
   ],
   "sheikhMeta": {
     "عثمان-الخميس": {
-      "id": "othman-al-khamees",
+      "id": "othmanalkhamees",
       "name": "الشيخ د. عثمان بن محمد الخميس",
       "shortName": "الشيخ د. عثمان الخميس",
       "image": "assets/othman-al-khamees.jpg",
@@ -32,7 +32,7 @@
       "imageSource": "https://www.othmanalkhamees.com/uploads/hero_bg_1784360475.jpg"
     },
     "مشاري-الخراز": {
-      "id": "meshari-al-kharaz",
+      "id": "MeshariAlkharaz",
       "name": "الشيخ مشاري الخراز",
       "shortName": "الشيخ مشاري الخراز",
       "image": "assets/meshari-al-kharaz.jpg",
@@ -40,7 +40,7 @@
       "imageSource": "https://github.com/dev-fos/islampodcast/blob/main/مشاري-الخراز/MeshariAlkharaz.jpg"
     },
     "هالة-سمير": {
-      "id": "hala-samir",
+      "id": "halasamir",
       "name": "د. هالة سمير",
       "shortName": "د. هالة سمير",
       "image": "assets/hala-samir.jpg",
@@ -48,7 +48,7 @@
       "imageSource": "https://github.com/dev-fos/islampodcast/blob/main/هالة-سمير/halasamir.jpg"
     },
     "شريف-طه-يونس": {
-      "id": "sherif-taha-younes",
+      "id": "BelWahinhya",
       "name": "د. شريف طه يونس",
       "shortName": "د. شريف طه",
       "image": "assets/sherif-taha-younes.jpg",
@@ -56,7 +56,7 @@
       "imageSource": "https://github.com/dev-fos/islampodcast/blob/main/شريف-طه-يونس/SherifTahaYounos.jpg"
     },
     "أسامة-زيدان": {
-      "id": "osama-zidan",
+      "id": "DrOsamaZidan",
       "name": "د. أسامة زيدان",
       "shortName": "د. أسامة زيدان",
       "image": "assets/osama-zidan.jpg",
@@ -64,7 +64,7 @@
       "imageSource": "https://github.com/dev-fos/islampodcast/blob/main/أسامة-زيدان/DrOsamaZidan.jpg"
     },
     "أحمد-عبدالمنعم": {
-      "id": "ahmed-abdelmonem",
+      "id": "itsTheQuran",
       "name": "د. أحمد عبدالمنعم",
       "shortName": "د. أحمد عبدالمنعم",
       "image": "assets/ahmed-abdelmonem.jpg",
@@ -72,7 +72,7 @@
       "imageSource": "https://github.com/dev-fos/islampodcast/blob/main/أحمد-عبدالمنعم/a-abdelmonem.jpg"
     },
     "ابن-باز": {
-      "id": "ibn-baz",
+      "id": "binbaz",
       "name": "الشيخ عبد العزيز بن عبد الله بن باز",
       "shortName": "الشيخ ابن باز",
       "image": "assets/ibn-baz.jpg",
@@ -80,7 +80,7 @@
       "imageSource": "https://github.com/dev-fos/islampodcast/blob/main/ابن-باز/binbaz.jpg"
     },
     "حازم-شومان": {
-      "id": "hazem-shouman",
+      "id": "DrHazemShouman",
       "name": "د. حازم شومان",
       "shortName": "د. حازم شومان",
       "image": "assets/hazem-shouman.jpg",
@@ -88,7 +88,7 @@
       "imageSource": "https://github.com/dev-fos/islampodcast/blob/main/حازم-شومان/DrHazemShouman.jpg"
     },
     "خالد-السبت": {
-      "id": "khaled-al-sabt",
+      "id": "khaledalsabt",
       "name": "الشيخ أ.د. خالد بن عثمان السبت",
       "shortName": "الشيخ أ.د. خالد السبت",
       "image": "assets/khaled-al-sabt.jpg",
@@ -96,7 +96,7 @@
       "imageSource": "https://github.com/dev-fos/islampodcast/blob/main/خالد-السبت/khaledalsabt.jpg"
     },
     "راغب-السرجاني": {
-      "id": "ragheb-al-sargany",
+      "id": "raghebelsergany",
       "name": "د. راغب السرجاني",
       "shortName": "د. راغب السرجاني",
       "image": "assets/ragheb-al-sargany.jpg",
@@ -104,7 +104,7 @@
       "imageSource": "https://github.com/dev-fos/islampodcast/blob/main/راغب-السرجاني/raghebelsergany.jpg"
     },
     "صالح-العصيمي": {
-      "id": "saleh-al-osaimi",
+      "id": "al-osyme",
       "name": "الشيخ د. صالح العصيمي",
       "shortName": "الشيخ د. صالح العصيمي",
       "image": "assets/saleh-al-osaimi.jpg",
@@ -112,7 +112,7 @@
       "imageSource": "https://github.com/dev-fos/islampodcast/blob/main/صالح-العصيمي/alosyme.jpg"
     },
     "عبدالرزاق-البدر": {
-      "id": "abdulrazzaq-al-badr",
+      "id": "al-badr",
       "name": "الشيخ د. عبد الرزاق بن عبد المحسن البدر",
       "shortName": "الشيخ د. عبد الرزاق البدر",
       "image": "assets/abdulrazzaq-al-badr.jpg",
@@ -120,7 +120,7 @@
       "imageSource": "https://d3wo5wojvuv7l.cloudfront.net/t_rss_itunes_square_1400/images.spreaker.com/original/8f275333de429c9ced6128a8dff756e3.jpg"
     },
     "عبدالمحسن-القاسم": {
-      "id": "abdulmohsen-al-qasim",
+      "id": "a-alqasim",
       "name": "الشيخ د. عبد المحسن القاسم",
       "shortName": "الشيخ د. عبد المحسن القاسم",
       "image": "assets/abdulmohsen-al-qasim.jpg",
@@ -128,7 +128,7 @@
       "imageSource": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Abdul_Mohsin_Al-Qasim.jpg"
     },
     "محمد-الغليظ": {
-      "id": "mohamed-al-ghaliz",
+      "id": "mohelghaleez",
       "name": "الشيخ محمد الغليظ",
       "shortName": "الشيخ محمد الغليظ",
       "image": "assets/mohamed-al-ghaliz.jpg",
@@ -136,7 +136,7 @@
       "imageSource": "https://github.com/dev-fos/islampodcast/blob/main/محمد-الغليظ/mohelghaleez.jpg"
     },
     "محمد-حسين-يعقوب": {
-      "id": "mohamed-hussein-yaqoub",
+      "id": "yaqob",
       "name": "الشيخ محمد حسين يعقوب",
       "shortName": "الشيخ محمد حسين يعقوب",
       "image": "assets/mohamed-hussein-yaqoub.jpg",
@@ -144,7 +144,7 @@
       "imageSource": "https://github.com/dev-fos/islampodcast/blob/main/محمد-حسين-يعقوب/yaqob.jpg"
     },
     "محمد-خيري": {
-      "id": "mohamed-khairi",
+      "id": "AyatQuranCenter",
       "name": "الشيخ محمد خيري",
       "shortName": "الشيخ محمد خيري",
       "image": "assets/mohamed-khairi.jpg",

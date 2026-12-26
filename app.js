@@ -36,24 +36,24 @@
   var APP_VERSION = '2.0';
   var SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
   var HOME_TITLE = 'إسلام بودكاست';
-  // معرّفات لاتينية قصيرة لروابط startapp (المسموح: A-Z a-z 0-9 _ -) تقابل مجلدات الشيوخ في الكتالوج
+  // مفاتيح startapp هي نفس أسماء ملفات OPML في مستودع المصدر (بدون الامتداد، بحروف صغيرة لأن المطابقة غير حسّاسة لحالة الأحرف)
   var STARTAPP_SHEIKHS = {
-    othman: 'عثمان-الخميس',
-    mesharialkharraz: 'مشاري-الخراز',
-    hala: 'هالة-سمير',
-    sherif: 'شريف-طه-يونس',
-    osama: 'أسامة-زيدان',
-    ahmed: 'أحمد-عبدالمنعم',
-    ibnbaz: 'ابن-باز',
-    hazem: 'حازم-شومان',
-    khaled: 'خالد-السبت',
-    ragheb: 'راغب-السرجاني',
-    saleh: 'صالح-العصيمي',
-    abdulrazzaq: 'عبدالرزاق-البدر',
-    abdulmohsen: 'عبدالمحسن-القاسم',
-    ghaliz: 'محمد-الغليظ',
-    yaqoub: 'محمد-حسين-يعقوب',
-    khairi: 'محمد-خيري'
+    othmanalkhamees: 'عثمان-الخميس',
+    mesharialkharaz: 'مشاري-الخراز',
+    halasamir: 'هالة-سمير',
+    belwahinhya: 'شريف-طه-يونس',
+    drosamazidan: 'أسامة-زيدان',
+    itsthequran: 'أحمد-عبدالمنعم',
+    binbaz: 'ابن-باز',
+    drhazemshouman: 'حازم-شومان',
+    khaledalsabt: 'خالد-السبت',
+    raghebelsergany: 'راغب-السرجاني',
+    'al-osyme': 'صالح-العصيمي',
+    'al-badr': 'عبدالرزاق-البدر',
+    'a-alqasim': 'عبدالمحسن-القاسم',
+    mohelghaleez: 'محمد-الغليظ',
+    yaqob: 'محمد-حسين-يعقوب',
+    ayatqurancenter: 'محمد-خيري'
   };
 
   var state = {

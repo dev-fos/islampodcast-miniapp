@@ -62,12 +62,12 @@ node scripts/build-catalog.mjs --concurrency 10
 | بدون قيمة أو `home` | الرئيسية |
 | `quran` | صفحة القرآن الكريم (قائمة القرّاء) |
 | `quran_<مفتاح القارئ>` | سور القارئ، مثل `quran_ajm` و`quran_Aamer` (المفتاح بعد `quran:` في `catalog.json`، غير حسّاس لحالة الأحرف) |
-| `sheikh_<المعرّف>` | صفحة الشيخ (القائمة أدناه) |
+| `sheikh_<اسم OPML>` | صفحة الشيخ؛ المعرّف هو اسم ملف OPML في مستودع المصدر بدون الامتداد `.opml` (القائمة أدناه) |
 | `pl_<أول 6–40 حرفًا من sha>` | قائمة تشغيل من نوع feed؛ يُستحسن أول 8 أحرف من `sha` في `catalog.json` (يجب ألا يطابق أكثر من قائمة) |
 | `favorites` | المفضلة |
 | `about` | عن التطبيق |
 
-معرّفات الشيوخ: `othman` (عثمان الخميس)، `mesharialkharraz` (مشاري الخراز)، `hala` (هالة سمير)، `sherif` (شريف طه يونس)، `osama` (أسامة زيدان)، `ahmed` (أحمد عبدالمنعم)، `ibnbaz` (ابن باز)، `hazem` (حازم شومان)، `khaled` (خالد السبت)، `ragheb` (راغب السرجاني)، `saleh` (صالح العصيمي)، `abdulrazzaq` (عبد الرزاق البدر)، `abdulmohsen` (عبد المحسن القاسم)، `ghaliz` (محمد الغليظ)، `yaqoub` (محمد حسين يعقوب)، `khairi` (محمد خيري). أمثلة: `https://t.me/islampodcast_bot?startapp=sheikh_othman` و`https://t.me/islampodcast_bot?startapp=quran`.
+معرّفات الشيوخ هي نفس أسماء ملفات OPML في مستودع المصدر (بدون الامتداد `.opml`، والمطابقة غير حسّاسة لحالة الأحرف): `othmanalkhamees` (عثمان الخميس)، `MeshariAlkharaz` (مشاري الخراز)، `halasamir` (هالة سمير)، `BelWahinhya` (شريف طه يونس)، `DrOsamaZidan` (أسامة زيدان)، `itsTheQuran` (أحمد عبدالمنعم)، `binbaz` (ابن باز)، `DrHazemShouman` (حازم شومان)، `khaledalsabt` (خالد السبت)، `raghebelsergany` (راغب السرجاني)، `al-osyme` (صالح العصيمي)، `al-badr` (عبد الرزاق البدر)، `a-alqasim` (عبد المحسن القاسم)، `mohelghaleez` (محمد الغليظ)، `yaqob` (محمد حسين يعقوب)، `AyatQuranCenter` (محمد خيري). أمثلة: `https://t.me/islampodcast_bot?startapp=sheikh_othmanalkhamees` و`https://t.me/islampodcast_bot?startapp=sheikh_BelWahinhya`.
 
 ## الميزات (الإصدار 2.0)
 

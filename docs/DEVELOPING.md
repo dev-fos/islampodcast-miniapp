@@ -71,7 +71,7 @@ node scripts/build-catalog.mjs --help
 7. اخرج وأعد الدخول: السمة، المفضلة، الإعدادات، الاستئناف، المزامنة السحابية بين جهازين إن أمكن.
 8. اقطع الشبكة: رسالة خطأ + إعادة المحاولة للقائمة، ورسالة + «افتح المصدر» للصوت.
 9. جرّب الوضع الفاتح، وتكبير الخط، وقارئ الشاشة (VoiceOver/TalkBack)، والشاشة الأفقية، وجهازًا ضيقًا 320px.
-10. روابط startapp: افتح `/?startapp=quran` و`/?startapp=sheikh_othman` و`/?startapp=quran_ajm` (أو داخل تيليجرام `https://t.me/islampodcast_bot?startapp=...` بعد تفعيل Main Mini App) وتأكد من الوصول للوجهة الصحيحة، وأن قيمة غير معروفة تفتح الرئيسية، وأن زر الرجوع من صفحة وصلت عبر startapp يعود للرئيسية. جرّب أيضًا `--tg-safe-area-inset-*` و`--tg-content-safe-area-inset-*` في Full size على جهاز به نوتش.
+10. روابط startapp: افتح `/?startapp=quran` و`/?startapp=sheikh_othmanalkhamees` و`/?startapp=sheikh_BelWahinhya` و`/?startapp=quran_ajm` (أو داخل تيليجرام `https://t.me/islampodcast_bot?startapp=...` بعد تفعيل Main Mini App) وتأكد من الوصول للوجهة الصحيحة، وأن قيمة غير معروفة تفتح الرئيسية، وأن زر الرجوع من صفحة وصلت عبر startapp يعود للرئيسية. جرّب أيضًا `--tg-safe-area-inset-*` و`--tg-content-safe-area-inset-*` في Full size على جهاز به نوتش.
 
 ## مصفوفة التوافق
 
