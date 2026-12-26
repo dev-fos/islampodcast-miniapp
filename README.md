@@ -48,9 +48,26 @@ node scripts/build-catalog.mjs --concurrency 10
 1. المستودع عام، ومجلد `islam-podcast` هو جذر النشر على الفرع `main`.
 2. من **Settings → Pages**: النشر من `main` والمجلد `/ (root)`.
 3. في **BotFather**: `/newapp` ← اختر البوت ← الاسم الظاهر «إسلام بودكاست» ← الوصف «استمع لمحتوى متنوع من قرآن ودروس ومحاضرات وخُطب ولقاءات لشخصيات متنوعة.» ← الصورة `assets/app-photo-640x360.jpg` (BotFather يشترط 640×360 بالظبط) ← تخطَّ الـ GIF بـ `/skip` ← الرابط `https://dev-fos.github.io/islampodcast-miniapp/` ← الاسم الداخلي (short name) `islampodcast`. البوت الحالي: [@islampodcast_bot](https://t.me/islampodcast_bot) والرابط المباشر للتطبيق: `https://t.me/islampodcast_bot/islampodcast`. لفتحه من زر ويب داخل البوت: `/setmenubutton` أو زر `web_app`.
-4. **الفتح على تيليجرام**: التطبيق مفتوح للجميع من تيليجرام أو المتصفح. لتفعيل زر «Launch app» في البروفايل وتبويب Apps فعّل Main Mini App من BotFather (نفس الرابط + صور/فيديو معاينة)؛ أما الظهور في Mini App Store الرسمي فترشيح من تيليجرام نفسها وليس مضمونًا.
-5. **الإعلانات**: لا توجد أي إعلانات تليجرام داخل التطبيق — لا نستخدم أي حزمة إعلانات ولا سكربتات خارجية، وسياسة CSP تمنع تحميل أي سكربت من غير `self` و`telegram.org`.
-6. عند أول فتح في تيليجرام: يوسّع التطبيق نافذة تيليجرام (`expand`)، ويمنع السحب الرأسي (`disableVerticalSwipes` حين يتوفر)، ويضبط لون الشريط العلوي حسب السمة، ويربط زر الرجوع في تيليجرام بمسار التنقّل الداخلي (يُغلق ورقة المشغّل أولًا ثم يرجع بين الصفحات، ويختفي في الرئيسية). لا يُستخدم `initData` لعرض اسم المستخدم؛ يُقرأ وجوده فقط للتأكد من توفر `CloudStorage` للمزامنة.
+4. **Main Mini App (زر Launch app والمعاينات)**: من BotFather افتح `/mybots` ← @islampodcast_bot ← **Bot Settings** ← **Configure Mini App** ← **Enable Mini App** ← ضع نفس الرابط `https://dev-fos.github.io/islampodcast-miniapp/`. هذا الإعداد منفصل عن تطبيق `/newapp`؛ بعد تفعيله يظهر زر **Launch app** في بروفايل البوت، ويُتاح رفع صور/فيديوهات معاينة عالية الجودة إلى البروفايل (صور المعاينة بمقاس **640×360**)، وتظهر البوتات التي فعّلت Main Mini App في تبويب **Apps** في البحث لمن سبق له تشغيلها. الوضع الافتراضي **Full size** (ملائم للتطبيق) ولا يمكن للمستخدم تصغيره لنصف الشاشة؛ ويمكن اختيار `mode=compact` في الرابط أو من BotFather لو أردت Half size. الظهور في Mini App Store الرسمي ترشيح من تيليجرام نفسها وليس مضمونًا، ولزيادة الفرصة يلزم Main Mini App + معاينات عالية الجودة + قبول الدفع بنجوم تيليجرام. راجع [دليل تيليجرام](https://core.telegram.org/bots/webapps#launching-the-main-mini-app).
+5. **روابط startapp**: بعد تفعيل Main Mini App يعمل الرابط `https://t.me/islampodcast_bot?startapp` (أو مع قيمة مثل `?startapp=quran`). الرابط الحالي `/islampodcast` يبقى شغالًا أيضًا. تفاصيل القيم المدعومة في [روابط startapp](#روابط-startapp) أدناه.
+6. **الإعلانات**: لا توجد أي إعلانات تليجرام داخل التطبيق — لا نستخدم أي حزمة إعلانات ولا سكربتات خارجية، وسياسة CSP تمنع تحميل أي سكربت من غير `self` و`telegram.org`.
+7. عند أول فتح في تيليجرام: يوسّع التطبيق نافذة تيليجرام (`expand`)، ويضبط ألوان الشريط العلوي والخلفية والشريط السفلي حسب السمة (`setHeaderColor`/`setBackgroundColor`/`setBottomBarColor`)، ويربط زر الرجوع في تيليجرام بمسار التنقّل الداخلي (يُغلق ورقة المشغّل أولًا ثم يرجع بين الصفحات، ولا يخرج من التطبيق عند فتح صفحة عبر startapp، ويختفي في الرئيسية). يمنع السحب الرأسي (`disableVerticalSwipes`) أثناء فتح ورقة المشغّل فقط ثم يعيد تمكينه (`enableVerticalSwipes`) عند الإغلاق. يحترم مناطق الأمان: `env(safe-area-inset-*)` مع متغيرات تيليجرام `--tg-safe-area-inset-*` و`--tg-content-safe-area-inset-*` في الشريط العلوي والمحتوى والمشغّل المصغّر والورقة والتنبيهات، لتفادي تغطية أزرار تيليجرام في وضع Full size. سكربت تيليجرام `telegram-web-app.js?65` يُحمَّل بـ `defer` قبل سكربتات التطبيق. لا يُستخدم `initData` لعرض اسم المستخدم؛ يُقرأ وجوده للتأكد من توفر `CloudStorage` للمزامنة، وتُقرأ منه قيمة `start_param` لتوجيه روابط startapp فقط.
+
+### روابط startapp
+
+يقرأ التطبيق قيمة `startapp` من `Telegram.WebApp.initDataUnsafe.start_param` أو `tgWebAppStartParam` (في الاستعلام أو هاش الإقلاع)، ويقبل فقط الأحرف `A-Z a-z 0-9 _ -` بحد أقصى 64 حرفًا. القيم غير المعروفة تُفتح على الرئيسية بهدوء، وأي `#/...` صريح في العنوان يتقدّم على `startapp`. للتجربة المحلية: `node serve.mjs` ثم `http://localhost:8090/?startapp=quran`.
+
+| قيمة `startapp` | الوجهة |
+|---|---|
+| بدون قيمة أو `home` | الرئيسية |
+| `quran` | صفحة القرآن الكريم (قائمة القرّاء) |
+| `quran_<مفتاح القارئ>` | سور القارئ، مثل `quran_ajm` و`quran_Aamer` (المفتاح بعد `quran:` في `catalog.json`، غير حسّاس لحالة الأحرف) |
+| `sheikh_<المعرّف>` | صفحة الشيخ (القائمة أدناه) |
+| `pl_<أول 6–40 حرفًا من sha>` | قائمة تشغيل من نوع feed؛ يُستحسن أول 8 أحرف من `sha` في `catalog.json` (يجب ألا يطابق أكثر من قائمة) |
+| `favorites` | المفضلة |
+| `about` | عن التطبيق |
+
+معرّفات الشيوخ: `othman` (عثمان الخميس)، `mesharialkharraz` (مشاري الخراز)، `hala` (هالة سمير)، `sherif` (شريف طه يونس)، `osama` (أسامة زيدان)، `ahmed` (أحمد عبدالمنعم)، `ibnbaz` (ابن باز)، `hazem` (حازم شومان)، `khaled` (خالد السبت)، `ragheb` (راغب السرجاني)، `saleh` (صالح العصيمي)، `abdulrazzaq` (عبد الرزاق البدر)، `abdulmohsen` (عبد المحسن القاسم)، `ghaliz` (محمد الغليظ)، `yaqoub` (محمد حسين يعقوب)، `khairi` (محمد خيري). أمثلة: `https://t.me/islampodcast_bot?startapp=sheikh_othman` و`https://t.me/islampodcast_bot?startapp=quran`.
 
 ## الميزات (الإصدار 2.0)
 

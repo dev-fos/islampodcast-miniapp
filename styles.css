@@ -95,6 +95,15 @@
   --topbar-h: 60px;
   --content: 1040px;
   --ease: cubic-bezier(.22, .8, .3, 1);
+  /* مناطق آمنة: حواف الجهاز (env) + مناطق تيليجرام في وضع Full size (متغيرات --tg-*) */
+  --safe-top: max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px));
+  --safe-right: max(env(safe-area-inset-right, 0px), var(--tg-safe-area-inset-right, 0px));
+  --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px));
+  --safe-left: max(env(safe-area-inset-left, 0px), var(--tg-safe-area-inset-left, 0px));
+  --content-top: var(--tg-content-safe-area-inset-top, 0px);
+  --content-right: var(--tg-content-safe-area-inset-right, 0px);
+  --content-bottom: var(--tg-content-safe-area-inset-bottom, 0px);
+  --content-left: var(--tg-content-safe-area-inset-left, 0px);
   /* قيم احتياطية للمتصفحات القديمة التي لا تدعم color-mix — تُرقّى داخل @supports بالأسفل */
   --topbar-bg: var(--bg);
   --mini-bg: var(--surface-2);
@@ -230,8 +239,8 @@ svg { display: block; }
 .topbar {
   position: sticky; top: 0; z-index: 40;
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  height: calc(var(--topbar-h) + env(safe-area-inset-top, 0px));
-  padding: env(safe-area-inset-top, 0px) max(14px, env(safe-area-inset-right, 0px)) 0 max(14px, env(safe-area-inset-left, 0px));
+  height: calc(var(--topbar-h) + var(--safe-top) + var(--content-top));
+  padding: calc(var(--safe-top) + var(--content-top)) max(14px, var(--safe-right), var(--content-right)) 0 max(14px, var(--safe-left), var(--content-left));
   background: var(--topbar-bg);
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
@@ -259,7 +268,7 @@ svg { display: block; }
 :root[data-theme='light'] .theme-toggle .icon-moon { display: none; }
 
 /* ---------- المحتوى العام ---------- */
-.view { flex: 1; width: 100%; max-width: var(--content); margin-inline: auto; padding: 18px max(16px, env(safe-area-inset-right, 0px)) 40px max(16px, env(safe-area-inset-left, 0px)); outline: none; }
+.view { flex: 1; width: 100%; max-width: var(--content); margin-inline: auto; padding: 18px max(16px, var(--safe-right), var(--content-right)) 40px max(16px, var(--safe-left), var(--content-left)); outline: none; }
 body.has-player .view { padding-bottom: 132px; }
 body.sheet-open .view { padding-bottom: 40px; }
 .view-enter { animation: viewIn .32s var(--ease) both; }
@@ -527,7 +536,7 @@ body.sheet-open .view { padding-bottom: 40px; }
 /* ---------- المشغّل المصغّر ---------- */
 .mini-player {
   position: fixed; z-index: 50; inset-inline: 12px; margin-inline: auto; max-width: 700px;
-  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(10px + var(--safe-bottom) + var(--content-bottom));
   display: flex; align-items: center; gap: 4px; padding: 8px 8px 8px 8px;
   min-height: 68px; border-radius: 20px;
   background: var(--mini-bg);
@@ -581,7 +590,7 @@ body.sheet-open .view { padding-bottom: 40px; }
 @keyframes sheetUp { from { transform: translateY(100%); } to { transform: none; } }
 .sheet-inner {
   display: flex; flex-direction: column; gap: 14px; padding: 10px 20px 22px;
-  padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(22px + var(--safe-bottom) + var(--content-bottom));
   overflow-y: auto; overscroll-behavior: contain; min-height: 0;
 }
 .sheet-handle { width: 42px; height: 4px; border-radius: 4px; background: var(--border-strong); margin: 2px auto 0; flex: none; }
@@ -694,19 +703,19 @@ body.sheet-open .view { padding-bottom: 40px; }
 /* ---------- التنبيهات ---------- */
 .toast {
   position: fixed; z-index: 120; inset-inline: 16px; margin-inline: auto; width: fit-content; max-width: min(92vw, 480px);
-  bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(92px + var(--safe-bottom) + var(--content-bottom));
   padding: 10px 18px; border-radius: 14px; background: #10271f; color: #f5eedc; border: 1px solid var(--border-strong);
   font-size: .86rem; font-weight: 500; text-align: center; box-shadow: var(--shadow); pointer-events: none;
   animation: toastIn .25s var(--ease) both;
 }
 :root[data-theme='light'] .toast { background: #173229; color: #fdf7e8; }
-body.sheet-open .toast { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 100; }
+body.sheet-open .toast { bottom: calc(18px + var(--safe-bottom) + var(--content-bottom)); z-index: 100; }
 @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 /* ---------- الشاشات المتوسطة والكبيرة ---------- */
 @media (min-width: 700px) {
   .topbar {
-    padding-inline: max(24px, calc((100% - var(--content)) / 2 + 8px));
+    padding-inline: max(24px, var(--safe-right), var(--content-right), calc((100% - var(--content)) / 2 + 8px)) max(24px, var(--safe-left), var(--content-left), calc((100% - var(--content)) / 2 + 8px));
   }
   .view { padding-top: 26px; }
   .sheikh-card { min-height: 380px; }

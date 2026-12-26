@@ -50,7 +50,8 @@ object-src 'none'; base-uri 'self'; form-action 'none'
 
 ### تيليجرام
 
-- `initData` لا يُعرض ولا يُرسل لأي مكان؛ يُستخدم وجوده فقط كفحص لتوفر `CloudStorage`.
+- `initData` لا يُعرض ولا يُرسل لأي مكان؛ يُستخدم وجوده فقط كفحص لتوفر `CloudStorage` (إضافة إلى قراءة `start_param` لتوجيه رابط Main Mini App).
+- `startapp`/`tgWebAppStartParam`: يُتحقق من شكله (`^[A-Za-z0-9_-]{1,64}$`) ولا يُستخدم كنص في DOM؛ يُحوَّل فقط عبر `resolveStartapp()` إلى مسار داخلي من قائمة ثابتة (شيوخ، قرآن، قوائم عبر `sha` فريد، مفضلة، عن التطبيق) بعد التحقق من وجود الهدف في الكتالوج، وأي قيمة أخرى تُتجاهل. لا يُستدعى `openLink` بهذه القيمة.
 - `Telegram.WebApp.openLink` يُستدعى فقط عبر `openExternal` بعد قائمة السماح، وبديل المتصفح `window.open(url, '_blank', 'noopener,noreferrer')`.
 - `downloadFile` يتلقى اسم ملف معقّمًا ورابطًا من قائمة السماح.
 - `CloudStorage` يُقرأ بتحقق كامل من الشكل والأنواع والحدود قبل الاستخدام (انظر `ARCHITECTURE.md`).

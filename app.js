@@ -36,11 +36,31 @@
   var APP_VERSION = '2.0';
   var SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2];
   var HOME_TITLE = 'إسلام بودكاست';
+  // معرّفات لاتينية قصيرة لروابط startapp (المسموح: A-Z a-z 0-9 _ -) تقابل مجلدات الشيوخ في الكتالوج
+  var STARTAPP_SHEIKHS = {
+    othman: 'عثمان-الخميس',
+    mesharialkharraz: 'مشاري-الخراز',
+    hala: 'هالة-سمير',
+    sherif: 'شريف-طه-يونس',
+    osama: 'أسامة-زيدان',
+    ahmed: 'أحمد-عبدالمنعم',
+    ibnbaz: 'ابن-باز',
+    hazem: 'حازم-شومان',
+    khaled: 'خالد-السبت',
+    ragheb: 'راغب-السرجاني',
+    saleh: 'صالح-العصيمي',
+    abdulrazzaq: 'عبدالرزاق-البدر',
+    abdulmohsen: 'عبدالمحسن-القاسم',
+    ghaliz: 'محمد-الغليظ',
+    yaqoub: 'محمد-حسين-يعقوب',
+    khairi: 'محمد-خيري'
+  };
 
   var state = {
     catalog: null,
     route: null,
     routeToken: 0,
+    navDepth: 0,             // عمق التنقّل الداخلي في history لزر الرجوع
     booted: false,
     feeds: new Map(),        // مفتاح القائمة -> Promise<{items}>
     episodes: null,          // { key, node, kind, items, status, error }
@@ -201,6 +221,7 @@
       if (TG) {
         if (typeof TG.setHeaderColor === 'function') TG.setHeaderColor(bg);
         if (typeof TG.setBackgroundColor === 'function') TG.setBackgroundColor(bg);
+        if (typeof TG.setBottomBarColor === 'function') TG.setBottomBarColor(bg);
       }
     } catch (e) {}
   }
@@ -1135,8 +1156,81 @@
   function goBack() {
     if (state.sheetOpen) { closeSheet(); return; }
     if (state.route && state.route.name === 'home') return;
-    if (window.history.length > 1) window.history.back();
+    if (state.navDepth > 0) window.history.back();
     else location.hash = '#/';
+  }
+
+  // ---------- روابط startapp (الواجهة الرئيسية للتطبيق في تيليجرام) ----------
+
+  // start_param في initDataUnsafe، أو tgWebAppStartParam في الاستعلام/الهاش، أو startapp في متصفح المعاينة
+  function readStartapp() {
+    var val = '';
+    try {
+      if (TG && TG.initDataUnsafe && TG.initDataUnsafe.start_param) val = String(TG.initDataUnsafe.start_param);
+    } catch (e) {}
+    if (!val) {
+      try {
+        var q = new URLSearchParams(location.search);
+        val = q.get('tgWebAppStartParam') || q.get('startapp') || '';
+      } catch (e) {}
+    }
+    if (!val) {
+      var m = /(?:^|[#?&])tgWebAppStartParam=([^&]+)/.exec(location.hash || '');
+      if (m) { try { val = decodeURIComponent(m[1]); } catch (e) { val = m[1]; } }
+    }
+    val = String(val || '').trim();
+    // نفس قيود تيليجرام: أحرف لاتينية وأرقام و _ - فقط، وبطول 64 على الأكثر
+    return /^[A-Za-z0-9_-]{1,64}$/.test(val) ? val : '';
+  }
+
+  function findFeedPlaylistsByShaPrefix(prefix) {
+    var matches = [];
+    function walk(node) {
+      var kids = node && node.children;
+      if (!kids) return;
+      for (var i = 0; i < kids.length; i++) {
+        var c = kids[i];
+        if (c.type === 'playlist' && c.kind === 'feed' && c.sha && String(c.sha).toLowerCase().indexOf(prefix) === 0) matches.push(c);
+        else if (c.type === 'category') walk(c);
+      }
+    }
+    var sheikhs = state.catalog.sheikhs || [];
+    for (var j = 0; j < sheikhs.length; j++) walk(sheikhs[j]);
+    return matches;
+  }
+
+  // يعيد مسار hash الداخلي المناسب أو '' إن كانت القيمة غير معروفة (فتُفتح الرئيسية)
+  function resolveStartapp(param) {
+    var p = String(param || '').trim();
+    if (!p || p === 'home') return '#/';
+    if (p === 'quran') return '#/quran';
+    if (p === 'favorites') return '#/favorites';
+    if (p === 'about') return '#/about';
+    if (p.indexOf('sheikh_') === 0) {
+      var slug = p.slice(7).toLowerCase();
+      var folder = Object.prototype.hasOwnProperty.call(STARTAPP_SHEIKHS, slug) ? STARTAPP_SHEIKHS[slug] : '';
+      if (folder && findSheikh(folder)) return '#/sheikh/' + encodeURIComponent(folder);
+      return '';
+    }
+    if (p.indexOf('quran_') === 0) {
+      var key = p.slice(6).toLowerCase();
+      var readers = (state.catalog.quran && state.catalog.quran.children) || [];
+      for (var i = 0; i < readers.length; i++) {
+        var id = String(readers[i].id || '');
+        if (id.indexOf('quran:') === 0 && id.slice(6).toLowerCase() === key) {
+          return '#/quran/' + encodeURIComponent(id.slice(6));
+        }
+      }
+      return '';
+    }
+    if (p.indexOf('pl_') === 0 || p.indexOf('playlist_') === 0) {
+      var sha = p.replace(/^(pl_|playlist_)/, '').toLowerCase();
+      if (!/^[0-9a-f]{6,40}$/.test(sha)) return '';
+      var matches = findFeedPlaylistsByShaPrefix(sha);
+      if (matches.length === 1) return '#/playlist/' + encodeURIComponent(matches[0].id);
+      return '';
+    }
+    return '';
   }
 
   // ---------- البحث في الكتالوج ----------
@@ -2928,7 +3022,18 @@
   // ---------- الإقلاع ----------
 
   function bindHash() {
-    window.addEventListener('hashchange', route);
+    window.addEventListener('hashchange', function () {
+      // كل دخول داخلي جديد (state فارغ) يأخذ عمقًا أكبر؛ والرجوع/التقدّم يستعيد العمق المخزَّن
+      var st = null;
+      try { st = history.state; } catch (e) {}
+      if (st && typeof st.ipDepth === 'number') {
+        state.navDepth = st.ipDepth;
+      } else {
+        state.navDepth++;
+        try { history.replaceState({ ipDepth: state.navDepth }, '', location.href); } catch (e) {}
+      }
+      route();
+    });
   }
 
   function boot() {
@@ -2941,12 +3046,18 @@
       }
     } catch (e) {}
     initTelegram();
+    // يُقرأ startapp قبل تنظيف الهاش لأنه قد يأتي ضمن بيانات إقلاع تيليجرام
+    var startapp = readStartapp();
+    var hadRouteHash = /^#\//.test(location.hash || '');
     // تنظيف بيانات إقلاع تيليجرام من العنوان بعد أن قرأها telegram-web-app.js
     try {
       if (location.hash && location.hash.indexOf('#/') !== 0) {
-        history.replaceState(null, '', location.pathname + location.search + '#/');
+        history.replaceState({ ipDepth: 0 }, '', location.pathname + location.search + '#/');
+      } else {
+        history.replaceState({ ipDepth: 0 }, '', location.href);
       }
     } catch (e) {}
+    state.navDepth = 0;
     bindAudio();
     bindUi();
     setupMediaSession();
@@ -2964,6 +3075,13 @@
       if (!cat || !Array.isArray(cat.sheikhs)) throw new Error('ملف الكتالوج غير مكتمل');
       state.catalog = cat;
       state.booted = true;
+      // رابط startapp يُطبَّق مرة واحدة عند الإقلاع ما لم يفتح المستخدم مسارًا داخليًا صريحًا (#/...)
+      if (startapp && !hadRouteHash) {
+        var startHash = resolveStartapp(startapp);
+        if (startHash && startHash !== '#/') {
+          try { history.replaceState({ ipDepth: 0 }, '', location.pathname + location.search + startHash); } catch (e) {}
+        }
+      }
       route();
     }).catch(function (err) {
       view.innerHTML = '<div class="boot-error" role="alert">' +
