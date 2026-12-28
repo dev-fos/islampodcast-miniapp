@@ -1,9 +1,9 @@
 {
-  "checkedAt": "2026-12-27T10:16:25.645Z",
+  "checkedAt": "2026-12-28T11:28:31.573Z",
   "mode": "remote",
-  "sourceTreeSha": "24f7927ea7843fc0a2121d157d481db3ab179685",
+  "sourceTreeSha": "92bea6e37f16b8e0d0423febf24baa6451eeb735",
   "changed": true,
-  "catalogGeneratedAt": "2026-12-27T10:16:25.645Z",
+  "catalogGeneratedAt": "2026-12-28T11:28:31.573Z",
   "xmlCount": 801,
   "added": [],
   "updated": [
@@ -35,16 +35,16 @@
   "totals": {
     "sheikhs": 16,
     "sheikhPlaylists": 801,
-    "sheikhEpisodes": 20370,
-    "sheikhDurationSec": 41555221,
+    "sheikhEpisodes": 20371,
+    "sheikhDurationSec": 41557128,
     "quranReaders": 14,
     "quranSurahs": 1511
   },
   "searchIndex": {
     "updated": true,
-    "generatedAt": "2026-12-27T10:16:25.645Z",
+    "generatedAt": "2026-12-28T11:28:31.573Z",
     "tracks": 815,
-    "titles": 21881
+    "titles": 21882
   },
-  "durationMs": 1218
+  "durationMs": 1669
 }
