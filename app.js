@@ -3805,8 +3805,9 @@
   }
 
   function statsBoot() {
-    statsRecordVisit();
+    // نبضة الاتصال أولًا في الطابور حتى يظهر «متصل الآن» صحيحًا عند فتح الإعدادات فور الإقلاع
     statsHeartbeat();
+    statsRecordVisit();
     setInterval(function () { if (!document.hidden) statsHeartbeat(); }, 4 * 60 * 1000);
   }
 
