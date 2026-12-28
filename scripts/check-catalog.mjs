@@ -58,8 +58,8 @@ export function checkCatalog(catalog, config) {
 
   const stats = catalog.stats;
   if (!stats || typeof stats !== 'object') err('stats مفقودة');
-  const totals = { sheikhs: 0, playlists: 0, episodes: 0, durationSec: 0 };
-  const seenSheikhFolders = new Set();
+  const totals = { personalities: 0, playlists: 0, episodes: 0, durationSec: 0 };
+  const seenPersonalityFolders = new Set();
 
   const walkCategory = (node, where, acc) => {
     if (!node || node.type !== 'category') { err(`${where}: عقدة تصنيف غير صالحة`); return; }
@@ -87,28 +87,28 @@ export function checkCatalog(catalog, config) {
     return counts;
   };
 
-  if (!Array.isArray(catalog.sheikhs)) err('sheikhs يجب أن تكون مصفوفة');
-  else catalog.sheikhs.forEach((s, si) => {
-    const where = `sheikh[${si}]`;
-    if (!s || s.type !== 'sheikh') { err(`${where}: نوع غير صالح`); return; }
+  if (!Array.isArray(catalog.personalities)) err('personalities يجب أن تكون مصفوفة');
+  else catalog.personalities.forEach((s, si) => {
+    const where = `personality[${si}]`;
+    if (!s || s.type !== 'personality') { err(`${where}: نوع غير صالح`); return; }
     addId(s.id, where);
     if (typeof s.folder !== 'string' || !s.folder) err(`${where}: folder مفقود`);
-    else if (seenSheikhFolders.has(s.folder)) err(`مجلد شيخ مكرر: ${s.folder}`);
-    else seenSheikhFolders.add(s.folder);
+    else if (seenPersonalityFolders.has(s.folder)) err(`مجلد شخصية مكرر: ${s.folder}`);
+    else seenPersonalityFolders.add(s.folder);
     if (typeof s.name !== 'string' || !s.name.trim()) err(`${where}: name فارغ`);
     if (typeof s.shortName !== 'string' || !s.shortName.trim()) err(`${where}: shortName فارغ`);
     if (!(s.image === null || isHttps(s.image) || isLocalAsset(s.image))) err(`${where}: image غير صالح (${s.image})`);
     if (!Array.isArray(s.children)) { err(`${where}: children مفقودة`); return; }
     const acc = { playlists: 0, episodes: 0, durationSec: 0 };
     let playlists = 0, episodes = 0, durationSec = 0;
-    const seenInSheikh = new Set();
+    const seenInPersonality = new Set();
     s.children.forEach((c, ci) => {
       if (!c || typeof c !== 'object') { err(`${where}/children[${ci}]: عقدة غير صالحة`); return; }
       if (c.type === 'category') {
         const sub = walkCategory(c, `${where}/${c.name || 'category'}#${ci}`, acc);
         if (sub) { playlists += sub.playlists; episodes += sub.episodes; durationSec += sub.durationSec; }
       } else if (c.type === 'playlist') {
-        // مجلد الشيخ قد يحوي ملفات XML مباشرة بدون تصنيفات فرعية
+        // مجلد الشخصية قد يحوي ملفات XML مباشرة بدون تصنيفات فرعية
         const w = `${where}/${c.title || 'playlist'}#${ci}`;
         addId(c.id, w);
         checkPlaylist(c, w);
@@ -117,14 +117,14 @@ export function checkCatalog(catalog, config) {
         durationSec += c.durationSec || 0;
         acc.playlists += 1; acc.episodes += c.episodeCount || 0; acc.durationSec += c.durationSec || 0;
       } else { err(`${where}/children[${ci}]: نوع عقدة غير معروف (${c.type})`); return; }
-      if (seenInSheikh.has(c.id)) err(`${where}: عقدة مكررة ${c.id}`);
-      seenInSheikh.add(c.id);
+      if (seenInPersonality.has(c.id)) err(`${where}: عقدة مكررة ${c.id}`);
+      seenInPersonality.add(c.id);
     });
     const sums = { playlists, episodes, durationSec: Math.round(durationSec) };
     if (s.counts && (s.counts.playlists !== sums.playlists || s.counts.episodes !== sums.episodes || Math.round(s.counts.durationSec) !== sums.durationSec)) {
       err(`${where}: counts لا تطابق مجموع الأبناء`);
     }
-    totals.sheikhs += 1;
+    totals.personalities += 1;
     totals.playlists += acc.playlists;
     totals.episodes += acc.episodes;
     totals.durationSec += acc.durationSec;
@@ -157,10 +157,10 @@ export function checkCatalog(catalog, config) {
 
   if (stats) {
     const expect = {
-      sheikhs: totals.sheikhs,
-      sheikhPlaylists: totals.playlists,
-      sheikhEpisodes: totals.episodes,
-      sheikhDurationSec: totals.durationSec,
+      personalities: totals.personalities,
+      personalityPlaylists: totals.playlists,
+      personalityEpisodes: totals.episodes,
+      personalityDurationSec: totals.durationSec,
       quranReaders,
       quranSurahs,
     };
@@ -190,7 +190,7 @@ export function checkSearchIndex(index, catalog) {
     if (Array.isArray(n.children)) n.children.forEach(visit);
   };
   if (catalog) {
-    (catalog.sheikhs || []).forEach(visit);
+    (catalog.personalities || []).forEach(visit);
     if (catalog.quran) visit(catalog.quran);
   }
   for (const id of Object.keys(tracks)) {
@@ -256,7 +256,7 @@ function main() {
     const ids = Object.keys(tracks);
     const titles = ids.reduce((n, id) => n + (Array.isArray(tracks[id]) ? tracks[id].length : 0), 0);
     const missing = ids.filter((id) => !tracks[id].length).length;
-    console.log(`OK ${idsCount}: ${s.sheikhs} شيخ • ${s.sheikhPlaylists} قائمة • ${s.sheikhEpisodes} ملفًا • ${s.quranReaders} قارئًا • ${s.quranSurahs} سورة • فهرس البحث: ${titles} عنوانًا${missing ? ` (${missing} قائمة بلا عناوين)` : ''}`);
+    console.log(`OK ${idsCount}: ${s.personalities} شخصية • ${s.personalityPlaylists} قائمة • ${s.personalityEpisodes} ملفًا • ${s.quranReaders} قارئًا • ${s.quranSurahs} سورة • فهرس البحث: ${titles} عنوانًا${missing ? ` (${missing} قائمة بلا عناوين)` : ''}`);
   }
 }
 

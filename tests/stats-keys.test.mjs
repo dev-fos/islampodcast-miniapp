@@ -7,25 +7,25 @@ const esm = globalThis.IslamStatsKeys;
 
 test('stats-keys: التحميل عبر ESM يضيف الواجهة على globalThis', () => {
   assert.ok(esm && typeof esm.playlistKey === 'function');
-  for (const k of ['hashKey', 'sheikhKey', 'playlistKey', 'fileKey', 'dayStamp', 'monthStamp', 'weekStamp', 'periodKeys', 'onlineKey', 'onlineKeys']) {
+  for (const k of ['hashKey', 'personalityKey', 'playlistKey', 'fileKey', 'dayStamp', 'monthStamp', 'weekStamp', 'periodKeys', 'onlineKey', 'onlineKeys']) {
     assert.equal(typeof esm[k], 'function', k);
   }
 });
 
 test('stats-keys: المفاتيح مستقرة وقصيرة وتتجنّب محارف المسار', () => {
-  const h = esm.hashKey('sheikh/playlist.xml');
+  const h = esm.hashKey('personality/playlist.xml');
   assert.match(h, /^[0-9a-z]{14}$/);
-  assert.equal(h, esm.hashKey('sheikh/playlist.xml'));
-  assert.notEqual(h, esm.hashKey('sheikh/playlist2.xml'));
-  assert.match(esm.sheikhKey('الشيخ فلان'), /^s_[0-9a-z]{14}$/);
+  assert.equal(h, esm.hashKey('personality/playlist.xml'));
+  assert.notEqual(h, esm.hashKey('personality/playlist2.xml'));
+  assert.match(esm.personalityKey('الشخصية فلان'), /^s_[0-9a-z]{14}$/);
   assert.match(esm.playlistKey('quran:hafs'), /^p_[0-9a-z]{14}$/);
   assert.match(esm.fileKey('quran:hafs', 3), /^f_[0-9a-z]{14}_3$/);
   assert.equal(esm.fileKey('quran:hafs', -5), esm.fileKey('quran:hafs', 0));
   assert.equal(esm.fileKey('quran:hafs', 'x'), esm.fileKey('quran:hafs', 0));
-  // مفاتيح مختلفة لنوعي الشيخ والقائمة رغم تطابق النص
-  assert.notEqual(esm.sheikhKey('abc'), esm.playlistKey('abc'));
+  // مفاتيح مختلفة لنوعي الشخصية والقائمة رغم تطابق النص
+  assert.notEqual(esm.personalityKey('abc'), esm.playlistKey('abc'));
   // لا مسافات ولا رموز تُشوّه مسار Abacus
-  for (const k of [esm.sheikhKey('a/b c'), esm.playlistKey('a/b c'), esm.fileKey('a/b c', 12)]) {
+  for (const k of [esm.personalityKey('a/b c'), esm.playlistKey('a/b c'), esm.fileKey('a/b c', 12)]) {
     assert.doesNotMatch(k, /[\s/?#%&]/);
   }
 });

@@ -24,7 +24,7 @@ test('catalog.json الحقيقي يجتاز كل الفحوص', () => {
     if (n.type === 'playlist') { total += 1; assert.equal(searchIndex.tracks[n.id].length, n.episodeCount, n.id); }
     (n.children || []).forEach(walk);
   };
-  catalog.sheikhs.forEach(walk);
+  catalog.personalities.forEach(walk);
   if (catalog.quran) walk(catalog.quran);
   assert.equal(Object.keys(searchIndex.tracks).length, total);
 });
@@ -32,15 +32,15 @@ test('catalog.json الحقيقي يجتاز كل الفحوص', () => {
 test('يكتشف إحصائيات خاطئة وversion خاطئًا', () => {
   const c = clone(catalog);
   c.version = 2;
-  c.stats.sheikhEpisodes += 1;
+  c.stats.personalityEpisodes += 1;
   const errs = checkCatalog(c, config);
   assert.ok(errs.some((e) => e.includes('version')));
-  assert.ok(errs.some((e) => e.includes('stats.sheikhEpisodes')));
+  assert.ok(errs.some((e) => e.includes('stats.personalityEpisodes')));
 });
 
 test('يكتشف id مكررًا وحلقة بقائمة فارغة ورابط http', () => {
   const c = clone(catalog);
-  const cat = c.sheikhs[0].children.find((x) => x.type === 'category');
+  const cat = c.personalities[0].children.find((x) => x.type === 'category');
   cat.children.push(clone(cat.children[0]));
   const p = cat.children.find((x) => x.type === 'playlist');
   p.episodeCount = 0;
@@ -75,7 +75,7 @@ test('checkSearchIndex: يكتشف النواقص والأطوال الخاطئ�
   const base = clone(catalog);
   // فهرس سليم مبسّط لقائمة واحدة
   const one = { type: 'playlist', id: 'x.xml', episodeCount: 2 };
-  const miniCat = { sheikhs: [{ type: 'sheikh', children: [one] }], quran: null };
+  const miniCat = { personalities: [{ type: 'personality', children: [one] }], quran: null };
   assert.deepEqual(checkSearchIndex({ version: 1, generatedAt: new Date().toISOString(), tracks: { 'x.xml': ['أ', 'ب'] } }, miniCat), []);
   // [] مسموحة (غير مفهرس مؤقتًا)
   assert.deepEqual(checkSearchIndex({ version: 1, generatedAt: new Date().toISOString(), tracks: { 'x.xml': [] } }, miniCat), []);

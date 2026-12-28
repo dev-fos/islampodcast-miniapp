@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // مولّد كتالوج «إسلام بودكاست».
 // يقرأ شجرة مستودع dev-fos/islampodcast (بيانات برخصة MIT) ويبني catalog.json:
-//   - شيوخ ← تصنيفات (مجلدات) ← قوائم تشغيل (ملفات XML) مع الأعداد والمدد
+//   - شخصيات ← تصنيفات (مجلدات) ← قوائم تشغيل (ملفات XML) مع الأعداد والمدد
 //   - بطاقات «القرآن الكريم» من OPML الرسمي (mp3quran.net)
 //
 // الاستخدام:
@@ -80,11 +80,11 @@ function validateConfig(cfg) {
     if (typeof cfg[k] !== 'string' || !cfg[k].trim()) throw new Error(`catalog.config.json: الحقل "${k}" مطلوب`);
   }
   if (!/^[\w.-]+\/[\w.-]+$/.test(cfg.repo)) throw new Error('catalog.config.json: "repo" يجب أن يكون بصيغة owner/name');
-  if (!Array.isArray(cfg.sheikhs) || !cfg.sheikhs.length || cfg.sheikhs.some((s) => typeof s !== 'string' || !s.trim())) {
-    throw new Error('catalog.config.json: "sheikhs" يجب أن يكون مصفوفة أسماء مجلدات غير فارغة');
+  if (!Array.isArray(cfg.personalities) || !cfg.personalities.length || cfg.personalities.some((s) => typeof s !== 'string' || !s.trim())) {
+    throw new Error('catalog.config.json: "personalities" يجب أن يكون مصفوفة أسماء مجلدات غير فارغة');
   }
-  if (cfg.sheikhs.includes('*') && (!Array.isArray(cfg.excludeDirs) || cfg.excludeDirs.some((s) => typeof s !== 'string'))) {
-    throw new Error('catalog.config.json: عند استخدام "sheikhs": ["*"] يجب ضبط "excludeDirs" كمصفوفة');
+  if (cfg.personalities.includes('*') && (!Array.isArray(cfg.excludeDirs) || cfg.excludeDirs.some((s) => typeof s !== 'string'))) {
+    throw new Error('catalog.config.json: عند استخدام "personalities": ["*"] يجب ضبط "excludeDirs" كمصفوفة');
   }
   if (cfg.quran && cfg.quran.enabled && (typeof cfg.quran.opmlPath !== 'string' || !cfg.quran.opmlPath.trim())) {
     throw new Error('catalog.config.json: "quran.opmlPath" مطلوب عند تفعيل القرآن');
@@ -167,7 +167,7 @@ function upgradeHttp(url) {
 
 function cleanTitle(fullTitle, fallback) {
   let t = decodeXmlText(fullTitle || '');
-  // قناة المستودع تلحق اسم الشيخ بعد " | " — نعرض عنوان القائمة فقط
+  // قناة المستودع تلحق اسم الشخصية بعد " | " — نعرض عنوان القائمة فقط
   t = t.split(/\s+\|\s+/)[0].trim();
   return t || fallback || '';
 }
@@ -422,7 +422,7 @@ function collectOldCatalog(old) {
     }
     if (Array.isArray(node.children)) node.children.forEach(walk);
   }
-  if (Array.isArray(old.sheikhs)) old.sheikhs.forEach(walk);
+  if (Array.isArray(old.personalities)) old.personalities.forEach(walk);
   if (old.quran) walk(old.quran);
   return { feeds, quranFeeds };
 }
@@ -475,9 +475,9 @@ async function main() {
   const repo = SOURCE_DIR ? await loadLocalRepo(path.resolve(SOURCE_DIR)) : await loadRemoteRepo();
   console.log(`[catalog] tree ${repo.sha.slice(0, 12)} • ${repo.entries.length} ملف`);
 
-  // ---- sheikh folders ----
-  const sheikhFolders = (() => {
-    if (!CONFIG.sheikhs.includes('*')) return CONFIG.sheikhs.slice();
+  // ---- personality folders ----
+  const personalityFolders = (() => {
+    if (!CONFIG.personalities.includes('*')) return CONFIG.personalities.slice();
     const xmlFiles = repo.entries.filter((e) => e.path.toLowerCase().endsWith('.xml'));
     const set = new Set(xmlFiles.map((e) => e.path.split('/')[0]));
     const exclude = new Set(CONFIG.excludeDirs || []);
@@ -485,16 +485,16 @@ async function main() {
     return [...set].sort(collator.compare);
   })();
 
-  const sheikhEntries = new Map(); // folder -> xml entries
+  const personalityEntries = new Map(); // folder -> xml entries
   const xmlEntries = [];
-  for (const folder of sheikhFolders) {
+  for (const folder of personalityFolders) {
     const list = repo.entries
       .filter((e) => e.path.startsWith(folder + '/') && e.path.toLowerCase().endsWith('.xml'))
       .sort((a, b) => a.path.localeCompare(b.path));
-    sheikhEntries.set(folder, list);
+    personalityEntries.set(folder, list);
     xmlEntries.push(...list);
   }
-  console.log(`[catalog] sheikhs=${sheikhFolders.length} xml=${xmlEntries.length}`);
+  console.log(`[catalog] personalities=${personalityFolders.length} xml=${xmlEntries.length}`);
 
   // ---- feeds: reuse unchanged by git blob SHA ----
   // نعيد استخدام عناوين الحلقات من search-index.json فقط إذا كان الملف لم يتغيّر (نفس sha) وعدد العناوين مطابق
@@ -554,17 +554,17 @@ async function main() {
     process.exit(1);
   }
 
-  // ---- build sheikh nodes ----
-  const sheikhNodes = [];
-  for (const folder of sheikhFolders) {
-    const meta = CONFIG.sheikhMeta?.[folder] || {};
+  // ---- build personality nodes ----
+  const personalityNodes = [];
+  for (const folder of personalityFolders) {
+    const meta = CONFIG.personalityMeta?.[folder] || {};
     const portrait = repo.entries.find((e) => {
       const rel = e.path.slice(folder.length + 1);
       return e.path.startsWith(folder + '/') && !rel.includes('/') && /\.(jpe?g|png|webp)$/i.test(e.path);
     });
-    const sheikh = {
-      type: 'sheikh',
-      id: `sheikh:${folder}`,
+    const personality = {
+      type: 'personality',
+      id: `personality:${folder}`,
       folder,
       name: meta.name || folderDisplayName(folder),
       shortName: meta.shortName || meta.name || folderDisplayName(folder),
@@ -594,7 +594,7 @@ async function main() {
     };
     ensureCategory(folder);
 
-    for (const entry of sheikhEntries.get(folder)) {
+    for (const entry of personalityEntries.get(folder)) {
       const r = feedResults.get(entry.path).data;
       const dirPath = path.posix.dirname(entry.path);
       const parent = ensureCategory(dirPath);
@@ -605,7 +605,7 @@ async function main() {
         kind: 'feed',
         id: entry.path,
         title: cleanTitle(fullTitle, filenameFallback(entry.path)),
-        cover: cover && cover !== sheikh.image ? cover : null,
+        cover: cover && cover !== personality.image ? cover : null,
         sha: r.sha || entry.sha,
         episodeCount: r.episodeCount,
         durationSec: r.durationSec,
@@ -613,7 +613,7 @@ async function main() {
     }
 
     const virtualRoot = dirNodes.get(folder);
-    sheikh.children = virtualRoot.children;
+    personality.children = virtualRoot.children;
 
     function finalize(node) {
       const cats = node.children.filter((c) => c.type === 'category').sort((a, b) => collator.compare(a.name, b.name));
@@ -635,8 +635,8 @@ async function main() {
       counts.durationSec = round(counts.durationSec, 0);
       node.counts = counts;
     }
-    finalize(sheikh);
-    sheikhNodes.push(sheikh);
+    finalize(personality);
+    personalityNodes.push(personality);
   }
 
   // ---- Quran (OPML -> mp3quran RSS feeds) ----
@@ -722,10 +722,10 @@ async function main() {
 
   // ---- stats & core ----
   const stats = {
-    sheikhs: sheikhNodes.length,
-    sheikhPlaylists: sheikhNodes.reduce((s, n) => s + n.counts.playlists, 0),
-    sheikhEpisodes: sheikhNodes.reduce((s, n) => s + n.counts.episodes, 0),
-    sheikhDurationSec: sheikhNodes.reduce((s, n) => s + n.counts.durationSec, 0),
+    personalities: personalityNodes.length,
+    personalityPlaylists: personalityNodes.reduce((s, n) => s + n.counts.playlists, 0),
+    personalityEpisodes: personalityNodes.reduce((s, n) => s + n.counts.episodes, 0),
+    personalityDurationSec: personalityNodes.reduce((s, n) => s + n.counts.durationSec, 0),
     quranReaders: quranNode ? quranNode.counts.playlists : 0,
     quranSurahs: quranNode ? quranNode.counts.episodes : 0,
   };
@@ -742,7 +742,7 @@ async function main() {
       opmlSha: CONFIG.quran?.enabled ? repo.entries.find((e) => e.path === CONFIG.quran.opmlPath)?.sha || null : null,
     },
     stats,
-    sheikhs: sheikhNodes,
+    personalities: personalityNodes,
     quran: quranNode,
   };
 
@@ -775,7 +775,7 @@ async function main() {
     }
     if (Array.isArray(node.children)) node.children.forEach(collectTracks);
   };
-  sheikhNodes.forEach(collectTracks);
+  personalityNodes.forEach(collectTracks);
   if (quranNode) collectTracks(quranNode);
   const searchIndexSame = !!(oldSearchIndex && oldSearchIndex.version === 1 && oldSearchIndex.tracks && JSON.stringify(oldSearchIndex.tracks) === JSON.stringify(tracks));
   const nextSearchIndex = { version: 1, generatedAt: searchIndexSame ? oldSearchIndex.generatedAt : NOW, tracks };
@@ -819,7 +819,7 @@ async function main() {
   await fsp.rename(REPORT_PATH + '.tmp', REPORT_PATH);
 
   console.log(
-    `[catalog] ${changed ? 'تم تحديث catalog.json' : 'لا تغييرات في الكتالوج'} • ${stats.sheikhs} شيخ • ${stats.sheikhPlaylists} قائمة • ${stats.sheikhEpisodes} ملفًا • ${stats.quranReaders} قارئًا للقرآن • ${round(stats.sheikhDurationSec / 3600, 1)} ساعة • أضيف ${added.length} / تغيّر ${updated.length} / حُذف ${removed.length}${failed.length ? ` / فشل ${failed.length}` : ''} • فهرس البحث: ${indexedTitles} عنوانًا في ${indexedTracks}/${trackIds.length} قائمة${searchIndexSame ? '' : ' (حُدِّث)'} • ${((Date.now() - startedAt) / 1000).toFixed(1)}ث`,
+    `[catalog] ${changed ? 'تم تحديث catalog.json' : 'لا تغييرات في الكتالوج'} • ${stats.personalities} شخصية • ${stats.personalityPlaylists} قائمة • ${stats.personalityEpisodes} ملفًا • ${stats.quranReaders} قارئًا للقرآن • ${round(stats.personalityDurationSec / 3600, 1)} ساعة • أضيف ${added.length} / تغيّر ${updated.length} / حُذف ${removed.length}${failed.length ? ` / فشل ${failed.length}` : ''} • فهرس البحث: ${indexedTitles} عنوانًا في ${indexedTracks}/${trackIds.length} قائمة${searchIndexSame ? '' : ' (حُدِّث)'} • ${((Date.now() - startedAt) / 1000).toFixed(1)}ث`,
   );
 }
 

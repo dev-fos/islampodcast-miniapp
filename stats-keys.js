@@ -23,7 +23,7 @@
     return pad(h1.toString(36), 7) + pad(h2.toString(36), 7);
   }
 
-  function sheikhKey(folder) {
+  function personalityKey(folder) {
     return 's_' + hashKey(String(folder || ''));
   }
 
@@ -85,7 +85,7 @@
 
   var api = {
     hashKey: hashKey,
-    sheikhKey: sheikhKey,
+    personalityKey: personalityKey,
     playlistKey: playlistKey,
     fileKey: fileKey,
     dayStamp: dayStamp,

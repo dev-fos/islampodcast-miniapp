@@ -29,7 +29,7 @@ function main() {
   lines.push(`- عدد الملفات المفحوصة: ${Number(report.xmlCount) || 0}`);
   lines.push(`- أضيف: ${(report.added || []).length} • تغيّر: ${(report.updated || []).length} • حُذف: ${(report.removed || []).length}`);
   const t = report.totals || {};
-  lines.push(`- الإجماليات: ${t.sheikhs ?? 0} شيخ • ${t.sheikhPlaylists ?? 0} قائمة • ${t.sheikhEpisodes ?? 0} ملفًا • ${t.quranReaders ?? 0} قارئًا • ${t.quranSurahs ?? 0} سورة`);
+  lines.push(`- الإجماليات: ${t.personalities ?? 0} شخصية • ${t.personalityPlaylists ?? 0} قائمة • ${t.personalityEpisodes ?? 0} ملفًا • ${t.quranReaders ?? 0} قارئًا • ${t.quranSurahs ?? 0} سورة`);
   const q = report.quran || {};
   lines.push(`- القرآن: تغيّر ${q.updated ?? 0} • بلا تغيير ${q.unchanged ?? 0} • فشل ${(q.failed || []).length}`);
   const si = report.searchIndex || {};

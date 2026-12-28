@@ -305,31 +305,31 @@ body.sheet-open .view { padding-bottom: 40px; }
   .home-grid { grid-template-columns: 1.08fr .92fr; gap: 20px; align-items: stretch; }
 }
 
-/* بطاقة الشيخ */
-.sheikh-card {
+/* بطاقة الشخصية */
+.personality-card {
   position: relative; display: flex; flex-direction: column; justify-content: flex-end;
   min-height: 330px; border-radius: 26px; overflow: hidden; isolation: isolate;
   border: 1px solid var(--border-strong); box-shadow: var(--shadow); background: var(--surface-2);
   transition: transform .25s var(--ease), box-shadow .25s ease;
 }
-.sheikh-card:hover { transform: translateY(-3px); box-shadow: 0 24px 54px rgba(0, 0, 0, .42); }
-.sheikh-card:active { transform: scale(.99); }
-.sheikh-media { position: absolute; inset: 0; z-index: -2; }
-.sheikh-media img { width: 100%; height: 100%; object-fit: cover; object-position: 72% 22%; }
-.sheikh-shade {
+.personality-card:hover { transform: translateY(-3px); box-shadow: 0 24px 54px rgba(0, 0, 0, .42); }
+.personality-card:active { transform: scale(.99); }
+.personality-media { position: absolute; inset: 0; z-index: -2; }
+.personality-media img { width: 100%; height: 100%; object-fit: cover; object-position: 72% 22%; }
+.personality-shade {
   position: absolute; inset: 0; z-index: -1;
   background:
     linear-gradient(to top, rgba(4, 16, 12, .96) 4%, rgba(4, 16, 12, .74) 34%, rgba(4, 16, 12, .12) 66%, rgba(4, 16, 12, 0) 88%),
     linear-gradient(to left, rgba(4, 16, 12, .35), transparent 55%);
 }
-.sheikh-body { padding: 22px 20px 20px; display: flex; flex-direction: column; gap: 10px; color: #f8f2e2; }
-.sheikh-tag { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; font-size: .76rem; font-weight: 600; color: #f9e6bd; background: rgba(8, 22, 16, .74); border: 1px solid rgba(246, 223, 174, .32); padding: 4px 10px; border-radius: 999px; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.sheikh-name { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.5rem, 4.6vw, 2.05rem); line-height: 1.55; color: #fff8e8; text-shadow: 0 2px 16px rgba(0, 0, 0, .5); text-wrap: balance; }
-.sheikh-cta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
-.sheikh-stats { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .84rem; color: rgba(248, 242, 226, .86); }
-.sheikh-stats b { color: #f6dfae; font-weight: 600; }
+.personality-body { padding: 22px 20px 20px; display: flex; flex-direction: column; gap: 10px; color: #f8f2e2; }
+.personality-tag { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; font-size: .76rem; font-weight: 600; color: #f9e6bd; background: rgba(8, 22, 16, .74); border: 1px solid rgba(246, 223, 174, .32); padding: 4px 10px; border-radius: 999px; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.personality-name { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.5rem, 4.6vw, 2.05rem); line-height: 1.55; color: #fff8e8; text-shadow: 0 2px 16px rgba(0, 0, 0, .5); text-wrap: balance; }
+.personality-cta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
+.personality-stats { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .84rem; color: rgba(248, 242, 226, .86); }
+.personality-stats b { color: #f6dfae; font-weight: 600; }
 .go-circle { width: 44px; height: 44px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--gold); color: var(--gold-ink); box-shadow: 0 8px 20px rgba(0, 0, 0, .35); transition: transform .2s var(--ease); }
-.sheikh-card:hover .go-circle { transform: translateX(-4px); }
+.personality-card:hover .go-circle { transform: translateX(-4px); }
 
 /* بطاقة القرآن */
 .quran-card {
@@ -365,7 +365,7 @@ body.sheet-open .view { padding-bottom: 40px; }
 .home-note a { color: var(--gold); font-weight: 600; display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 6px; margin: 0 -2px; border-radius: 8px; }
 .home-note a:hover { text-decoration: underline; background: var(--gold-soft); }
 .home-note .icon { width: 15px; height: 15px; }
-/* ---------- رأس الصفحات (شيخ / قسم / قارئ / قائمة) ---------- */
+/* ---------- رأس الصفحات (شخصية / قسم / قارئ / قائمة) ---------- */
 .entity-hero {
   position: relative; border-radius: 26px; overflow: hidden; isolation: isolate;
   min-height: 218px; display: flex; flex-direction: column; justify-content: flex-end;
@@ -461,6 +461,17 @@ body.sheet-open .view { padding-bottom: 40px; }
 .pl-row-title { font-weight: 600; font-size: .95rem; color: var(--text); line-height: 1.5; overflow-wrap: anywhere; }
 .pl-row-meta { font-size: .78rem; color: var(--muted); }
 .pl-row .chev { width: 20px; height: 20px; color: var(--muted); flex: none; transition: translate .16s ease, color .16s ease; }
+
+.pl-row-wrap {
+  display: flex; align-items: stretch; border-radius: 18px; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--border);
+  transition: border-color .16s ease, background .16s ease;
+}
+.pl-row-wrap:hover { border-color: var(--border-strong); background: var(--surface-2); }
+.pl-row-wrap .pl-row { flex: 1; min-width: 0; background: transparent; border: 0; border-radius: 0; }
+.pl-row-wrap .pl-row:hover, .pl-row-wrap .pl-row:active { background: transparent; transform: none; }
+.pl-row-fav { width: 46px; flex: none; align-self: stretch; }
+.pl-row-fav:active { transform: scale(.94); }
 
 /* صفحة القائمة: الحلقات */
 .ep-list { display: flex; flex-direction: column; gap: 8px; }
@@ -718,8 +729,8 @@ body.sheet-open .toast { bottom: calc(18px + var(--safe-bottom) + var(--content-
     padding-inline: max(24px, var(--safe-right), var(--content-right), calc((100% - var(--content)) / 2 + 8px)) max(24px, var(--safe-left), var(--content-left), calc((100% - var(--content)) / 2 + 8px));
   }
   .view { padding-top: 26px; }
-  .sheikh-card { min-height: 380px; }
-  .sheikh-body { padding: 26px 26px 24px; }
+  .personality-card { min-height: 380px; }
+  .personality-body { padding: 26px 26px 24px; }
   .entity-hero { min-height: 250px; padding: 28px 28px 24px; margin-bottom: 26px; }
   .pl-head { padding: 26px 28px 24px; }
   .cat-card { padding: 15px 16px; }
@@ -727,7 +738,7 @@ body.sheet-open .toast { bottom: calc(18px + var(--safe-bottom) + var(--content-
 }
 @media (min-width: 700px) and (max-width: 899px) {
   .home-grid { grid-template-columns: 1fr; }
-  .sheikh-card { min-height: 360px; }
+  .personality-card { min-height: 360px; }
 }
 @media (min-width: 560px) {
   .player-sheet { bottom: 18px; border-radius: 30px; border-bottom: 1px solid var(--border-strong); max-height: calc(100dvh - 36px); }
@@ -764,7 +775,7 @@ body.sheet-open .toast { bottom: calc(18px + var(--safe-bottom) + var(--content-
 }
 
 /* ---------- إضافات ---------- */
-.sheikh-tag .icon { width: 15px; height: 15px; }
+.personality-tag .icon { width: 15px; height: 15px; }
 .entity-hero.is-quran {
   background:
     radial-gradient(120% 90% at 100% 0%, rgba(230, 189, 104, .24), transparent 55%),
@@ -929,7 +940,7 @@ body.sheet-open .toast { bottom: calc(18px + var(--safe-bottom) + var(--content-
 }
 
 /* ==========================================================================
-   الإصدار 2: الإعدادات (طريقة العرض/صور الشيوخ/الإحصاءات) ومفضلة الشيوخ والقوائم
+   الإصدار 2: الإعدادات (طريقة العرض/صور الشخصيات/الإحصاءات) ومفضلة الشخصيات والقوائم
    ========================================================================== */
 
 /* ---------- زر الإعدادات في الشريط العلوي ---------- */
@@ -970,7 +981,7 @@ body.sheet-open .toast { bottom: calc(18px + var(--safe-bottom) + var(--content-
 .mode-option-text b { display: block; font-size: .86rem; font-weight: 700; line-height: 1.5; }
 .mode-option-text small { display: block; font-size: .67rem; line-height: 1.45; color: var(--muted); }
 
-/* صف التبديل (صور الشيوخ) */
+/* صف التبديل (صور الشخصيات) */
 .setting-row { display: flex; align-items: center; gap: 12px; }
 .setting-icon {
   width: 40px; height: 40px; flex: none; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center;
@@ -1054,7 +1065,7 @@ body.sheet-open .toast { bottom: calc(18px + var(--safe-bottom) + var(--content-
 .stats-tz { opacity: .85; }
 .stats-privacy { font-size: .74rem; color: var(--muted); line-height: 1.75; border-top: 1px dashed var(--border); padding-top: 10px; }
 
-/* ---------- مفضلة الشيخ ورأس قائمة التشغيل ---------- */
+/* ---------- مفضلة الشخصية ورأس قائمة التشغيل ---------- */
 .hero-fav {
   position: absolute; top: 12px; inset-inline-end: 12px; z-index: 2;
   display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px;
@@ -1078,7 +1089,7 @@ body.sheet-open .toast { bottom: calc(18px + var(--safe-bottom) + var(--content-
 .pl-fav-btn[aria-pressed='true'] .ic-heart, .pl-fav-btn.is-on .ic-heart { display: none; }
 .pl-fav-btn[aria-pressed='true'] .ic-heart-on, .pl-fav-btn.is-on .ic-heart-on { display: block; }
 
-/* صفوف مفضلة الشيوخ والقوائم */
+/* صفوف مفضلة الشخصيات والقوائم */
 .fav-section { margin-top: 22px; }
 .fav-entity-row {
   display: flex; align-items: stretch; border-radius: 18px; overflow: hidden;
@@ -1100,51 +1111,51 @@ body.sheet-open .toast { bottom: calc(18px + var(--safe-bottom) + var(--content-
 .fav-entity-row .ep-fav { width: 44px; flex: none; align-self: stretch; }
 .fav-entity-row .pl-icon { width: 46px; height: 46px; }
 
-/* ---------- أوضاع عرض الشيوخ في الرئيسية ---------- */
+/* ---------- أوضاع عرض الشخصيات في الرئيسية ---------- */
 /* ملاحظة: القواعد هنا تتجاوز قواعد .home-grid العامة في الأعلى (خصوصية أعلى للفئة) */
 .home-grid.mode-large { grid-template-columns: 1fr; }
 .home-grid.mode-medium { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .home-grid.mode-list { grid-template-columns: 1fr; gap: 8px; }
 
 /* قائمة الأسماء (list) */
-.sheikh-row {
+.personality-row {
   display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 9px 14px 9px 10px;
   border-radius: 16px; background: var(--surface); border: 1px solid var(--border);
   transition: border-color .16s ease, background .16s ease, transform .12s ease;
 }
-.sheikh-row:hover { border-color: var(--border-strong); background: var(--surface-2); }
-.sheikh-row:active { transform: scale(.99); }
-.sheikh-row-art {
+.personality-row:hover { border-color: var(--border-strong); background: var(--surface-2); }
+.personality-row:active { transform: scale(.99); }
+.personality-row-art {
   width: 44px; height: 44px; flex: none; border-radius: 13px; overflow: hidden;
   background: var(--surface-2); border: 1px solid var(--border);
 }
-.sheikh-row-art img { width: 100%; height: 100%; object-fit: cover; object-position: 72% 20%; }
-.sheikh-row-art img.is-logo, .sheikh-row-art.is-logo img { object-position: center; }
-.sheikh-row-art.quran-row-art {
+.personality-row-art img { width: 100%; height: 100%; object-fit: cover; object-position: 72% 20%; }
+.personality-row-art img.is-logo, .personality-row-art.is-logo img { object-position: center; }
+.personality-row-art.quran-row-art {
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--gold-soft); color: var(--gold); border-color: var(--line-gold-24);
 }
-.sheikh-row-art.quran-row-art .icon { width: 22px; height: 22px; }
-.sheikh-row-name { flex: 1; min-width: 0; font-size: .94rem; font-weight: 600; color: var(--text); line-height: 1.55; overflow-wrap: anywhere; }
-.sheikh-row .chev { width: 20px; height: 20px; color: var(--muted); flex: none; transition: translate .16s ease, color .16s ease; }
-.sheikh-row:hover .chev { color: var(--gold); translate: -3px 0; }
+.personality-row-art.quran-row-art .icon { width: 22px; height: 22px; }
+.personality-row-name { flex: 1; min-width: 0; font-size: .94rem; font-weight: 600; color: var(--text); line-height: 1.55; overflow-wrap: anywhere; }
+.personality-row .chev { width: 20px; height: 20px; color: var(--muted); flex: none; transition: translate .16s ease, color .16s ease; }
+.personality-row:hover .chev { color: var(--gold); translate: -3px 0; }
 
 /* بطاقات متوسطة (medium): عمودان على الهاتف */
-.mode-medium .sheikh-card { min-height: 0; aspect-ratio: 4 / 5; border-radius: 20px; }
-.mode-medium .sheikh-card.is-logo .sheikh-media img { object-position: center; }
-.mode-medium .sheikh-body { padding: 12px 12px 11px; gap: 5px; }
-.mode-medium .sheikh-tag {
+.mode-medium .personality-card { min-height: 0; aspect-ratio: 4 / 5; border-radius: 20px; }
+.mode-medium .personality-card.is-logo .personality-media img { object-position: center; }
+.mode-medium .personality-body { padding: 12px 12px 11px; gap: 5px; }
+.mode-medium .personality-tag {
   font-size: .63rem; padding: 2px 7px; gap: 4px; max-width: 100%;
 }
-.mode-medium .sheikh-tag .icon { width: 11px; height: 11px; }
-.mode-medium .sheikh-name {
+.mode-medium .personality-tag .icon { width: 11px; height: 11px; }
+.mode-medium .personality-name {
   font-size: 1rem; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.mode-medium .sheikh-cta { margin-top: 0; }
-.mode-medium .sheikh-stats { display: none; }
+.mode-medium .personality-cta { margin-top: 0; }
+.mode-medium .personality-stats { display: none; }
 .mode-medium .go-circle { width: 30px; height: 30px; }
 .mode-medium .go-circle .icon { width: 16px; height: 16px; }
-.mode-medium .sheikh-shade {
+.mode-medium .personality-shade {
   background: linear-gradient(to top, rgba(4, 16, 12, .96) 2%, rgba(4, 16, 12, .72) 42%, rgba(4, 16, 12, .08) 78%, transparent 92%);
 }
 .mode-medium .quran-card { min-height: 0; aspect-ratio: 4 / 5; padding: 14px 13px 12px; border-radius: 20px; gap: 8px; }
@@ -1159,10 +1170,10 @@ body.sheet-open .toast { bottom: calc(18px + var(--safe-bottom) + var(--content-
 .mode-medium .quran-foot .go-circle { width: 30px; height: 30px; margin-inline-start: auto; }
 
 @supports not (aspect-ratio: 4 / 5) {
-  .mode-medium .sheikh-card, .mode-medium .quran-card { min-height: 210px; }
+  .mode-medium .personality-card, .mode-medium .quran-card { min-height: 210px; }
 }
 
-/* رأس صفحة الشيخ عندما تكون الصور مخفية (شعار التطبيق) */
+/* رأس صفحة الشخصية عندما تكون الصور مخفية (شعار التطبيق) */
 .entity-hero.no-photo { background: linear-gradient(160deg, #144534 0%, #0c2b21 55%, #081d16 100%); }
 .entity-hero-logo {
   position: absolute; inset: 0; z-index: -2; display: flex; align-items: center; justify-content: flex-end;
@@ -1176,8 +1187,8 @@ body.sheet-open .toast { bottom: calc(18px + var(--safe-bottom) + var(--content-
   box-shadow: 0 18px 40px rgba(0, 0, 0, .42), 0 0 0 1px var(--line-gold-40); opacity: .95;
 }
 
-/* بطاقات الشيخ بوضع الشعار (الصور مخفية) */
-.sheikh-card.is-logo .sheikh-media img { object-position: center; }
+/* بطاقات الشخصية بوضع الشعار (الصور مخفية) */
+.personality-card.is-logo .personality-media img { object-position: center; }
 
 @media (max-width: 359px) {
   .mode-option { padding: 10px 4px 8px; min-height: 90px; }

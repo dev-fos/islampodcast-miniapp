@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // تجميع الإحصاءات المجهولة من عدّادات Abacus إلى stats.json (بدون أي حزم خارجية).
 // الاستخدام: node scripts/build-stats.mjs [--out=stats.json] [--base=https://abacus.jasoncameron.dev] [--spacing=350] [--quiet]
-// - يقرأ catalog.json وsearch-index.json ليعرف الشيوخ والقوائم وعناوين الملفات.
-// - يقرأ «كل» القوائم والشيوخ (GET فقط؛ المفتاح غير الموجود = 0)، ثم ملفات أكثر 10 قوائم استماعًا (أول 30 ملفًا لكل منها).
+// - يقرأ catalog.json وsearch-index.json ليعرف الشخصيات والقوائم وعناوين الملفات.
+// - يقرأ «كل» القوائم والشخصيات (GET فقط؛ المفتاح غير الموجود = 0)، ثم ملفات أكثر 10 قوائم استماعًا (أول 30 ملفًا لكل منها).
 // - يرسل طلبًا واحدًا كل ~350ms، ويراقب ترويسة ratelimit-remaining: عند نفاد الحد (0) ينتظر ~10.5 ثانية
 //   قبل الطلب التالي (لأن Abacus يحجب العنوان ~10 ثوانٍ بعد استهلاك آخر طلب في النافذة)، ويعيد المحاولة عند 429.
 import fs from 'node:fs';
@@ -27,13 +27,13 @@ export const MAX_CONSECUTIVE_ERRORS = 25;
 
 // بناء قوائم المرشّحين من الكتالوج + فهرس البحث (عناوين الحلقات)
 export function collectCandidates(catalog, searchIndex) {
-  const sheikhs = [];
+  const personalities = [];
   const playlists = [];
-  const sheikhByFolder = new Map();
-  for (const s of catalog.sheikhs || []) {
+  const personalityByFolder = new Map();
+  for (const s of catalog.personalities || []) {
     if (!s || !s.folder) continue;
-    sheikhByFolder.set(s.folder, s);
-    sheikhs.push({ folder: s.folder, name: s.name || s.shortName || s.folder, shortName: s.shortName || s.name || '' });
+    personalityByFolder.set(s.folder, s);
+    personalities.push({ folder: s.folder, name: s.name || s.shortName || s.folder, shortName: s.shortName || s.name || '' });
   }
   const quranName = (catalog.quran && catalog.quran.name) || 'القرآن الكريم';
   const walk = (node) => {
@@ -44,7 +44,7 @@ export function collectCandidates(catalog, searchIndex) {
       let subtitle = '';
       if (isQuran) subtitle = quranName;
       else {
-        const sh = sheikhByFolder.get(String(node.id).split('/')[0]);
+        const sh = personalityByFolder.get(String(node.id).split('/')[0]);
         subtitle = sh ? (sh.shortName || sh.name || '') : '';
       }
       playlists.push({
@@ -59,7 +59,7 @@ export function collectCandidates(catalog, searchIndex) {
     }
     for (const c of node.children || []) walk(c);
   };
-  for (const s of catalog.sheikhs || []) walk(s);
+  for (const s of catalog.personalities || []) walk(s);
   if (catalog.quran && Array.isArray(catalog.quran.children)) {
     for (const q of catalog.quran.children) walk(q);
   }
@@ -68,7 +68,7 @@ export function collectCandidates(catalog, searchIndex) {
     const t = tracks[p.id];
     p.titles = Array.isArray(t) ? t : [];
   }
-  return { sheikhs, playlists };
+  return { personalities, playlists };
 }
 
 // العميل: GET فقط مع تنظيم للطلبات وإعادة محاولة عند 429/انقطاع عابر
@@ -199,13 +199,13 @@ export async function buildStats(opts) {
     total: await client.get(VISITS_TOTAL_KEY),
   };
 
-  const sheikhRows = [];
-  for (let i = 0; i < candidates.sheikhs.length; i++) {
-    const s = candidates.sheikhs[i];
-    const count = await client.get(SK.sheikhKey(s.folder));
-    sheikhRows.push({ order: i, folder: s.folder, name: s.name, shortName: s.shortName, count });
+  const personalityRows = [];
+  for (let i = 0; i < candidates.personalities.length; i++) {
+    const s = candidates.personalities[i];
+    const count = await client.get(SK.personalityKey(s.folder));
+    personalityRows.push({ order: i, folder: s.folder, name: s.name, shortName: s.shortName, count });
   }
-  const sheikhs = topWithCount(sheikhRows, top).map((r) => ({ folder: r.folder, name: r.name, count: r.count }));
+  const personalities = topWithCount(personalityRows, top).map((r) => ({ folder: r.folder, name: r.name, count: r.count }));
 
   const playlistRows = [];
   for (let i = 0; i < candidates.playlists.length; i++) {
@@ -250,7 +250,7 @@ export async function buildStats(opts) {
       month: Math.round(totals.month || 0),
       total: Math.round(totals.total || 0),
     },
-    sheikhs,
+    personalities,
     playlists,
     files,
   };
@@ -286,7 +286,7 @@ export async function main(argv = process.argv.slice(2)) {
   const st = client.stats();
   console.log(`stats.json: طلبات=${st.requests} فشل=${st.failed} إعادات=${st.retries} مدة=${Math.round((Date.now() - startedAt) / 1000)}ث`);
   console.log(`الزيارات: اليوم=${result.totals.today} الأسبوع=${result.totals.week} الشهر=${result.totals.month} الإجمالي=${result.totals.total}`);
-  console.log(`الأكثر استماعًا: شيوخ=${result.sheikhs.length} قوائم=${result.playlists.length} ملفات=${result.files.length}`);
+  console.log(`الأكثر استماعًا: شخصيات=${result.personalities.length} قوائم=${result.playlists.length} ملفات=${result.files.length}`);
   return result;
 }
 

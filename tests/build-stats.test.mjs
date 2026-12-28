@@ -30,9 +30,9 @@ function fakeClient(counts) {
 
 function miniCandidates() {
   return {
-    sheikhs: [
-      { folder: 'a', name: 'الشيخ أ', shortName: 'أ' },
-      { folder: 'b', name: 'الشيخ ب', shortName: 'ب' },
+    personalities: [
+      { folder: 'a', name: 'الشخصية أ', shortName: 'أ' },
+      { folder: 'b', name: 'الشخصية ب', shortName: 'ب' },
     ],
     playlists: [
       { id: 'a/p1.xml', kind: 'feed', title: 'قائمة 1', subtitle: 'أ', itemLabel: 'الحلقة', episodeCount: 3, titles: ['ح1', 'ح2', 'ح3'] },
@@ -47,20 +47,20 @@ test('stats.json الموجود صالح وبنيته كما يتوقع التط
   const j = JSON.parse(raw);
   assert.equal(j.version, 1);
   assert.ok(typeof j === 'object');
-  assert.ok(Array.isArray(j.sheikhs));
+  assert.ok(Array.isArray(j.personalities));
   assert.ok(Array.isArray(j.playlists));
   assert.ok(Array.isArray(j.files));
   if (j.generatedAt != null) assert.ok(!Number.isNaN(Date.parse(j.generatedAt)));
-  for (const r of j.sheikhs) assert.ok(r.folder && typeof r.name === 'string' && Number.isFinite(r.count));
+  for (const r of j.personalities) assert.ok(r.folder && typeof r.name === 'string' && Number.isFinite(r.count));
   for (const r of j.playlists) assert.ok(r.id && typeof r.title === 'string' && Number.isFinite(r.count));
   for (const r of j.files) assert.ok(r.playlistId && r.title && Number.isFinite(r.count));
 });
 
-test('collectCandidates: يجمع الشيوخ والقوائم من الكتالوج والفهرس (بما فيها القرآن)', () => {
+test('collectCandidates: يجمع الشخصيات والقوائم من الكتالوج والفهرس (بما فيها القرآن)', () => {
   const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'catalog.json'), 'utf8'));
   const searchIndex = JSON.parse(fs.readFileSync(path.join(ROOT, 'search-index.json'), 'utf8'));
-  const { sheikhs, playlists } = collectCandidates(catalog, searchIndex);
-  assert.equal(sheikhs.length, 16);
+  const { personalities, playlists } = collectCandidates(catalog, searchIndex);
+  assert.equal(personalities.length, 16);
   const ids = new Set(playlists.map((p) => p.id));
   assert.equal(ids.size, playlists.length, 'لا تكرار في معرّفات القوائم');
   assert.ok(playlists.length >= 800);
@@ -82,8 +82,8 @@ test('buildStats: يرتّب الأكثر استماعًا ويحترم الحد
   counts[pk.week] = 80;
   counts[pk.month] = 300;
   counts[VISITS_TOTAL_KEY] = 4000;
-  counts[SK.sheikhKey('a')] = 5;
-  counts[SK.sheikhKey('b')] = 9;
+  counts[SK.personalityKey('a')] = 5;
+  counts[SK.personalityKey('b')] = 9;
   counts[SK.playlistKey('a/p1.xml')] = 7;
   counts[SK.playlistKey('a/p2.xml')] = 2;
   counts[SK.playlistKey('quran:hafs')] = 4;
@@ -99,8 +99,8 @@ test('buildStats: يرتّب الأكثر استماعًا ويحترم الحد
   assert.equal(out.generatedAt, new Date(now).toISOString());
   assert.deepEqual(out.totals, { today: 12, week: 80, month: 300, total: 4000 });
 
-  // الشيوخ: الأكثر أولًا، ومن دون قيم صفرية
-  assert.deepEqual(out.sheikhs.map((r) => [r.folder, r.count]), [['b', 9], ['a', 5]]);
+  // الشخصيات: الأكثر أولًا، ومن دون قيم صفرية
+  assert.deepEqual(out.personalities.map((r) => [r.folder, r.count]), [['b', 9], ['a', 5]]);
 
   // القوائم: الأكثر أولًا
   assert.deepEqual(out.playlists.map((r) => [r.id, r.count]), [
@@ -141,7 +141,7 @@ test('buildStats: يقتصر فحص الملفات على أكثر maxFilePlayli
   const client = fakeClient(counts);
   const out = await buildStats({ candidates: C, client, now, top: 2, maxFilePlaylists: 1, maxFilesPerPlaylist: 3 });
   assert.equal(out.playlists.length, 2);
-  assert.equal(out.sheikhs.length, 0, 'لا شيوخ بقيم موجبة');
+  assert.equal(out.personalities.length, 0, 'لا شخصيات بقيم موجبة');
   // قائمة واحدة فقط تفحص ملفاتها (a/p1.xml) ولا يظهر ملف quran:hafs
   assert.ok(client.seen.includes(SK.fileKey('a/p1.xml', 0)));
   assert.ok(!client.seen.includes(SK.fileKey('a/p2.xml', 0)));

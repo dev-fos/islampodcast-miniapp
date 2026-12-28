@@ -50,8 +50,8 @@ function makeFixture() {
     sourceUrl: 'https://github.com/example/data',
     sourceLicense: 'MIT',
     channelUrl: 'https://t.me/example',
-    sheikhs: ['الشيخ'],
-    sheikhMeta: { الشيخ: { name: 'الشيخ التجريبي', shortName: 'التجريبي', tagline: 'تجربة', image: 'assets/x.jpg' } },
+    personalities: ['الشيخ'],
+    personalityMeta: { الشيخ: { name: 'الشيخ التجريبي', shortName: 'التجريبي', tagline: 'تجربة', image: 'assets/x.jpg' } },
     excludeDirs: [],
     categoryNames: {},
     quran: { enabled: false },
@@ -111,14 +111,14 @@ test('parseArgs: الخيارات الصحيحة والأخطاء', () => {
 });
 
 test('validateConfig: يرفض الإعدادات الناقصة برسائل واضحة', () => {
-  const good = { repo: 'a/b', branch: 'main', sourceUrl: 'https://x', sheikhs: ['s'], quran: { enabled: false } };
+  const good = { repo: 'a/b', branch: 'main', sourceUrl: 'https://x', personalities: ['s'], quran: { enabled: false } };
   assert.equal(validateConfig(good), good);
   assert.throws(() => validateConfig(null), /غير صالح/);
   assert.throws(() => validateConfig({ ...good, repo: '' }), /repo/);
   assert.throws(() => validateConfig({ ...good, repo: 'bad repo' }), /owner\/name/);
-  assert.throws(() => validateConfig({ ...good, sheikhs: [] }), /sheikhs/);
-  assert.throws(() => validateConfig({ ...good, sheikhs: ['*'] }), /excludeDirs/);
-  assert.equal(validateConfig({ ...good, sheikhs: ['*'], excludeDirs: [] }).sheikhs[0], '*');
+  assert.throws(() => validateConfig({ ...good, personalities: [] }), /personalities/);
+  assert.throws(() => validateConfig({ ...good, personalities: ['*'] }), /excludeDirs/);
+  assert.equal(validateConfig({ ...good, personalities: ['*'], excludeDirs: [] }).personalities[0], '*');
   assert.throws(() => validateConfig({ ...good, quran: { enabled: true } }), /opmlPath/);
 });
 
@@ -195,7 +195,7 @@ test('collectOldCatalog و comparableCore: التطبيع وتجاهل بصمة 
   const old = {
     version: 1,
     source: { repo: 'a/b', treeSha: 'old-tree', opmlSha: 'old-opml' },
-    sheikhs: [{ type: 'sheikh', children: [{ type: 'category', children: [{ type: 'playlist', kind: 'feed', id: 'f.xml', title: 'عنوان', cover: null, sha: 'a'.repeat(40), episodeCount: 3, durationSec: 90 }] }] }],
+    personalities: [{ type: 'personality', children: [{ type: 'category', children: [{ type: 'playlist', kind: 'feed', id: 'f.xml', title: 'عنوان', cover: null, sha: 'a'.repeat(40), episodeCount: 3, durationSec: 90 }] }] }],
     quran: { type: 'quran', children: [{ type: 'playlist', kind: 'quran', id: 'quran:x', feedUrl: 'https://q/x.rss', title: 'قارئ', etag: '"e"' }] },
   };
   const { feeds, quranFeeds } = collectOldCatalog(old);
@@ -204,7 +204,7 @@ test('collectOldCatalog و comparableCore: التطبيع وتجاهل بصمة 
   assert.equal(collectOldCatalog(null).feeds.size, 0);
   assert.equal(collectOldCatalog({ version: 2 }).feeds.size, 0);
 
-  const a = { version: 1, source: { repo: 'a/b', treeSha: 'x', opmlSha: 'y' }, stats: { n: 1 }, sheikhs: [], quran: null };
+  const a = { version: 1, source: { repo: 'a/b', treeSha: 'x', opmlSha: 'y' }, stats: { n: 1 }, personalities: [], quran: null };
   const b = JSON.parse(JSON.stringify(a));
   b.source.treeSha = 'other';
   b.source.opmlSha = 'other2';
@@ -222,8 +222,8 @@ test('بناء أولي ثم إعادة تشغيل بدون تغيير: النا
     assert.equal(r.status, 0, r.stderr);
     const firstBytes = fs.readFileSync(path.join(fx.root, 'catalog.json'), 'utf8');
     const cat = JSON.parse(firstBytes);
-    const p1 = findPlaylist(cat.sheikhs[0], ID1);
-    const p2 = findPlaylist(cat.sheikhs[0], ID2);
+    const p1 = findPlaylist(cat.personalities[0], ID1);
+    const p2 = findPlaylist(cat.personalities[0], ID2);
     assert.equal(p1.title, 'عنوان القناة الكامل');
     assert.equal(p1.cover, 'https://cdn.example.com/cover.jpg?v=1');
     assert.equal(p1.episodeCount, 2);
@@ -232,7 +232,7 @@ test('بناء أولي ثم إعادة تشغيل بدون تغيير: النا
     assert.equal(p1.sha, crypto.createHash('sha1').update(`blob ${Buffer.byteLength(rss({ title: 'عنوان القناة الكامل | الشيخ التجريبي', cover: 'http://cdn.example.com/cover.jpg?v=1', items: [{ duration: '10:00' }, { duration: '500' }] }))}\0`).update(rss({ title: 'عنوان القناة الكامل | الشيخ التجريبي', cover: 'http://cdn.example.com/cover.jpg?v=1', items: [{ duration: '10:00' }, { duration: '500' }] })).digest('hex'));
     assert.equal(p2.title, 'الدرس الثاني');
     assert.equal(p2.cover, null);
-    assert.deepEqual(cat.stats, { sheikhs: 1, sheikhPlaylists: 2, sheikhEpisodes: 3, sheikhDurationSec: 4700, quranReaders: 0, quranSurahs: 0 });
+    assert.deepEqual(cat.stats, { personalities: 1, personalityPlaylists: 2, personalityEpisodes: 3, personalityDurationSec: 4700, quranReaders: 0, quranSurahs: 0 });
     assert.equal(cat.source.treeSha.startsWith('local:'), true);
     assert.equal(cat.generatedAt, readJson(fx.root, 'sync-report.json').catalogGeneratedAt);
 
@@ -272,8 +272,8 @@ test('تغيير خلاصة واحدة: يتغير ملف واحد فقط ويُ
     const r = runBuild(fx.root, ['--source', fx.data]);
     assert.equal(r.status, 0, r.stderr);
     const cat = readJson(fx.root, 'catalog.json');
-    const p1 = findPlaylist(cat.sheikhs[0], ID1);
-    const p2 = findPlaylist(cat.sheikhs[0], ID2);
+    const p1 = findPlaylist(cat.personalities[0], ID1);
+    const p2 = findPlaylist(cat.personalities[0], ID2);
     assert.equal(p1.episodeCount, 3);
     assert.equal(p1.durationSec, 1160);
     assert.equal(p1.cover, 'https://cdn.example.com/cover.jpg?v=2');
@@ -287,7 +287,7 @@ test('تغيير خلاصة واحدة: يتغير ملف واحد فقط ويُ
     assert.deepEqual(report.updated, [ID1]);
     assert.deepEqual(report.added, []);
     assert.deepEqual(report.removed, []);
-    assert.equal(cat.stats.sheikhEpisodes, 4);
+    assert.equal(cat.stats.personalityEpisodes, 4);
   } finally {
     fs.rmSync(fx.root, { recursive: true, force: true });
   }
@@ -298,7 +298,7 @@ test('فشل تحديث خلاصة قائمة: يحتفظ بالنسخة الق�
   try {
     assert.equal(runBuild(fx.root, ['--source', fx.data]).status, 0);
     const before = readJson(fx.root, 'catalog.json');
-    const beforeP1 = findPlaylist(before.sheikhs[0], ID1);
+    const beforeP1 = findPlaylist(before.personalities[0], ID1);
 
     // الخادم يعيد صفحة HTML بدل RSS
     fs.writeFileSync(path.join(fx.dir, 'lesson-one.xml'), '<!DOCTYPE html><html><body>502 Bad Gateway</body></html>');
@@ -306,7 +306,7 @@ test('فشل تحديث خلاصة قائمة: يحتفظ بالنسخة الق�
     assert.equal(r.status, 0, r.stderr);
     let cat = readJson(fx.root, 'catalog.json');
     assert.equal(cat.generatedAt, before.generatedAt);
-    let p1 = findPlaylist(cat.sheikhs[0], ID1);
+    let p1 = findPlaylist(cat.personalities[0], ID1);
     assert.equal(p1.episodeCount, beforeP1.episodeCount);
     assert.equal(p1.title, beforeP1.title);
     assert.equal(p1.sha, beforeP1.sha, 'يجب الاحتفاظ ببصمة القديمة حتى لا تُعتبر النسخة البائتة محدثة');
@@ -324,7 +324,7 @@ test('فشل تحديث خلاصة قائمة: يحتفظ بالنسخة الق�
     r = runBuild(fx.root, ['--source', fx.data]);
     assert.equal(r.status, 0, r.stderr);
     cat = readJson(fx.root, 'catalog.json');
-    p1 = findPlaylist(cat.sheikhs[0], ID1);
+    p1 = findPlaylist(cat.personalities[0], ID1);
     assert.equal(p1.episodeCount, 4);
     assert.equal(p1.title, 'عنوان القناة الكامل');
     report = readJson(fx.root, 'sync-report.json');
@@ -367,11 +367,11 @@ test('حذف خلاصة وإضافتها: التقارير مرتبة وحساب
     assert.deepEqual(report.removed, [ID2]);
     assert.deepEqual(report.updated, []);
     const cat = readJson(fx.root, 'catalog.json');
-    assert.equal(cat.stats.sheikhPlaylists, 3);
-    assert.equal(cat.stats.sheikhEpisodes, 4);
-    assert.equal(findPlaylist(cat.sheikhs[0], ID2), null);
-    assert.equal(findPlaylist(cat.sheikhs[0], 'الشيخ/الدروس/z-new.xml').title, 'جديد');
-    assert.equal(findPlaylist(cat.sheikhs[0], 'الشيخ/الدروس/a-new.xml').title, 'أحدث');
+    assert.equal(cat.stats.personalityPlaylists, 3);
+    assert.equal(cat.stats.personalityEpisodes, 4);
+    assert.equal(findPlaylist(cat.personalities[0], ID2), null);
+    assert.equal(findPlaylist(cat.personalities[0], 'الشيخ/الدروس/z-new.xml').title, 'جديد');
+    assert.equal(findPlaylist(cat.personalities[0], 'الشيخ/الدروس/a-new.xml').title, 'أحدث');
     const sTracks = readJson(fx.root, 'search-index.json').tracks;
     assert.deepEqual(Object.keys(sTracks).sort(), [ID1, 'الشيخ/الدروس/a-new.xml', 'الشيخ/الدروس/z-new.xml'].sort());
     assert.equal(sTracks[ID2], undefined);
@@ -435,18 +435,18 @@ test('سطر الأوامر: --help والإعدادات غير الصالحة',
     fs.writeFileSync(path.join(fx.root, 'catalog.config.json'), JSON.stringify({ repo: 'example/data', branch: 'main', sourceUrl: 'https://x' }));
     r = runBuild(fx.root, ['--source', fx.data]);
     assert.equal(r.status, 1);
-    assert.match(r.stderr, /sheikhs/);
+    assert.match(r.stderr, /personalities/);
     assert.equal(fs.existsSync(path.join(fx.root, 'catalog.json')), false);
   } finally {
     fs.rmSync(fx.root, { recursive: true, force: true });
   }
 });
 
-test('إعداد sheikhs: ["*"] مع excludeDirs يشمل المجلدات غير المستثناة', () => {
+test('إعداد personalities: ["*"] مع excludeDirs يشمل المجلدات غير المستثناة', () => {
   const fx = makeFixture();
   try {
     const cfg = readJson(fx.root, 'catalog.config.json');
-    cfg.sheikhs = ['*'];
+    cfg.personalities = ['*'];
     cfg.excludeDirs = ['مستثنى'];
     fs.writeFileSync(path.join(fx.root, 'catalog.config.json'), JSON.stringify(cfg, null, 2));
     fs.mkdirSync(path.join(fx.data, 'مستثنى'), { recursive: true });
@@ -454,8 +454,8 @@ test('إعداد sheikhs: ["*"] مع excludeDirs يشمل المجلدات غي�
     const r = runBuild(fx.root, ['--source', fx.data]);
     assert.equal(r.status, 0, r.stderr);
     const cat = readJson(fx.root, 'catalog.json');
-    assert.equal(cat.stats.sheikhs, 1);
-    assert.equal(cat.stats.sheikhPlaylists, 2);
+    assert.equal(cat.stats.personalities, 1);
+    assert.equal(cat.stats.personalityPlaylists, 2);
   } finally {
     fs.rmSync(fx.root, { recursive: true, force: true });
   }

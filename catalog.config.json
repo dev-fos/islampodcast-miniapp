@@ -4,7 +4,7 @@
   "sourceUrl": "https://github.com/dev-fos/islampodcast",
   "sourceLicense": "MIT",
   "channelUrl": "https://t.me/islampodcast1",
-  "sheikhs": [
+  "personalities": [
     "عثمان-الخميس",
     "مشاري-الخراز",
     "هالة-سمير",
@@ -22,7 +22,7 @@
     "محمد-حسين-يعقوب",
     "محمد-خيري"
   ],
-  "sheikhMeta": {
+  "personalityMeta": {
     "عثمان-الخميس": {
       "id": "othmanalkhamees",
       "name": "الشيخ د. عثمان بن محمد الخميس",

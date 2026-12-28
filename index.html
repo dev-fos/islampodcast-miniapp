@@ -112,8 +112,8 @@
       <circle cx="12" cy="7.9" r="1.1" fill="currentColor"/>
     </symbol>
     <symbol id="i-settings" viewBox="0 0 24 24">
-      <circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.8"/>
-      <path d="M12 3.4v2.1M12 18.5v2.1M3.4 12h2.1M18.5 12h2.1M5.9 5.9l1.5 1.5M16.6 16.6l1.5 1.5M18.1 5.9l-1.5 1.5M7.4 16.6l-1.5 1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
     </symbol>
     <symbol id="i-chart" viewBox="0 0 24 24">
       <path d="M5 19.2V11M10.3 19.2V5M15.7 19.2v-9.4M21 19.2H3.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
@@ -313,10 +313,10 @@
 
         <section class="settings-group" aria-labelledby="settingsViewTitle">
           <h3 id="settingsViewTitle" class="settings-group-title">طريقة العرض</h3>
-          <div class="mode-options" role="radiogroup" aria-label="طريقة عرض الشيوخ في الرئيسية">
+          <div class="mode-options" role="radiogroup" aria-label="طريقة عرض الشخصيات في الرئيسية">
             <button class="mode-option" type="button" role="radio" aria-checked="true" data-card-mode="large">
               <span class="mode-option-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-image"></use></svg></span>
-              <span class="mode-option-text"><b>كبيرة</b><small>بطاقات بصور الشيوخ</small></span>
+              <span class="mode-option-text"><b>كبيرة</b><small>بطاقات بصور الشخصيات</small></span>
             </button>
             <button class="mode-option" type="button" role="radio" aria-checked="false" data-card-mode="medium">
               <span class="mode-option-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-grid"></use></svg></span>
@@ -336,8 +336,8 @@
               <svg class="icon icon-eye-off" viewBox="0 0 24 24"><use href="#i-eye-off"></use></svg>
             </span>
             <span class="setting-text">
-              <b id="showImagesLabel">صور الشيوخ</b>
-              <small>عند الإيقاف يظهر شعار التطبيق بدل صور الشيوخ.</small>
+              <b id="showImagesLabel">صور الشخصيات</b>
+              <small>عند الإيقاف يظهر شعار التطبيق بدل صور الشخصيات.</small>
             </span>
             <button id="showImagesToggle" class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="showImagesLabel">
               <span class="switch-thumb" aria-hidden="true"></span>
@@ -353,7 +353,7 @@
             </button>
           </div>
           <div id="statsBody" class="stats-body" aria-live="polite"></div>
-          <p class="stats-privacy">أرقام مجمّعة ومجهولة بلا حسابات أو معرّفات شخصية: نعدّ فتح التطبيق ومرات تشغيل الشيخ والقائمة والملف عبر عدّادات عامة (Abacus). الأرقام تقريبية وقد تتأخر قوائم الأكثر استماعًا حتى التحديث اليومي.</p>
+          <p class="stats-privacy">أرقام مجمّعة ومجهولة بلا حسابات أو معرّفات شخصية: نعدّ فتح التطبيق ومرات تشغيل الشخصية والقائمة والملف عبر عدّادات عامة (Abacus). الأرقام تقريبية وقد تتأخر قوائم الأكثر استماعًا حتى التحديث اليومي.</p>
         </section>
       </div>
     </section>

@@ -11,17 +11,17 @@
     "opmlSha": "df793d00aa45be939538b877f9128ed845b70ee2"
   },
   "stats": {
-    "sheikhs": 16,
-    "sheikhPlaylists": 801,
-    "sheikhEpisodes": 20371,
-    "sheikhDurationSec": 41557128,
+    "personalities": 16,
+    "personalityPlaylists": 801,
+    "personalityEpisodes": 20371,
+    "personalityDurationSec": 41557128,
     "quranReaders": 14,
     "quranSurahs": 1511
   },
-  "sheikhs": [
+  "personalities": [
     {
-      "type": "sheikh",
-      "id": "sheikh:عثمان-الخميس",
+      "type": "personality",
+      "id": "personality:عثمان-الخميس",
       "folder": "عثمان-الخميس",
       "name": "الشيخ د. عثمان بن محمد الخميس",
       "shortName": "الشيخ د. عثمان الخميس",
@@ -5219,8 +5219,8 @@
       }
     },
     {
-      "type": "sheikh",
-      "id": "sheikh:مشاري-الخراز",
+      "type": "personality",
+      "id": "personality:مشاري-الخراز",
       "folder": "مشاري-الخراز",
       "name": "الشيخ مشاري الخراز",
       "shortName": "الشيخ مشاري الخراز",
@@ -5276,8 +5276,8 @@
       }
     },
     {
-      "type": "sheikh",
-      "id": "sheikh:هالة-سمير",
+      "type": "personality",
+      "id": "personality:هالة-سمير",
       "folder": "هالة-سمير",
       "name": "د. هالة سمير",
       "shortName": "د. هالة سمير",
@@ -5343,8 +5343,8 @@
       }
     },
     {
-      "type": "sheikh",
-      "id": "sheikh:شريف-طه-يونس",
+      "type": "personality",
+      "id": "personality:شريف-طه-يونس",
       "folder": "شريف-طه-يونس",
       "name": "د. شريف طه يونس",
       "shortName": "د. شريف طه",
@@ -5430,8 +5430,8 @@
       }
     },
     {
-      "type": "sheikh",
-      "id": "sheikh:أسامة-زيدان",
+      "type": "personality",
+      "id": "personality:أسامة-زيدان",
       "folder": "أسامة-زيدان",
       "name": "د. أسامة زيدان",
       "shortName": "د. أسامة زيدان",
@@ -5477,8 +5477,8 @@
       }
     },
     {
-      "type": "sheikh",
-      "id": "sheikh:أحمد-عبدالمنعم",
+      "type": "personality",
+      "id": "personality:أحمد-عبدالمنعم",
       "folder": "أحمد-عبدالمنعم",
       "name": "د. أحمد عبدالمنعم",
       "shortName": "د. أحمد عبدالمنعم",
@@ -5524,8 +5524,8 @@
       }
     },
     {
-      "type": "sheikh",
-      "id": "sheikh:ابن-باز",
+      "type": "personality",
+      "id": "personality:ابن-باز",
       "folder": "ابن-باز",
       "name": "الشيخ عبد العزيز بن عبد الله بن باز",
       "shortName": "الشيخ ابن باز",
@@ -6211,8 +6211,8 @@
       }
     },
     {
-      "type": "sheikh",
-      "id": "sheikh:حازم-شومان",
+      "type": "personality",
+      "id": "personality:حازم-شومان",
       "folder": "حازم-شومان",
       "name": "د. حازم شومان",
       "shortName": "د. حازم شومان",
@@ -6258,8 +6258,8 @@
       }
     },
     {
-      "type": "sheikh",
-      "id": "sheikh:خالد-السبت",
+      "type": "personality",
+      "id": "personality:خالد-السبت",
       "folder": "خالد-السبت",
       "name": "الشيخ أ.د. خالد بن عثمان السبت",
       "shortName": "الشيخ أ.د. خالد السبت",
@@ -6357,8 +6357,8 @@
       }
     },
     {
-      "type": "sheikh",
-      "id": "sheikh:راغب-السرجاني",
+      "type": "personality",
+      "id": "personality:راغب-السرجاني",
       "folder": "راغب-السرجاني",
       "name": "د. راغب السرجاني",
       "shortName": "د. راغب السرجاني",
@@ -6414,8 +6414,8 @@
       }
     },
     {
-      "type": "sheikh",
-      "id": "sheikh:صالح-العصيمي",
+      "type": "personality",
+      "id": "personality:صالح-العصيمي",
       "folder": "صالح-العصيمي",
       "name": "الشيخ د. صالح العصيمي",
       "shortName": "الشيخ د. صالح العصيمي",
@@ -8479,8 +8479,8 @@
       }
     },
     {
-      "type": "sheikh",
-      "id": "sheikh:عبدالرزاق-البدر",
+      "type": "personality",
+      "id": "personality:عبدالرزاق-البدر",
       "folder": "عبدالرزاق-البدر",
       "name": "الشيخ د. عبد الرزاق بن عبد المحسن البدر",
       "shortName": "الشيخ د. عبد الرزاق البدر",
@@ -8708,8 +8708,8 @@
       }
     },
     {
-      "type": "sheikh",
-      "id": "sheikh:عبدالمحسن-القاسم",
+      "type": "personality",
+      "id": "personality:عبدالمحسن-القاسم",
       "folder": "عبدالمحسن-القاسم",
       "name": "الشيخ د. عبد المحسن القاسم",
       "shortName": "الشيخ د. عبد المحسن القاسم",
@@ -8801,8 +8801,8 @@
       }
     },
     {
-      "type": "sheikh",
-      "id": "sheikh:محمد-الغليظ",
+      "type": "personality",
+      "id": "personality:محمد-الغليظ",
       "folder": "محمد-الغليظ",
       "name": "الشيخ محمد الغليظ",
       "shortName": "الشيخ محمد الغليظ",
@@ -8838,8 +8838,8 @@
       }
     },
     {
-      "type": "sheikh",
-      "id": "sheikh:محمد-حسين-يعقوب",
+      "type": "personality",
+      "id": "personality:محمد-حسين-يعقوب",
       "folder": "محمد-حسين-يعقوب",
       "name": "الشيخ محمد حسين يعقوب",
       "shortName": "الشيخ محمد حسين يعقوب",
@@ -8915,8 +8915,8 @@
       }
     },
     {
-      "type": "sheikh",
-      "id": "sheikh:محمد-خيري",
+      "type": "personality",
+      "id": "personality:محمد-خيري",
       "folder": "محمد-خيري",
       "name": "الشيخ محمد خيري",
       "shortName": "الشيخ محمد خيري",

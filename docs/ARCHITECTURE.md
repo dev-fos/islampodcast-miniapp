@@ -23,7 +23,7 @@ GitHub Pages ◄── index.html + theme.js + styles.css + app.js + rss.js + st
 - **الكتالوج** ثابت بجانب الصفحة ويُحدَّث يوميًا عبر دفعة مباشرة من GitHub Actions.
 - **الحلقات** لا تُخزَّن في الكتالوج؛ تُجلب XML القائمة عند فتحها وتُحلَّل في المتصفح.
 - **فهرس البحث** ملف ثابت منفصل فيه عناوين الحلقات فقط، يُحمَّل مرة واحدة عند أول بحث ثم يبقى في الذاكرة؛ لا يُحمَّل عند فتح التطبيق.
-- **الإحصاءات**: الزيارات والاتصال والاستماع تُرسل كعدّادات (hit) إلى Abacus بمفاتيح مجزّأة من `stats-keys.js`؛ `stats.json` الثابت يُبنى يوميًا من قراءات GET لنفس العدّادات (شيوخ + قوائم + زيارات + ملفات أكثر 10 قوائم) ويقرأه التطبيق عند فتح الإعدادات.
+- **الإحصاءات**: الزيارات والاتصال والاستماع تُرسل كعدّادات (hit) إلى Abacus بمفاتيح مجزّأة من `stats-keys.js`؛ `stats.json` الثابت يُبنى يوميًا من قراءات GET لنفس العدّادات (شخصيات + قوائم + زيارات + ملفات أكثر 10 قوائم) ويقرأه التطبيق عند فتح الإعدادات.
 
 ## الملفات الرئيسية
 
@@ -32,18 +32,18 @@ GitHub Pages ◄── index.html + theme.js + styles.css + app.js + rss.js + st
 | `index.html` | الهيكل الثابت: CSP، سبايت أيقونات SVG، الشريط العلوي (المفضلة/الإعدادات/المظهر)، المشغّل المصغّر، ورقة المشغّل، ورقة مؤقّت النوم، ورقة الإعدادات، التوست |
 | `theme.js` | قراءة السمة من `localStorage` قبل تحميل CSS (يمنع وميض الثيم) |
 | `styles.css` | كل التنسيق: متغيرات CSS للسمتين، RTL، استجابة، أوضاع العرض الثلاثة (`mode-large`/`mode-medium`/`mode-list`)، ورقة الإعدادات والإحصاءات، `@supports` لبدائل `color-mix` و`aspect-ratio`، `prefers-reduced-motion`، `html.low-fx` |
-| `app.js` | كل منطق التطبيق داخل IIFE واحد: الحالة، التوجيه بالـ hash، العرض والقوالب، المشغّل الصوتي، البحث، المفضلة (حلقات/شيوخ/قوائم)، الاستئناف المتعدد، الإعدادات، الإحصاءات، المزامنة، تكامل تيليجرام |
+| `app.js` | كل منطق التطبيق داخل IIFE واحد: الحالة، التوجيه بالـ hash، العرض والقوالب، المشغّل الصوتي، البحث، المفضلة (حلقات/شخصيات/قوائم)، الاستئناف المتعدد، الإعدادات، الإحصاءات، المزامنة، تكامل تيليجرام |
 | `stats-keys.js` | مولّد مفاتيح الإحصاءات المجزّأة (UMD: `globalThis.IslamStatsKeys`) — يُحمَّل قبل `app.js` ويستورده `scripts/build-stats.mjs` |
 | `rss.js` | محلّل خلاصات RSS 2.0 / Atom / RDF عبر `DOMParser` مع تعقيم الروابط، وتسجيل `window.IslamRss` و`globalThis.IslamRss` |
 | `serve.mjs` | سيرفر معاينة محلي (Node 18+، بلا حزم): قائمة سماح للملفات المنشورة + رؤوس أمان |
-| `catalog.json` | الكتالوج المولَّد (شجرة الشيخ + شجرة القرآن + إحصاءات) |
+| `catalog.json` | الكتالوج المولَّد (شجرة الشخصية + شجرة القرآن + إحصاءات) |
 | `search-index.json` | فهرس مولَّد لعناوين الحلقات لكل قائمة (للبحث الفوري دون تحميل الخلاصات كلها) |
-| `stats.json` | مولَّد يوميًا: `{version, generatedAt, totals:{today,week,month,total}, sheikhs:[10], playlists:[10], files:[10]}` وأسماء/عناوين مجمّعة فقط |
-| `catalog.config.json` | إعدادات البناء (المستودع المصدر، الشيوخ، الأسماء الرسمية، الصور، القرآن) |
+| `stats.json` | مولَّد يوميًا: `{version, generatedAt, totals:{today,week,month,total}, personalities:[10], playlists:[10], files:[10]}` وأسماء/عناوين مجمّعة فقط |
+| `catalog.config.json` | إعدادات البناء (المستودع المصدر، الشخصيات، الأسماء الرسمية، الصور، القرآن) |
 | `scripts/build-catalog.mjs` | المولّد: GitHub API + ETag/SHA + تحليل XML/OPML (بما فيه عناوين الحلقات) + مقارنة + كتابة الكتالوج وفهرس البحث والتقرير |
 | `scripts/check-catalog.mjs` | فحص سلامة `catalog.json` و`search-index.json` و`catalog.config.json` و`sync-report.json` (يخرج 1 عند أي خطأ) |
 | `scripts/sync-summary.mjs` | ملخص Markdown لمخرجات GitHub Actions من `sync-report.json` |
-| `scripts/build-stats.mjs` | مدقّق الإحصاءات اليومي: GET من Abacus لكل الشيوخ والقوائم وزيارات الفترات + ملفات أكثر 10 قوائم (أول 30 ملفًا)، ثم كتابة `stats.json` |
+| `scripts/build-stats.mjs` | مدقّق الإحصاءات اليومي: GET من Abacus لكل الشخصيات والقوائم وزيارات الفترات + ملفات أكثر 10 قوائم (أول 30 ملفًا)، ثم كتابة `stats.json` |
 
 ## نموذج البيانات
 
@@ -54,13 +54,13 @@ GitHub Pages ◄── index.html + theme.js + styles.css + app.js + rss.js + st
   "version": 1,
   "generatedAt": "2026-12-25T18:08:13.326Z",
   "source": { "repo": "dev-fos/islampodcast", "branch": "main", "url": "...", "license": "MIT", "channelUrl": "...", "treeSha": "...", "opmlSha": "..." },
-  "stats": { "sheikhs": 16, "sheikhPlaylists": 801, "sheikhEpisodes": 20370, "sheikhDurationSec": 41555221, "quranReaders": 14, "quranSurahs": 1511 },
-  "sheikhs": [ /* عقدة شيخ: children = تصنيفات → قوائم، أو قوائم مباشرة إذا كانت XML في جذر مجلد الشيخ */ ],
+  "stats": { "personalities": 16, "personalityPlaylists": 801, "personalityEpisodes": 20370, "personalityDurationSec": 41555221, "quranReaders": 14, "quranSurahs": 1511 },
+  "personalities": [ /* عقدة شخصية: children = تصنيفات → قوائم، أو قوائم مباشرة إذا كانت XML في جذر مجلد الشخصية */ ],
   "quran": { "type": "entity", "children": [ /* قرّاء → سور */ ] }
 }
 ```
 
-- عقدة قائمة الشيخ (`kind: "feed"`): `id` (مسار داخل المستودع المصدر)، `title`، `cover`، `sha` (بصمة blob في git)، `episodeCount`، `durationSec`.
+- عقدة قائمة الشخصية (`kind: "feed"`): `id` (مسار داخل المستودع المصدر)، `title`، `cover`، `sha` (بصمة blob في git)، `episodeCount`، `durationSec`.
 - عقدة قائمة القرآن (`kind: "quran"`): `feedUrl`، `itemLabel: "سورة"`، `episodeCount`، `etag`.
 - عناوين الحلقات وروابط الصوت والمدة التفصيلية لا تُخزَّن في الكتالوج؛ مصدرها XML القائمة وقت التشغيل، وعناوين الحلقات وحدها تُخزَّن في `search-index.json` للبحث.
 
@@ -77,17 +77,17 @@ GitHub Pages ◄── index.html + theme.js + styles.css + app.js + rss.js + st
 }
 ```
 
-- مفاتيح `tracks` هي `id` كل قائمة في الكتالوج (مسارات XML للشيوخ، و`quran:<slug>` للقرّاء)، والقيم عناوين الحلقات **بالترتيب الأصلي نفسه** الذي يعرضه التطبيق (مع تجاهل العناصر بلا رابط صوت كما في `rss.js`).
+- مفاتيح `tracks` هي `id` كل قائمة في الكتالوج (مسارات XML للشخصيات، و`quran:<slug>` للقرّاء)، والقيم عناوين الحلقات **بالترتيب الأصلي نفسه** الذي يعرضه التطبيق (مع تجاهل العناصر بلا رابط صوت كما في `rss.js`).
 - الملف مبني من نفس الخلاصات التي تُبنى منها بيانات الكتالوج؛ عند إعادة استخدام خلاصة لم تتغيّر `sha` تُعاد عناوينها من الفهرس السابق، وإن لم تكن متاحة تُعاد قراءة الخلاصة.
 - القيمة `[]` تعني أن العناوين غير متاحة مؤقتًا (فشل جلب الخلاصة)؛ يقبلها الفحص وتُملأ في التشغيل التالي، ولا تُحسب عنوانًا.
-- في التطبيق: يُجلب الفهرس مرة واحدة عند أول كتابة في البحث، وتُطابق الأقسام/القوائم/الشيوخ/القرّاء من الكتالوج، بينما تُطابق الحلقات على **عنوان الحلقة فقط** (مع تطبيع عربي) وتُعرض بعد نتائج المكتبة مع تنويع بين الشيوخ/القرّاء داخل كل درجة ترتيب. اختيار حلقة يحفظ `pendingEpisode` ثم يفتح مسار القائمة، وبعد جهوزية الحلقات يُنتقل إلى الحلقة المطابقة (بالفهرس مع تحقق من العنوان ثم البحث بالعنوان) وتُشغَّل.
-- ترتيب قوائم التشغيل داخل كل قسم/شيخ يُستخدم فيه مفتاح ترتيب طبيعي (`naturalTitleKey`) يحوّل «الموسم/الجزء الأول، الثاني… العاشر» والأرقام إلى قيم مرقّمة، فتجري المواسم والأجزاء بالترتيب الصحيح.
+- في التطبيق: يُجلب الفهرس مرة واحدة عند أول كتابة في البحث، وتُطابق الأقسام/القوائم/الشخصيات/القرّاء من الكتالوج، بينما تُطابق الحلقات على **عنوان الحلقة فقط** (مع تطبيع عربي) وتُعرض بعد نتائج المكتبة مع تنويع بين الشخصيات/القرّاء داخل كل درجة ترتيب. اختيار حلقة يحفظ `pendingEpisode` ثم يفتح مسار القائمة، وبعد جهوزية الحلقات يُنتقل إلى الحلقة المطابقة (بالفهرس مع تحقق من العنوان ثم البحث بالعنوان) وتُشغَّل.
+- ترتيب قوائم التشغيل داخل كل قسم/شخصية يُستخدم فيه مفتاح ترتيب طبيعي (`naturalTitleKey`) يحوّل «الموسم/الجزء الأول، الثاني… العاشر» والأرقام إلى قيم مرقّمة، فتجري المواسم والأجزاء بالترتيب الصحيح.
 - `check-catalog.mjs` يتحقق من: الإصدار، التاريخ، تطابق المصدر مع الإعدادات، تفرد المعرفات، صحة الأنواع والعدّادات والروابط (https للأغلفة والخلاصات، مسارات `assets/` للصور المحلية)، صحة `sha`، واتساق الإحصاءات، ومن `search-index.json`: الإصدار والتاريخ وأن كل قائمة في الكتالوج لها مصفوفة عناوين بطول `episodeCount` (أو `[]` مؤقتًا) بلا عناوين فارغة وبلا مفاتيح غريبة.
 
 ### حالة العميل (`app.js`)
 
-- `state` كائن واحد: المسار الحالي و`routeToken` (لمنع تسابق الطلبات)، كاش الخلاصات `feeds` (Map من `Promise`)، `episodes`، قائمة الانتظار `queue` + `qIndex` + `queueKey`، أعلام التشغيل (`playing/loading/error/seeking`)، `pendingSeek`/`lastStartAt`/`httpTried`، البحث (`search` مع فهرس الحلقات المحمّل وأعلام التحميل/الفشل)، `pendingEpisode`، المفضلة `favs`/`favMap` (حلقات) و`favSheikhs`/`favSheikhSet`/`favSheikhsAt` و`favPlaylists`/`favPlaylistMap`/`favPlaylistsAt`، الاستئناف `resumes`/`resumesAt`/`resumeReq`/`resumeDismissed`، الإعدادات (`speed`/`repeat`/`shuffle`/`timerEnd`/`timerMin`/`showImages`/`cardMode`)، والإحصاءات (`statsOpen`/كاش القراءة/طابور العدّادات).
-- **الإعدادات (`showImages`, `cardMode`)**: الحالة الافتراضية `showImages=true` و`cardMode='large'`؛ `applySettingsToDom()` تضبط `html[data-card-mode]` و`home-grid.mode-*`، و`rerenderForDisplayPrefs()` تعيد رسم الرئيسية/المفضلة/صفحة الشيخ عند التغيير (داخل الورقة تُحدَّث شبكة الرئيسية عبر `refreshHomeGrid()` دون لمس حقل البحث). `setCardMode`/`setShowImages` تحفظان محليًا وتبدآن مزامنة سحابية.
+- `state` كائن واحد: المسار الحالي و`routeToken` (لمنع تسابق الطلبات)، كاش الخلاصات `feeds` (Map من `Promise`)، `episodes`، قائمة الانتظار `queue` + `qIndex` + `queueKey`، أعلام التشغيل (`playing/loading/error/seeking`)، `pendingSeek`/`lastStartAt`/`httpTried`، البحث (`search` مع فهرس الحلقات المحمّل وأعلام التحميل/الفشل)، `pendingEpisode`، المفضلة `favs`/`favMap` (حلقات) و`favPersonalities`/`favPersonalitySet`/`favPersonalitiesAt` و`favPlaylists`/`favPlaylistMap`/`favPlaylistsAt`، الاستئناف `resumes`/`resumesAt`/`resumeReq`/`resumeDismissed`، الإعدادات (`speed`/`repeat`/`shuffle`/`timerEnd`/`timerMin`/`showImages`/`cardMode`)، والإحصاءات (`statsOpen`/كاش القراءة/طابور العدّادات).
+- **الإعدادات (`showImages`, `cardMode`)**: الحالة الافتراضية `showImages=true` و`cardMode='large'`؛ `applySettingsToDom()` تضبط `html[data-card-mode]` و`home-grid.mode-*`، و`rerenderForDisplayPrefs()` تعيد رسم الرئيسية/المفضلة/صفحة الشخصية عند التغيير (داخل الورقة تُحدَّث شبكة الرئيسية عبر `refreshHomeGrid()` دون لمس حقل البحث). `setCardMode`/`setShowImages` تحفظان محليًا وتبدآن مزامنة سحابية.
 - كل القوالب HTML تُبنى كنصوص وتُمرَّر عبر `esc()` (تهريب `& < > " '`). الروابط تُمرَّر عبر قائمة سماح `http/https`.
 
 ### مفاتيح التخزين
@@ -95,7 +95,7 @@ GitHub Pages ◄── index.html + theme.js + styles.css + app.js + rss.js + st
 | المفتاح | المكان | القيمة |
 |---|---|---|
 | `islampodcast_theme_v1` | localStorage | `'dark'` أو `'light'` |
-| `islampodcast_prefs_v1` | localStorage | `{v:2, speed, repeat, shuffle, showImages, cardMode, favs:[...], favSheikhs:[{folder,addedAt}], favSheikhsAt, favPlaylists:[{id,kind,title,subtitle,itemLabel,addedAt}], favPlaylistsAt, updatedAt}` |
+| `islampodcast_prefs_v1` | localStorage | `{v:2, speed, repeat, shuffle, showImages, cardMode, favs:[...], favPersonalities:[{folder,addedAt}], favPersonalitiesAt, favPlaylists:[{id,kind,title,subtitle,itemLabel,addedAt}], favPlaylistsAt, updatedAt}` |
 | `islampodcast_resume_v1` | localStorage | `{v:2, resumes:[{url,title,...,t,ts}], resume, resumesAt, timerEnd, timerMin}` (يُقرأ القديم ذو `resume` المفرد أيضًا) |
 | `islampodcast_visit_v1` | localStorage | طابع وقت آخر زيارة محتسبة (لمنع التكرار خلال 30 دقيقة) |
 | `islampodcast_v1_meta` | CloudStorage | `{n, updatedAt, gen}` — عدد الأجزاء وآخر تعديل ووسم الجيل |
@@ -105,10 +105,10 @@ GitHub Pages ◄── index.html + theme.js + styles.css + app.js + rss.js + st
 ### المزامنة السحابية (نسخ-عند-الكتابة)
 
 1. **قراءة عند الإقلاع** (`initCloud`): تقرأ `meta`؛ إن وُجد `gen` تقرأ أجزاء `p_<gen>_<i>` (دفعة واحدة عبر `getItems` إن توفّرت)، وإلا تقرأ `part_<i>` القديمة. أي جزء ناقص/زائد الطول/حمولة تالفة ⇒ البيانات معتبرة تالفة، ويُعاد رفع المحلي إن وُجد.
-2. **دمج**: توحيد الحلقات المفضلة بلا تكرار (بحد 500)؛ قائمتا الشيوخ والقوائم المفضلة آخر-تعديل-يفوز بمقارنة `favSheikhsAt`/`favPlaylistsAt` (والحذف ينتشر لأن الطابع الزمني يُكتب مع القائمة الفارغة)؛ الإعدادات (بما فيها `showImages`/`cardMode`) الأحدث `updatedAt` يفوز؛ الاستئناف الأحدث `resumesAt` يفوز (والحمولة تُبقي `resume: resumes[0]` لتوافق الإصدارات القديمة). إن كان المحلي أحدث أو اندمجت إضافات يُجدول رفع.
+2. **دمج**: توحيد الحلقات المفضلة بلا تكرار (بحد 500)؛ قائمتا الشخصيات والقوائم المفضلة آخر-تعديل-يفوز بمقارنة `favPersonalitiesAt`/`favPlaylistsAt` (والحذف ينتشر لأن الطابع الزمني يُكتب مع القائمة الفارغة)؛ الإعدادات (بما فيها `showImages`/`cardMode`) الأحدث `updatedAt` يفوز؛ الاستئناف الأحدث `resumesAt` يفوز (والحمولة تُبقي `resume: resumes[0]` لتوافق الإصدارات القديمة). إن كان المحلي أحدث أو اندمجت إضافات يُجدول رفع.
 3. **كتابة** (`cloudSaveNow`): تُنشأ أجزاء بمفاتيح جيل جديد أولًا، ثم تُكتب `meta` أخيرًا؛ وعند النجاح فقط تُحذف أجزاء الجيل السابق (والقديمة `part_*`) ثم تُنظَّف الأجزاء اليتيمة عبر `getKeys` إن توفّرت. فشل جزئي ⇒ النسخة القديمة تبقى سليمة ومُشارًا إليها من `meta`.
 4. `cloudBusy` يمنع أي كتابة أثناء القراءة/الدمج في الإقلاع، ثم يُرفع أي حفظ مؤجَّل في `finally`.
-5. التحديث بعد الدمج يجري **في المكان** (`applyCloudUpdateInPlace`) دون إعادة بناء الرئيسية، حتى لا يُفقد تركيز حقل البحث أو الكتابة؛ وتُحدَّث ورقة الإعدادات وزر الشيخ/القائمة المفضّلين وشريط الاستئناف.
+5. التحديث بعد الدمج يجري **في المكان** (`applyCloudUpdateInPlace`) دون إعادة بناء الرئيسية، حتى لا يُفقد تركيز حقل البحث أو الكتابة؛ وتُحدَّث ورقة الإعدادات وزر الشخصية/القائمة المفضّلين وشريط الاستئناف.
 
 ## الإعدادات والإحصاءات
 
@@ -120,15 +120,15 @@ GitHub Pages ◄── index.html + theme.js + styles.css + app.js + rss.js + st
 
 ### الإحصاءات (Abacus + `stats.json`)
 
-- **المفاتيح** (`stats-keys.js`): مساحة الأسماء `islampodcast-miniapp` على `https://abacus.jasoncameron.dev`. `hashKey(s)` = hash 32-بت (FNV-1a) بصيغة base36 مبطَّنة إلى 14 حرفًا. مفاتيح: `s_<hash(folder)>` للشيخ، `p_<hash(id)>` للقائمة/القارئ، `f_<hash(id)>_<index>` للملف، `day_YYYYMMDD` و`week_YYYYMMDD` (بداية الاثنين) و`month_YYYYMM` بتوقيت UTC+3، `visits_total` للإجمالي، و`online_<base36(bucket)>` لنافذة 5 دقائق (تُقرأ آخر 3 نوافذ = 15 دقيقة).
-- **الكتابة من العميل** (`statsHit` → طابور تسلسلي `statsFlushHits` بفاصل ~220ms، أخطاء الشبكة لا تُعطّل التطبيق): `statsBoot()` يرسل نبضة اتصال فورًا ثم كل 4 دقائق (وعند `visibilitychange`)، و`statsRecordVisit()` يحتسب زيارة (اليوم/الأسبوع/الشهر + `visits_total`) إن مضى 30 دقيقة على آخر زيارة محفوظة في `islampodcast_visit_v1`، و`statsRecordPlay(item)` يُستدعى من `playIndex` ويحتسب مرة واحدة لكل جلسة لكل من القائمة والشيخ (من بادئة مجلد القائمة إن لم تكن قرآنًا) والملف (إن عُرفت القائمة والفهرس). لا يُرسل أي معرّف مستخدم.
+- **المفاتيح** (`stats-keys.js`): مساحة الأسماء `islampodcast-miniapp` على `https://abacus.jasoncameron.dev`. `hashKey(s)` = hash 32-بت (FNV-1a) بصيغة base36 مبطَّنة إلى 14 حرفًا. مفاتيح: `s_<hash(folder)>` للشخصية، `p_<hash(id)>` للقائمة/القارئ، `f_<hash(id)>_<index>` للملف، `day_YYYYMMDD` و`week_YYYYMMDD` (بداية الاثنين) و`month_YYYYMM` بتوقيت UTC+3، `visits_total` للإجمالي، و`online_<base36(bucket)>` لنافذة 5 دقائق (تُقرأ آخر 3 نوافذ = 15 دقيقة).
+- **الكتابة من العميل** (`statsHit` → طابور تسلسلي `statsFlushHits` بفاصل ~220ms، أخطاء الشبكة لا تُعطّل التطبيق): `statsBoot()` يرسل نبضة اتصال فورًا ثم كل 4 دقائق (وعند `visibilitychange`)، و`statsRecordVisit()` يحتسب زيارة (اليوم/الأسبوع/الشهر + `visits_total`) إن مضى 30 دقيقة على آخر زيارة محفوظة في `islampodcast_visit_v1`، و`statsRecordPlay(item)` يُستدعى من `playIndex` ويحتسب مرة واحدة لكل جلسة لكل من القائمة والشخصية (من بادئة مجلد القائمة إن لم تكن قرآنًا) والملف (إن عُرفت القائمة والفهرس). لا يُرسل أي معرّف مستخدم.
 - **القراءة في الورقة** (`loadStats`): عند فتح الورقة أو ضغط التحديث/إعادة المحاولة، وبكاش `STATS_CACHE_MS=60s`: `GET /get/<ns>/<key>` لزيارات اليوم/الأسبوع/الشهر/الإجمالي ولنوافذ الاتصال الثلاث (404 = 0)، و`GET stats.json` (بـ `cache: 'no-cache'`) للقوائم. الحالات: (أ) الكل نجح ⇒ 5 بطاقات + 3 قوائم مرتبة + وقت التجميع بتوقيت مكة؛ (ب) فشل `stats.json` ⇒ البطاقات المباشرة + ملاحظة تعذّر القوائم؛ (ج) فشل Abacus ⇒ بطاقات وآخر تجميع من `stats.json` + ملاحظة + القوائم؛ (د) فشل الاثنان ⇒ رسالة خطأ وزر إعادة محاولة. تُحفظ آخر نتيجة ناجحة في الذاكرة لعرضها عند الفشل اللاحق.
-- **المدقّق** (`scripts/build-stats.mjs`): يقرأ الكتالوج وفهرس البحث لبناء المرشحين (16 شيخًا + 815 قائمة/قارئًا)، ثم يقرأ `visits_total` وفترات اليوم/الأسبوع/الشهر وكل مفاتيح الشيوخ والقوائم عبر عميل GET متسلسل بفاصل 350ms يقرأ ترويسات Abacus: عند `ratelimit-remaining: 0` ينتظر ~10.5 ثانية (`RATE_PAUSE_MS`) قبل الطلب التالي، وعند 429 ينتظر حسب `Retry-After` أو `ratelimit-reset` ثم يعيد المحاولة (4 إعادات)، ويرمي خطأً إن استمر 429 أو بعد 25 خطأ متتاليًا حتى لا تُكتب أصفار كاذبة (يبقى `stats.json` السابق). ثم أول 30 ملفًا لكل من أكثر 10 قوائم استماعًا، ويكتب `stats.json` بأعلى 10 في كل فئة و`totals` و`generatedAt`. سير العمل `update-stats.yml` (03:47 UTC، مهلة 45 دقيقة) يلتزم الملف عند تغيّره مع 3 محاولات دفع.
+- **المدقّق** (`scripts/build-stats.mjs`): يقرأ الكتالوج وفهرس البحث لبناء المرشحين (16 شخصية + 815 قائمة/قارئًا)، ثم يقرأ `visits_total` وفترات اليوم/الأسبوع/الشهر وكل مفاتيح الشخصيات والقوائم عبر عميل GET متسلسل بفاصل 350ms يقرأ ترويسات Abacus: عند `ratelimit-remaining: 0` ينتظر ~10.5 ثانية (`RATE_PAUSE_MS`) قبل الطلب التالي، وعند 429 ينتظر حسب `Retry-After` أو `ratelimit-reset` ثم يعيد المحاولة (4 إعادات)، ويرمي خطأً إن استمر 429 أو بعد 25 خطأ متتاليًا حتى لا تُكتب أصفار كاذبة (يبقى `stats.json` السابق). ثم أول 30 ملفًا لكل من أكثر 10 قوائم استماعًا، ويكتب `stats.json` بأعلى 10 في كل فئة و`totals` و`generatedAt`. سير العمل `update-stats.yml` (03:47 UTC، مهلة 45 دقيقة) يلتزم الملف عند تغيّره مع 3 محاولات دفع.
 
 ## المشغّل الصوتي
 
 - عنصر `<audio id="audio">` واحد يُدار من `app.js`.
-- `playIndex(i, startAt)`: يضبط `state.qIndex`، ويستدعي `statsRecordPlay(item)` (يحتسب القائمة والشيخ والملف مرة واحدة لكل جلسة إن عُرفت بياناتها)، ويجهّز المصدر إن تغيّر (`dataset.src` + `src`)، يضبط `pendingSeek`/`lastStartAt`، يعيد `httpTried=false`، ثم `attemptPlay`. التشغيل من الاستئناف (`playSingleFromResume`) ومن المفضلة يحمل بيانات القائمة والفهرس مع الحلقة حتى تُحتسب الملفات بدقة.
+- `playIndex(i, startAt)`: يضبط `state.qIndex`، ويستدعي `statsRecordPlay(item)` (يحتسب القائمة والشخصية والملف مرة واحدة لكل جلسة إن عُرفت بياناتها)، ويجهّز المصدر إن تغيّر (`dataset.src` + `src`)، يضبط `pendingSeek`/`lastStartAt`، يعيد `httpTried=false`، ثم `attemptPlay`. التشغيل من الاستئناف (`playSingleFromResume`) ومن المفضلة يحمل بيانات القائمة والفهرس مع الحلقة حتى تُحتسب الملفات بدقة.
 - **الاستئناف المؤجَّل** (`applyPendingSeek`): يُطبَّق عند `loadedmetadata`/`durationchange`/`canplay`؛ إن كانت المدة `Infinity` (بثّ مجزّأ) يُضبط الموضع مباشرة بدل إسقاطه، وإن كان الموضع بعد نهاية الملف تقريبًا يُلغى.
 - **ترقية http → https**: رابط `http` يُرقّى إلى `https` للعرض، مع حفظ الأصل في `httpUrl`؛ إذا فشل تحميل `https` يُعاد المحاولة مرة واحدة بالرابط الأصلي (`retryViaHttpIfNeeded`)، ثم `markPlaybackError` عند الفشل.
 - **كتابة الاستئناف** (`writeResume`): لا تُكتب إطلاقًا والحالة خطأ، وفي حدث `pause` لا تُكتب إلا إذا كان `currentTime ≥ 0.2`؛ وتُكتب أيضًا دوريًا أثناء التشغيل وعند الإيقاف اليدوي.
@@ -140,7 +140,7 @@ GitHub Pages ◄── index.html + theme.js + styles.css + app.js + rss.js + st
 ## التوجيه والتنقّل
 
 - توجيه بالـ hash: `hashchange` → `parseRoute` → `runRoute` مع `routeToken` متزايد يلغي نتائج المسارات القديمة.
-- روابط **Main Mini App** (`startapp`): يُقرأ `start_param` من `Telegram.WebApp.initDataUnsafe` أو `tgWebAppStartParam` من الاستعلام/هاش الإقلاع قبل تنظيف الهاش في `boot()`، ثم يُحوَّل بعد تحميل الكتالوج عبر `resolveStartapp()` إلى مسار داخلي (`#/sheikh/...` عندما تكون القيمة اسم ملف OPML مباشرة بدون بادئة، `#/quran`، `#/quran/<key>` عبر `quran_`، `#/playlist/...` عبر `pl_` وبادئة `sha`، `#/favorites`، `#/about`) ويُثبَّت بـ `history.replaceState`؛ القيم غير المعروفة أو غير المطابقة لـ `A-Za-z0-9_-` (حتى 64 حرفًا) تُتجاهل وتُفتح الرئيسية، وأي `#/...` صريح يتقدّم على `startapp`.
+- روابط **Main Mini App** (`startapp`): يُقرأ `start_param` من `Telegram.WebApp.initDataUnsafe` أو `tgWebAppStartParam` من الاستعلام/هاش الإقلاع قبل تنظيف الهاش في `boot()`، ثم يُحوَّل بعد تحميل الكتالوج عبر `resolveStartapp()` إلى مسار داخلي (`#/personality/...` عندما تكون القيمة اسم ملف OPML مباشرة بدون بادئة، `#/quran`، `#/quran/<key>` عبر `quran_`، `#/playlist/...` عبر `pl_` وبادئة `sha`، `#/favorites`، `#/about`) ويُثبَّت بـ `history.replaceState`؛ القيم غير المعروفة أو غير المطابقة لـ `A-Za-z0-9_-` (حتى 64 حرفًا) تُتجاهل وتُفتح الرئيسية، وأي `#/...` صريح يتقدّم على `startapp`.
 - زر رجوع تيليجرام (`BackButton`) يظهر خارج الرئيسية؛ إن كانت ورقة مفتوحة يُغلقها أولًا، وإلا يرجع للمسار الأب داخل التطبيق. يُخزَّن عمق التنقّل الداخلي في `history.state.ipDepth` (لأن مدخل الصفحة الأولى قد يكون صفحة startapp)؛ إذا كان العمق صفرًا ينتقل إلى `#/` بدل مغادرة التطبيق.
 - التمرير يُعاد لأعلى الصفحة عند تغيير المسار، والتركيز ينتقل إلى العنوان الرئيسي للصفحة.
 - مناطق الأمان: متغيرات CSS في `:root` (`--safe-*` = `max(env(safe-area-inset-*), var(--tg-safe-area-inset-*))`، و`--content-*` من `--tg-content-safe-area-inset-*`) تُستخدم في الشريط العلوي والمحتوى والمشغّل المصغّر والورقة والتنبيهات لوضع Full size.

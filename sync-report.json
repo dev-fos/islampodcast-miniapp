@@ -33,10 +33,10 @@
   },
   "failed": [],
   "totals": {
-    "sheikhs": 16,
-    "sheikhPlaylists": 801,
-    "sheikhEpisodes": 20371,
-    "sheikhDurationSec": 41557128,
+    "personalities": 16,
+    "personalityPlaylists": 801,
+    "personalityEpisodes": 20371,
+    "personalityDurationSec": 41557128,
     "quranReaders": 14,
     "quranSurahs": 1511
   },
