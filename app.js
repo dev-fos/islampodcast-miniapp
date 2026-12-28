@@ -17,6 +17,7 @@
   var audio = $('#audio');
   var miniPlayer = $('#miniPlayer');
   var playerSheet = $('#playerSheet');
+  var settingsSheet = $('#settingsSheet');
   var sheetBackdrop = $('#sheetBackdrop');
   var toastEl = $('#toast');
 
@@ -36,6 +37,13 @@
   var APP_VERSION = '2.0';
   var SPEEDS = [1, 1.1, 1.2, 1.25, 1.3];
   var HOME_TITLE = 'إسلام بودكاست';
+  var LOGO_SRC = 'assets/logo-mark.jpg';
+  var CARD_MODES = ['large', 'medium', 'list'];
+  // إحصاءات مجهولة عبر عدّادات Abacus (بدون حسابات أو معرّفات شخصية)
+  var STATS_NS = 'islampodcast-miniapp';
+  var STATS_BASE = 'https://abacus.jasoncameron.dev';
+  var STATS_ONLINE_MS = 15 * 60 * 1000;
+  var STATS_CACHE_MS = 60000;
   // مفاتيح startapp هي نفس أسماء ملفات OPML في مستودع المصدر (بدون الامتداد، بحروف صغيرة لأن المطابقة غير حسّاسة لحالة الأحرف)
   var STARTAPP_SHEIKHS = {
     othmanalkhamees: 'عثمان-الخميس',
@@ -77,7 +85,9 @@
     error: false,
     seeking: false,
     sheetOpen: false,
+    settingsOpen: false,
     lastFocus: null,
+    settingsLastFocus: null,
     toastTimer: null,
     mediaKey: null,
     // التفضيلات المحفوظة
@@ -86,11 +96,21 @@
     shuffle: false,
     timerEnd: 0,
     timerMin: 0,
+    showImages: true,        // عرض صور الشيوخ (عند الإيقاف: شعار التطبيق)
+    cardMode: 'large',       // طريقة عرض الشيوخ في الرئيسية: large | medium | list
     // المفضلة والاستئناف
     favs: [],
     favMap: Object.create(null),
-    resume: null,
-    pendingResume: null,
+    favSheikhs: [],          // شيوخ مفضّلون: [{ folder, addedAt }]
+    favSheikhsAt: 0,
+    favSheikhSet: Object.create(null),
+    favPlaylists: [],        // قوائم تشغيل مفضّلة: [{ id, kind, title, ... }]
+    favPlaylistsAt: 0,
+    favPlaylistMap: Object.create(null),
+    resumes: [],             // قائمة «أكمل الإستماع» (الأحدث أولًا)
+    resumesAt: 0,            // وقت آخر تعديل على القائمة (لدمج السحابة)
+    resumeReq: 0,
+    resumeDismissed: '',     // ملف حُذف من القائمة أثناء تشغيله فلا يُعاد حفظه
     pendingSeek: null,
     shufflePlayed: new Set(),
     updatedAt: 0,
@@ -98,7 +118,15 @@
     search: { q: '', limit: 40, epIndex: null, epLoading: false, epFailed: false, epPromise: null },
     pendingEpisode: null,
     searchIndex: null,
-    lastResumeSaveAt: 0
+    lastResumeSaveAt: 0,
+    // الإحصاءات
+    statsStatus: 'idle',     // idle | loading | ready | error
+    statsReq: 0,
+    statsAt: 0,
+    statsLive: null,
+    statsRemote: null,
+    statsError: null,
+    statsCounted: Object.create(null)   // مفاتيح عُدّت في هذه الجلسة (مرة واحدة لكل جلسة)
   };
 
   // ---------- أدوات مساعدة ----------
@@ -238,6 +266,11 @@
   // ==========================================================================
 
   var MAX_FAVS = 500;
+  var MAX_RESUMES = 50;
+  var MAX_FAV_SHEIKS = 100;
+  var MAX_FAV_PLAYLISTS = 500;
+  var VISIT_KEY = 'islampodcast_visit_v1';
+  var VISIT_DEDUPE_MS = 30 * 60 * 1000;
 
   function readJson(key) {
     try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
@@ -291,12 +324,139 @@
     };
   }
 
+  function resumeKeyOf(r) {
+    return r && r.url ? String(r.url) : '';
+  }
+
+  // ترتيب القائمة بالأحدث ثم إزالة التكرار حسب الرابط (نُبقي الأحدث)
+  function normalizeResumeList(arr) {
+    var items = [];
+    if (Array.isArray(arr)) {
+      for (var i = 0; i < arr.length; i++) {
+        var r = normalizeResume(arr[i]);
+        if (r) items.push(r);
+      }
+    }
+    items.sort(function (a, b) { return (Number(b.ts) || 0) - (Number(a.ts) || 0); });
+    var out = [], seen = Object.create(null);
+    for (var j = 0; j < items.length && out.length < MAX_RESUMES; j++) {
+      var key = resumeKeyOf(items[j]);
+      if (!key || seen[key]) continue;
+      seen[key] = true;
+      out.push(items[j]);
+    }
+    return out;
+  }
+
+  function resumeCountLabel(n) {
+    if (n === 1) return 'ملف واحد';
+    if (n === 2) return 'ملفان';
+    if (n >= 3 && n <= 10) return n + ' ملفات';
+    return n + ' ملفًا';
+  }
+
+  function normalizeFavSheikh(x) {
+    if (!x || typeof x !== 'object') return null;
+    var folder = String(x.folder || '').trim();
+    if (!folder) return null;
+    return { folder: folder, addedAt: Number(x.addedAt) || 0 };
+  }
+
+  function normalizeFavPlaylist(x) {
+    if (!x || typeof x !== 'object') return null;
+    var id = String(x.id || '').trim();
+    if (!id) return null;
+    var kind = id.indexOf('quran:') === 0 ? 'quran' : 'feed';
+    return {
+      id: id,
+      kind: kind,
+      title: String(x.title || ''),
+      subtitle: String(x.subtitle || ''),
+      itemLabel: String(x.itemLabel || (kind === 'quran' ? 'سورة' : 'الحلقة')),
+      addedAt: Number(x.addedAt) || 0
+    };
+  }
+
+  function normalizeFavSheikhList(arr) {
+    var items = [];
+    if (Array.isArray(arr)) {
+      for (var i = 0; i < arr.length; i++) {
+        var x = normalizeFavSheikh(arr[i]);
+        if (x) items.push(x);
+      }
+    }
+    items.sort(function (a, b) { return (Number(b.addedAt) || 0) - (Number(a.addedAt) || 0); });
+    var out = [], seen = Object.create(null);
+    for (var j = 0; j < items.length && out.length < MAX_FAV_SHEIKS; j++) {
+      if (seen[items[j].folder]) continue;
+      seen[items[j].folder] = true;
+      out.push(items[j]);
+    }
+    return out;
+  }
+
+  function normalizeFavPlaylistList(arr) {
+    var items = [];
+    if (Array.isArray(arr)) {
+      for (var i = 0; i < arr.length; i++) {
+        var x = normalizeFavPlaylist(arr[i]);
+        if (x) items.push(x);
+      }
+    }
+    items.sort(function (a, b) { return (Number(b.addedAt) || 0) - (Number(a.addedAt) || 0); });
+    var out = [], seen = Object.create(null);
+    for (var j = 0; j < items.length && out.length < MAX_FAV_PLAYLISTS; j++) {
+      if (seen[items[j].id]) continue;
+      seen[items[j].id] = true;
+      out.push(items[j]);
+    }
+    return out;
+  }
+
+  function maxAddedAt(list) {
+    var m = 0;
+    for (var i = 0; i < list.length; i++) if ((Number(list[i].addedAt) || 0) > m) m = Number(list[i].addedAt) || 0;
+    return m;
+  }
+
+  function setFavSheikhs(list) {
+    state.favSheikhs = normalizeFavSheikhList(list);
+    state.favSheikhSet = Object.create(null);
+    for (var i = 0; i < state.favSheikhs.length; i++) state.favSheikhSet[state.favSheikhs[i].folder] = state.favSheikhs[i];
+  }
+
+  function setFavPlaylists(list) {
+    state.favPlaylists = normalizeFavPlaylistList(list);
+    state.favPlaylistMap = Object.create(null);
+    for (var i = 0; i < state.favPlaylists.length; i++) state.favPlaylistMap[state.favPlaylists[i].id] = state.favPlaylists[i];
+  }
+
   function buildPrefs() {
-    return { v: 2, speed: state.speed, repeat: state.repeat, shuffle: !!state.shuffle, favs: state.favs, updatedAt: state.updatedAt || 0 };
+    return {
+      v: 2,
+      speed: state.speed,
+      repeat: state.repeat,
+      shuffle: !!state.shuffle,
+      favs: state.favs,
+      favSheikhs: state.favSheikhs,
+      favSheikhsAt: state.favSheikhsAt || 0,
+      favPlaylists: state.favPlaylists,
+      favPlaylistsAt: state.favPlaylistsAt || 0,
+      showImages: state.showImages !== false,
+      cardMode: CARD_MODES.indexOf(state.cardMode) >= 0 ? state.cardMode : 'large',
+      updatedAt: state.updatedAt || 0
+    };
   }
 
   function saveResumeLocal() {
-    writeJson(RESUME_KEY, { resume: state.resume, timerEnd: state.timerEnd || 0, timerMin: state.timerMin || 0 });
+    writeJson(RESUME_KEY, {
+      v: 2,
+      resumes: state.resumes,
+      resume: state.resumes[0] || null, // للتوافق مع الإصدارات الأقدم
+      resumesAt: state.resumesAt || 0,
+      timerEnd: state.timerEnd || 0,
+      timerMin: state.timerMin || 0
+    });
   }
 
   function saveLocalPrefs() {
@@ -317,12 +477,18 @@
       if (SPEEDS.indexOf(Number(p.speed)) >= 0) state.speed = Number(p.speed);
       if (p.repeat === 'off' || p.repeat === 'all' || p.repeat === 'one') state.repeat = p.repeat;
       state.shuffle = !!p.shuffle;
+      state.showImages = p.showImages !== false;
+      state.cardMode = CARD_MODES.indexOf(p.cardMode) >= 0 ? p.cardMode : 'large';
       state.updatedAt = Number(p.updatedAt) || 0;
       var list = Array.isArray(p.favs) ? p.favs : [];
       for (var i = 0; i < list.length && state.favs.length < MAX_FAVS; i++) {
         var f = normalizeFav(list[i]);
         if (f && !state.favMap[f.url]) { state.favMap[f.url] = f; state.favs.push(f); }
       }
+      setFavSheikhs(p.favSheikhs);
+      state.favSheikhsAt = Number(p.favSheikhsAt) || maxAddedAt(state.favSheikhs);
+      setFavPlaylists(p.favPlaylists);
+      state.favPlaylistsAt = Number(p.favPlaylistsAt) || maxAddedAt(state.favPlaylists);
     }
     var r = readJson(RESUME_KEY);
     if (r) {
@@ -330,8 +496,14 @@
         state.timerEnd = Number(r.timerEnd);
         state.timerMin = Number(r.timerMin) || 0;
       }
-      var rs = normalizeResume(r.resume);
-      if (rs) state.resume = rs;
+      var list = Array.isArray(r.resumes) ? r.resumes : (r.resume ? [r.resume] : []);
+      state.resumes = normalizeResumeList(list);
+      state.resumesAt = Number(r.resumesAt) || 0;
+      if (!state.resumesAt && state.resumes.length) {
+        for (var ri = 0; ri < state.resumes.length; ri++) {
+          if ((Number(state.resumes[ri].ts) || 0) > state.resumesAt) state.resumesAt = Number(state.resumes[ri].ts) || 0;
+        }
+      }
     }
   }
 
@@ -440,7 +612,15 @@
         repeat: state.repeat,
         shuffle: !!state.shuffle,
         favs: state.favs,
-        resume: state.resume,
+        favSheikhs: state.favSheikhs,
+        favSheikhsAt: state.favSheikhsAt || 0,
+        favPlaylists: state.favPlaylists,
+        favPlaylistsAt: state.favPlaylistsAt || 0,
+        showImages: state.showImages !== false,
+        cardMode: CARD_MODES.indexOf(state.cardMode) >= 0 ? state.cardMode : 'large',
+        resumes: state.resumes,
+        resumesAt: state.resumesAt || 0,
+        resume: state.resumes[0] || null, // للتوافق مع الإصدارات الأقدم
         updatedAt: state.updatedAt || 0
       }));
       var chunks = [];
@@ -470,13 +650,19 @@
   }
 
   // تحديث الشاشة الحالية بعد دمج بيانات السحابة دون إعادة بناء الرئيسية (حتى لا نفقد تركيز البحث والكتابة)
-  function applyCloudUpdateInPlace(favsChanged) {
+  function applyCloudUpdateInPlace(favsChanged, prefsChanged) {
     if (!state.booted || !state.route) { updatePlayerUI(); return; }
     syncFavLink();
     refreshResumeCard();
     updateModeUI();
     updatePlayerUI();
-    if (favsChanged && state.route.name === 'favorites') renderFavorites();
+    syncSettingsUi();
+    applySettingsToDom();
+    if (prefsChanged) rerenderForDisplayPrefs();
+    if (favsChanged) {
+      syncFavButtons();
+      if (state.route.name === 'favorites') renderFavorites();
+    }
   }
 
   async function initCloud() {
@@ -485,7 +671,9 @@
     try {
       var metaRaw = await cloudGet(CLOUD_META);
       var localAt = Number(state.updatedAt) || 0;
-      var hasLocal = !!(localAt || state.favs.length || state.resume);
+      var hasLocal = !!(localAt || state.favs.length || state.resumes.length || state.resumesAt ||
+        state.favSheikhs.length || state.favSheikhsAt || state.favPlaylists.length || state.favPlaylistsAt ||
+        state.showImages === false || state.cardMode !== 'large');
       if (!metaRaw) {
         if (hasLocal) scheduleCloudSave(800);
         return;
@@ -515,7 +703,7 @@
       }
 
       var remoteAt = Number(remote.updatedAt) || 0;
-      var needPush = false, changed = false, favsChanged = false;
+      var needPush = false, changed = false, favsChanged = false, prefsChanged = false;
 
       // 1) المفضلة: دمج القائمتين بلا تكرار
       if (Array.isArray(remote.favs)) {
@@ -529,35 +717,77 @@
           needPush = true;
         }
       }
+      // 1ب) الشيوخ المفضّلون: قائمة موقّتة، الأحدث تعديلًا يفوز (لينتشر الحذف)
+      var remoteSheikhs = normalizeFavSheikhList(remote.favSheikhs);
+      var remoteSheikhsAt = Number(remote.favSheikhsAt) || maxAddedAt(remoteSheikhs);
+      var localSheikhsAt = Number(state.favSheikhsAt) || 0;
+      if (remoteSheikhsAt > localSheikhsAt) {
+        setFavSheikhs(remoteSheikhs);
+        state.favSheikhsAt = remoteSheikhsAt;
+        changed = true;
+        favsChanged = true;
+        needPush = true;
+      } else if (localSheikhsAt > remoteSheikhsAt) {
+        needPush = true;
+      }
+      // 1ج) قوائم التشغيل المفضّلة: مثلها، الأحدث تعديلًا يفوز
+      var remotePlaylists = normalizeFavPlaylistList(remote.favPlaylists);
+      var remotePlaylistsAt = Number(remote.favPlaylistsAt) || maxAddedAt(remotePlaylists);
+      var localPlaylistsAt = Number(state.favPlaylistsAt) || 0;
+      if (remotePlaylistsAt > localPlaylistsAt) {
+        setFavPlaylists(remotePlaylists);
+        state.favPlaylistsAt = remotePlaylistsAt;
+        changed = true;
+        favsChanged = true;
+        needPush = true;
+      } else if (localPlaylistsAt > remotePlaylistsAt) {
+        needPush = true;
+      }
       // 2) الإعدادات: الأحدث تعديلًا يفوز
       if (remoteAt > localAt) {
         var newSpeed = SPEEDS.indexOf(Number(remote.speed)) >= 0 ? Number(remote.speed) : 1;
         var newRepeat = (remote.repeat === 'all' || remote.repeat === 'one') ? remote.repeat : 'off';
         var newShuffle = !!remote.shuffle;
-        if (newSpeed !== state.speed || newRepeat !== state.repeat || newShuffle !== state.shuffle) changed = true;
+        var newShowImages = remote.showImages !== false;
+        var newCardMode = CARD_MODES.indexOf(remote.cardMode) >= 0 ? remote.cardMode : 'large';
+        if (newSpeed !== state.speed || newRepeat !== state.repeat || newShuffle !== state.shuffle) prefsChanged = true;
+        if (newShowImages !== state.showImages || newCardMode !== state.cardMode) { prefsChanged = true; changed = true; }
         state.speed = newSpeed;
         state.repeat = newRepeat;
         state.shuffle = newShuffle;
+        state.showImages = newShowImages;
+        state.cardMode = newCardMode;
         state.updatedAt = remoteAt;
       } else if (localAt > remoteAt) {
         needPush = true;
       }
-      // 3) الاستئناف: الأحدث زمنيًا يفوز
-      var rr = normalizeResume(remote.resume);
-      var lts = state.resume ? (Number(state.resume.ts) || 0) : 0;
-      var rts = rr ? (Number(rr.ts) || 0) : 0;
-      if (rr && (!state.resume || rts > lts)) { state.resume = rr; changed = true; }
-      else if (lts > rts) needPush = true;
+      // 3) قائمة «أكمل الإستماع»: الأحدث تعديلًا للقائمة كلها يفوز (حتى ينتشر الحذف بين الأجهزة)
+      var remoteList = Array.isArray(remote.resumes) ? remote.resumes : (remote.resume ? [remote.resume] : []);
+      remoteList = normalizeResumeList(remoteList);
+      var remoteResumesAt = Number(remote.resumesAt) || 0;
+      if (!remoteResumesAt && remoteList.length) {
+        for (var rri = 0; rri < remoteList.length; rri++) {
+          if ((Number(remoteList[rri].ts) || 0) > remoteResumesAt) remoteResumesAt = Number(remoteList[rri].ts) || 0;
+        }
+      }
+      var localResumesAt = Number(state.resumesAt) || 0;
+      if (remoteResumesAt > localResumesAt) {
+        state.resumes = remoteList;
+        state.resumesAt = remoteResumesAt;
+        changed = true;
+      } else if (localResumesAt > remoteResumesAt) {
+        needPush = true;
+      }
 
       if (changed) {
         saveLocalPrefs();
         try { audio.playbackRate = state.speed; } catch (e) {}
-        applyCloudUpdateInPlace(favsChanged);
+        applyCloudUpdateInPlace(favsChanged, prefsChanged);
       }
       if (needPush) scheduleCloudSave(900);
     } catch (e) {
       // فشل غير متوقع أثناء القراءة: نعيد المحاولة لاحقًا إن كان لدينا ما يُرفع
-      if (state.favs.length || state.resume || state.updatedAt) scheduleCloudSave(2500);
+      if (state.favs.length || state.resumes.length || state.resumesAt || state.updatedAt) scheduleCloudSave(2500);
     } finally {
       cloudBusy = false;
       if (cloudDirty) { cloudDirty = false; scheduleCloudSave(900); }
@@ -933,6 +1163,30 @@
     return !!(u && state.favMap[u]);
   }
 
+  function isFavSheikh(folder) {
+    folder = String(folder || '');
+    return !!(folder && state.favSheikhSet[folder]);
+  }
+
+  function isFavPlaylist(id) {
+    id = String(id || '');
+    return !!(id && state.favPlaylistMap[id]);
+  }
+
+  function favHeartsHtml() {
+    return '<svg class="icon ic-heart" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"></use></svg>' +
+      '<svg class="icon ic-heart-on" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart-fill"></use></svg>';
+  }
+
+  function syncFavToggleBtn(btn, on, addLabel, removeLabel) {
+    if (!btn) return;
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.setAttribute('aria-label', on ? removeLabel : addLabel);
+    btn.classList.toggle('is-on', !!on);
+    var lab = btn.querySelector('.fav-btn-label');
+    if (lab) lab.textContent = on ? 'في المفضلة' : 'المفضلة';
+  }
+
   function syncFavButtons() {
     if (state.episodes && state.episodes.status === 'ready' && state.episodes.items) {
       var rows = $$('.ep-row[data-ep-index]', view);
@@ -950,6 +1204,18 @@
         btn.setAttribute('aria-label', (on ? 'إزالة من المفضلة: ' : 'إضافة إلى المفضلة: ') + it.title);
       }
     }
+    var sb = view.querySelector('[data-action="toggle-fav-sheikh"]');
+    if (sb) {
+      var folder = sb.getAttribute('data-folder') || '';
+      var s = findSheikh(folder);
+      syncFavToggleBtn(sb, isFavSheikh(folder), 'إضافة الشيخ إلى المفضلة', 'إزالة الشيخ من المفضلة');
+      if (s) sb.setAttribute('title', isFavSheikh(folder) ? 'إزالة ' + s.name + ' من المفضلة' : 'إضافة ' + s.name + ' إلى المفضلة');
+    }
+    var pb = view.querySelector('[data-action="toggle-fav-playlist"]');
+    if (pb) {
+      var pid = pb.getAttribute('data-playlist-id') || '';
+      syncFavToggleBtn(pb, isFavPlaylist(pid), 'إضافة قائمة التشغيل إلى المفضلة', 'إزالة قائمة التشغيل من المفضلة');
+    }
   }
 
   function updateSheetFav() {
@@ -966,6 +1232,70 @@
     syncFavButtons();
     updateSheetFav();
     if (state.route && state.route.name === 'favorites') renderFavorites();
+  }
+
+  function toggleFavSheikh(folder) {
+    var s = findSheikh(folder);
+    if (!s) return false;
+    var on = isFavSheikh(folder);
+    if (on) {
+      setFavSheikhs(state.favSheikhs.filter(function (x) { return x.folder !== folder; }));
+    } else {
+      var list = state.favSheikhs.slice();
+      list.unshift({ folder: folder, addedAt: Date.now() });
+      setFavSheikhs(list);
+    }
+    state.favSheikhsAt = Math.max(Date.now(), (state.favSheikhsAt || 0) + 1);
+    persistPrefs();
+    afterFavoriteChange();
+    haptic(on ? 'select' : 'success');
+    showToast(on ? 'أُزيل الشيخ من المفضلة' : 'أُضيف الشيخ إلى المفضلة');
+    return !on;
+  }
+
+  function favPlaylistEntryForNode(node) {
+    if (!node || !node.id) return null;
+    var isQ = node.kind === 'quran' || String(node.id).indexOf('quran:') === 0;
+    var subtitle = '';
+    if (isQ) {
+      var q = state.catalog && state.catalog.quran;
+      subtitle = q ? (q.name || 'القرآن الكريم') : 'القرآن الكريم';
+    } else {
+      var sh = sheikhOfFeed(node.id);
+      subtitle = sh ? (sh.shortName || sh.name) : '';
+    }
+    return {
+      id: String(node.id),
+      kind: isQ ? 'quran' : 'feed',
+      title: String(node.title || ''),
+      subtitle: subtitle,
+      itemLabel: String(node.itemLabel || (isQ ? 'سورة' : 'الحلقة'))
+    };
+  }
+
+  function toggleFavPlaylist(id) {
+    id = String(id || '');
+    if (!id) return false;
+    var isQ = id.indexOf('quran:') === 0;
+    var node = isQ ? findQuranPlaylist(id.slice(6)) : findFeedPlaylist(id);
+    if (!node) return false;
+    var on = isFavPlaylist(id);
+    if (on) {
+      setFavPlaylists(state.favPlaylists.filter(function (x) { return x.id !== id; }));
+    } else {
+      var entry = favPlaylistEntryForNode(node);
+      if (!entry) return false;
+      entry.addedAt = Date.now();
+      var list = state.favPlaylists.slice();
+      list.unshift(entry);
+      setFavPlaylists(list);
+    }
+    state.favPlaylistsAt = Math.max(Date.now(), (state.favPlaylistsAt || 0) + 1);
+    persistPrefs();
+    afterFavoriteChange();
+    haptic(on ? 'select' : 'success');
+    showToast(on ? 'أُزيلت القائمة من المفضلة' : 'أُضيفت القائمة إلى المفضلة');
+    return !on;
   }
 
   function favEntryForEpisode(epState, idx) {
@@ -1055,11 +1385,74 @@
     }).join('');
   }
 
+  function favSheikhsSectionHtml() {
+    var items = [];
+    for (var i = 0; i < state.favSheikhs.length; i++) {
+      var s = findSheikh(state.favSheikhs[i].folder);
+      if (s) items.push(s);
+    }
+    if (!items.length) return '';
+    var rows = items.map(function (s) {
+      var art = (state.showImages && s.image)
+        ? '<img src="' + esc(s.image) + '" alt="" referrerpolicy="no-referrer" data-fallback="1">'
+        : '<img src="' + LOGO_SRC + '" alt="" class="is-logo">';
+      return '<div class="fav-entity-row">' +
+        '<a class="pl-row fav-entity-link" href="#/sheikh/' + encodeURIComponent(s.folder) + '">' +
+          '<span class="fav-entity-art" aria-hidden="true">' + art + '</span>' +
+          '<span class="pl-text">' +
+            '<span class="pl-row-title">' + esc(s.name) + '</span>' +
+            '<span class="pl-row-meta"><span class="num">' + fmtInt(s.counts.playlists) + '</span> قائمة <span class="dot" aria-hidden="true">•</span> <span class="num">' + fmtInt(s.counts.episodes) + '</span> حلقة</span>' +
+          '</span>' +
+          icon('chevron', 'chev icon-dir') +
+        '</a>' +
+        '<button class="ep-act ep-fav" type="button" data-action="unfav-sheikh" data-folder="' + esc(s.folder) + '" aria-pressed="true" aria-label="' + esc('إزالة من المفضلة: ' + s.name) + '" title="إزالة من المفضلة">' + favHeartsHtml() + '</button>' +
+      '</div>';
+    }).join('');
+    return '<section class="fav-section" aria-labelledby="favSheikhsTitle">' +
+      '<div class="section-head"><h2 class="section-title" id="favSheikhsTitle">الشيوخ</h2><span class="section-meta"><span class="num">' + fmtInt(items.length) + '</span></span></div>' +
+      '<div class="row-list fav-entity-list">' + rows + '</div>' +
+    '</section>';
+  }
+
+  function favPlaylistsSectionHtml() {
+    var rows = [];
+    for (var i = 0; i < state.favPlaylists.length; i++) {
+      var f = state.favPlaylists[i];
+      var isQ = f.kind === 'quran' || f.id.indexOf('quran:') === 0;
+      var node = isQ ? findQuranPlaylist(f.id.slice(6)) : findFeedPlaylist(f.id);
+      if (!node) continue;
+      var href = isQ ? '#/quran/' + encodeURIComponent(f.id.slice(6)) : '#/playlist/' + encodeURIComponent(f.id);
+      var info = favPlaylistEntryForNode(node) || f;
+      var sub = info.subtitle ? esc(info.subtitle) + ' <span class="dot" aria-hidden="true">•</span> ' : '';
+      var meta = sub + '<span class="num">' + fmtInt(node.episodeCount || 0) + '</span> ' + esc(isQ ? (node.itemLabel || 'سورة') : 'حلقة');
+      rows.push('<div class="fav-entity-row">' +
+        '<a class="pl-row fav-entity-link" href="' + href + '">' +
+          '<span class="pl-icon" aria-hidden="true">' + icon(isQ ? 'rub' : 'play') + '</span>' +
+          '<span class="pl-text">' +
+            '<span class="pl-row-title">' + esc(node.title || f.title || 'قائمة تشغيل') + '</span>' +
+            '<span class="pl-row-meta">' + meta + '</span>' +
+          '</span>' +
+          icon('chevron', 'chev icon-dir') +
+        '</a>' +
+        '<button class="ep-act ep-fav" type="button" data-action="unfav-playlist" data-playlist-id="' + esc(f.id) + '" aria-pressed="true" aria-label="' + esc('إزالة من المفضلة: ' + (node.title || f.title || '')) + '" title="إزالة من المفضلة">' + favHeartsHtml() + '</button>' +
+      '</div>');
+    }
+    if (!rows.length) return '';
+    return '<section class="fav-section" aria-labelledby="favPlaylistsTitle">' +
+      '<div class="section-head"><h2 class="section-title" id="favPlaylistsTitle">قوائم التشغيل</h2><span class="section-meta"><span class="num">' + fmtInt(rows.length) + '</span></span></div>' +
+      '<div class="row-list fav-entity-list">' + rows.join('') + '</div>' +
+    '</section>';
+  }
+
   function renderFavorites() {
     var favs = state.favs;
+    var favSheikhCount = 0;
+    for (var si = 0; si < state.favSheikhs.length; si++) if (findSheikh(state.favSheikhs[si].folder)) favSheikhCount++;
     var totalDur = 0;
     favs.forEach(function (f) { totalDur += Number(f.durationSec) || 0; });
-    var chips = '<span class="chip">' + icon('heart') + '<span><span class="num">' + fmtInt(favs.length) + '</span> حلقة</span></span>' +
+    var chips = '<span class="chip">' + icon('book') + '<span><span class="num">' + fmtInt(favSheikhCount) + '</span> شيخ</span></span>' +
+      '<span class="chip">' + icon('play') + '<span><span class="num">' + fmtInt(state.favPlaylists.length) + '</span> قائمة</span></span>' +
+      '<span class="chip">' + icon('heart') + '<span><span class="num">' + fmtInt(favs.length) + '</span> حلقة</span></span>' +
       (totalDur > 0 ? '<span class="chip">' + icon('clock') + '<span><span class="num">' + esc(fmtHours(totalDur)) + '</span></span></span>' : '');
     var html = '<div>' +
       '<header class="pl-head fav-head">' +
@@ -1067,65 +1460,102 @@
         '<h1 class="pl-title">المفضلة</h1>' +
         '<div class="pl-meta-row">' + chips + '</div>' +
       '</header>';
-    if (!favs.length) {
+    var body = '';
+    if (favSheikhCount) body += favSheikhsSectionHtml();
+    if (state.favPlaylists.length) body += favPlaylistsSectionHtml();
+    if (favs.length) {
+      body += '<section class="fav-section" aria-labelledby="favEpsTitle">' +
+        '<div class="section-head"><h2 class="section-title" id="favEpsTitle">الحلقات</h2><span class="section-meta"><span class="num">' + fmtInt(favs.length) + '</span> حلقة</span></div>' +
+        '<div class="ep-list">' + favoritesListHtml() + '</div>' +
+      '</section>';
+    }
+    if (!body) {
       html += '<div class="state-box">' +
         '<span class="state-icon" aria-hidden="true">' + icon('heart') + '</span>' +
-        '<h3>لا توجد حلقات في المفضلة بعد</h3>' +
-        '<p>اضغط على القلب بجانب أي حلقة أو من داخل المشغّل لتظهر هنا وتجدها بسرعة.</p>' +
+        '<h3>لا توجد مفضلة بعد</h3>' +
+        '<p>أضف أي شيخ أو قائمة تشغيل أو حلقة إلى المفضلة لتجدها هنا بسرعة.</p>' +
         '<div class="state-actions"><a class="btn btn-gold btn-small" href="#/">' + icon('book') + '<span>تصفّح المكتبة</span></a></div>' +
         '</div>';
     } else {
-      html += '<section aria-label="الحلقات المفضلة"><div class="ep-list">' + favoritesListHtml() + '</div></section>';
+      html += body;
     }
     html += '</div>';
     setView(html);
     syncEpisodeHighlight();
   }
 
-  // ==========================================================================
-  // «كمّل سماعك»: بطاقة الاستئناف على الرئيسية
-  // ==========================================================================
+  // ========================================================================
+  // «أكمل الإستماع»: شريط أفقي بكل الملفات التي فُتحت وتوقفت عند موضع
+  // ========================================================================
 
-  function resumePct() {
-    var r = state.resume;
+  function resumePct(r) {
     if (!r || !(r.duration > 0)) return 0;
     return Math.max(0, Math.min(100, (r.position / r.duration) * 100));
   }
 
-  function resumeMetaLine() {
-    var r = state.resume;
+  function resumePosText(r) {
     if (!r) return '';
-    var pos = 'من البداية';
-    if (r.position >= 1) pos = fmtClock(r.position) + (r.duration > 0 ? ' من ' + fmtClock(r.duration) : '');
-    return [r.playlistTitle, pos].filter(Boolean).join(' • ');
+    if (r.position >= 1) return fmtClock(r.position) + (r.duration > 0 ? ' من ' + fmtClock(r.duration) : '');
+    return 'من البداية';
   }
 
-  function resumeCardHtml() {
-    var r = state.resume;
+  function resumeMetaLine(r) {
     if (!r) return '';
-    return '<button class="resume-card" id="resumeCard" type="button" data-action="resume" aria-label="' + esc('كمّل سماعك: ' + r.title) + '">' +
-      '<span class="resume-art" aria-hidden="true">' +
-        (r.cover ? '<img src="' + esc(r.cover) + '" alt="" referrerpolicy="no-referrer" data-fallback="1">' : icon(r.playlistKind === 'quran' ? 'rub' : 'book')) +
-      '</span>' +
-      '<span class="resume-body">' +
-        '<span class="resume-kicker">' + icon('play') + 'كمّل سماعك</span>' +
-        '<span class="resume-title">' + esc(r.title) + '</span>' +
-        '<span class="resume-sub" id="resumeSub">' + esc(resumeMetaLine()) + '</span>' +
-        '<span class="resume-bar" aria-hidden="true"><i id="resumeBarFill" style="width:' + resumePct().toFixed(1) + '%"></i></span>' +
-      '</span>' +
-      '<span class="resume-go" aria-hidden="true">' + icon('play') + '</span>' +
-    '</button>';
+    return [r.playlistTitle, resumePosText(r)].filter(Boolean).join(' • ');
+  }
+
+  function resumeCardHtml(r) {
+    var key = resumeKeyOf(r);
+    var aria = 'أكمل الإستماع: ' + r.title + ' — ' + resumePosText(r);
+    return '<article class="resume-card" data-resume-key="' + esc(key) + '">' +
+      '<button class="resume-main" type="button" data-action="resume" data-resume-key="' + esc(key) + '" aria-label="' + esc(aria) + '">' +
+        '<span class="resume-art" aria-hidden="true">' +
+          (r.cover ? '<img src="' + esc(r.cover) + '" alt="" referrerpolicy="no-referrer" data-fallback="1">' : icon(r.playlistKind === 'quran' ? 'rub' : 'book')) +
+          '<span class="resume-play">' + icon('play') + '</span>' +
+        '</span>' +
+        '<span class="resume-body">' +
+          '<span class="resume-title">' + esc(r.title) + '</span>' +
+          '<span class="resume-sub" data-resume-sub>' + esc(resumeMetaLine(r)) + '</span>' +
+          '<span class="resume-bar" aria-hidden="true"><i data-resume-bar style="width:' + resumePct(r).toFixed(1) + '%"></i></span>' +
+        '</span>' +
+      '</button>' +
+      '<button class="resume-del" type="button" data-action="resume-remove" data-resume-key="' + esc(key) + '" aria-label="' + esc('إزالة ' + r.title + ' من أكمل الإستماع') + '" title="إزالة من أكمل الإستماع">' + icon('close') + '</button>' +
+    '</article>';
+  }
+
+  function resumeStripHtml() {
+    if (!state.resumes.length) return '';
+    var cards = '';
+    for (var i = 0; i < state.resumes.length; i++) cards += resumeCardHtml(state.resumes[i]);
+    return '<section class="resume-strip" aria-label="أكمل الإستماع">' +
+      '<div class="resume-head">' +
+        '<span class="resume-kicker">' + icon('play') + 'أكمل الإستماع</span>' +
+        '<span class="resume-count">' + esc(resumeCountLabel(state.resumes.length)) + '</span>' +
+      '</div>' +
+      '<div class="resume-scroller" id="resumeScroller">' + cards + '</div>' +
+    '</section>';
   }
 
   function refreshResumeCard() {
     var slot = document.getElementById('homeResume');
     if (!slot) return;
-    if (!state.resume) { slot.innerHTML = ''; return; }
-    if (!document.getElementById('resumeCard')) { slot.innerHTML = resumeCardHtml(); return; }
-    var sub = document.getElementById('resumeSub');
-    if (sub) sub.textContent = resumeMetaLine();
-    var bar = document.getElementById('resumeBarFill');
-    if (bar) bar.style.width = resumePct().toFixed(1) + '%';
+    if (!state.resumes.length) { slot.innerHTML = ''; return; }
+    var cards = slot.querySelectorAll('.resume-card');
+    var same = cards.length === state.resumes.length;
+    if (same) {
+      for (var i = 0; i < cards.length; i++) {
+        if (cards[i].getAttribute('data-resume-key') !== resumeKeyOf(state.resumes[i])) { same = false; break; }
+      }
+    }
+    if (!same) { slot.innerHTML = resumeStripHtml(); return; }
+    // تحديث المواضع مباشرة دون إعادة بناء الصف (حتى لا يقفز التمرير الأفقي)
+    for (var j = 0; j < cards.length; j++) {
+      var r = state.resumes[j];
+      var sub = cards[j].querySelector('[data-resume-sub]');
+      if (sub) sub.textContent = resumeMetaLine(r);
+      var bar = cards[j].querySelector('[data-resume-bar]');
+      if (bar) bar.style.width = resumePct(r).toFixed(1) + '%';
+    }
   }
 
   // ---------- تيليجرام ----------
@@ -1140,20 +1570,26 @@
     } catch (e) {}
   }
 
+  function anySheetOpen() {
+    return !!(state.sheetOpen || state.settingsOpen);
+  }
+
   function syncTelegramBack() {
     if (!TG || !TG.BackButton) return;
     try {
-      var show = state.sheetOpen || (state.route && state.route.name !== 'home');
+      var show = anySheetOpen() || (state.route && state.route.name !== 'home');
       if (show) TG.BackButton.show(); else TG.BackButton.hide();
     } catch (e) {}
   }
 
   function onSystemBack() {
+    if (state.settingsOpen) { closeSettings(); return; }
     if (state.sheetOpen) { closeSheet(); return; }
     goBack();
   }
 
   function goBack() {
+    if (state.settingsOpen) { closeSettings(); return; }
     if (state.sheetOpen) { closeSheet(); return; }
     if (state.route && state.route.name === 'home') return;
     if (state.navDepth > 0) window.history.back();
@@ -1422,9 +1858,7 @@
   // ---------- الشاشات: الرئيسية ----------
 
   function renderHome() {
-    var c = state.catalog;
-    var cards = (c.sheikhs || []).map(sheikhCardHtml).join('');
-    if (c.quran) cards += quranCardHtml(c.quran);
+    var cards = homeCardsHtml();
 
     var intro = '<div class="home-intro">' +
       '<h1 class="home-kicker">إسلام بودكاست</h1>' +
@@ -1443,8 +1877,8 @@
 
     var hasQuery = !!state.search.q.trim();
     var homeBody = '<div id="homeBody" class="home-body"' + (hasQuery ? ' hidden' : '') + '>' +
-      '<div id="homeResume">' + resumeCardHtml() + '</div>' +
-      (cards ? '<div class="home-grid">' + cards + '</div>' : '') +
+      '<div id="homeResume">' + resumeStripHtml() + '</div>' +
+      (cards ? '<div class="home-grid mode-' + state.cardMode + '">' + cards + '</div>' : '') +
     '</div>';
 
     var note = '<div class="home-note">' +
@@ -1467,13 +1901,24 @@
   }
 
   function sheikhCardHtml(s) {
+    var showPhoto = !!(state.showImages && s.image);
+    if (state.cardMode === 'list') {
+      var rowArt = showPhoto
+        ? '<img src="' + esc(s.image) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback="1">'
+        : '<img src="' + LOGO_SRC + '" alt="" class="is-logo" loading="lazy" decoding="async">';
+      return '<a class="sheikh-row" href="#/sheikh/' + encodeURIComponent(s.folder) + '">' +
+        '<span class="sheikh-row-art' + (showPhoto ? '' : ' is-logo') + '" aria-hidden="true">' + rowArt + '</span>' +
+        '<span class="sheikh-row-name">' + esc(s.name) + '</span>' +
+        icon('chevron', 'chev icon-dir') +
+      '</a>';
+    }
     var stats = '<span><b class="num">' + fmtInt(s.counts.playlists) + '</b> قائمة</span>' +
       '<span><b class="num">' + fmtInt(s.counts.episodes) + '</b> حلقة</span>' +
       (s.counts.durationSec ? '<span><b class="num">' + esc(fmtHours(s.counts.durationSec)) + '</b></span>' : '');
-    var media = s.image
+    var media = showPhoto
       ? '<img src="' + esc(s.image) + '" alt="صورة ' + esc(s.name) + '" loading="eager" decoding="async" referrerpolicy="no-referrer" data-fallback="1">'
-      : '';
-    return '<a class="sheikh-card" href="#/sheikh/' + encodeURIComponent(s.folder) + '">' +
+      : '<img src="' + LOGO_SRC + '" alt="" class="is-logo" loading="eager" decoding="async">';
+    return '<a class="sheikh-card' + (showPhoto ? '' : ' is-logo') + '" href="#/sheikh/' + encodeURIComponent(s.folder) + '">' +
       '<span class="sheikh-media" aria-hidden="true">' + media + '</span>' +
       '<span class="sheikh-shade" aria-hidden="true"></span>' +
       '<span class="sheikh-body">' +
@@ -1488,6 +1933,13 @@
   }
 
   function quranCardHtml(q) {
+    if (state.cardMode === 'list') {
+      return '<a class="sheikh-row quran-row" href="#/quran">' +
+        '<span class="sheikh-row-art quran-row-art" aria-hidden="true">' + icon('rub') + '</span>' +
+        '<span class="sheikh-row-name">' + esc(q.name) + '</span>' +
+        icon('chevron', 'chev icon-dir') +
+      '</a>';
+    }
     return '<a class="quran-card" href="#/quran">' +
       '<span class="quran-pattern" aria-hidden="true"></span>' +
       '<span class="quran-top">' +
@@ -1512,11 +1964,18 @@
     if (!s) { renderNotFound(); return; }
     var cats = (s.children || []).filter(function (c) { return c.type === 'category'; });
     var lists = (s.children || []).filter(function (c) { return c.type === 'playlist'; });
+    var showHeroImg = !!(state.showImages && s.image);
+    var isFavS = isFavSheikh(s.folder);
 
     var html = '<div>' +
-      '<section class="entity-hero">' +
-        (s.image ? '<span class="entity-hero-bg" aria-hidden="true"><img src="' + esc(s.image) + '" alt="" referrerpolicy="no-referrer" data-fallback="1"></span>' : '') +
+      '<section class="entity-hero' + (showHeroImg ? '' : ' no-photo') + '">' +
+        (showHeroImg
+          ? '<span class="entity-hero-bg" aria-hidden="true"><img src="' + esc(s.image) + '" alt="" referrerpolicy="no-referrer" data-fallback="1"></span>'
+          : '<span class="entity-hero-logo" aria-hidden="true"><img src="' + LOGO_SRC + '" alt=""></span>') +
         '<span class="entity-hero-shade" aria-hidden="true"></span>' +
+        '<button class="hero-fav' + (isFavS ? ' is-on' : '') + '" type="button" data-action="toggle-fav-sheikh" data-folder="' + esc(s.folder) + '" aria-pressed="' + (isFavS ? 'true' : 'false') + '" aria-label="' + esc(isFavS ? 'إزالة الشيخ من المفضلة' : 'إضافة الشيخ إلى المفضلة') + '" title="المفضلة">' +
+          favHeartsHtml() + '<span class="fav-btn-label">' + (isFavS ? 'في المفضلة' : 'المفضلة') + '</span>' +
+        '</button>' +
         '<div class="entity-hero-body">' +
           '<span class="entity-kicker">' + icon('book') + 'دروس ومحاضرات صوتية</span>' +
           '<h1 class="entity-name">' + esc(s.name) + '</h1>' +
@@ -1661,8 +2120,14 @@
   // ---------- الشاشات: قائمة التشغيل ----------
 
   function playlistHeadHtml(opts) {
-    // opts: kicker, title, chipsHtml, primaryAttr, sourceUrl
-    var actions = '<button id="playAllBtn" class="btn btn-gold" type="button" data-action="play-all" disabled>' + icon('play') + '<span>تشغيل الكل</span></button>';
+    // opts: kicker, title, chipsHtml, primaryAttr, sourceUrl, favId
+    var actions = '';
+    if (opts.favId) {
+      var favOn = isFavPlaylist(opts.favId);
+      actions += '<button class="btn btn-ghost btn-small pl-fav-btn' + (favOn ? ' is-on' : '') + '" type="button" data-action="toggle-fav-playlist" data-playlist-id="' + esc(opts.favId) + '" aria-pressed="' + (favOn ? 'true' : 'false') + '" aria-label="' + esc(favOn ? 'إزالة قائمة التشغيل من المفضلة' : 'إضافة قائمة التشغيل إلى المفضلة') + '">' +
+        favHeartsHtml() + '<span class="fav-btn-label">' + (favOn ? 'في المفضلة' : 'المفضلة') + '</span></button>';
+    }
+    actions += '<button id="playAllBtn" class="btn btn-gold" type="button" data-action="play-all" disabled>' + icon('play') + '<span>تشغيل الكل</span></button>';
     if (opts.sourceUrl) {
       actions += '<a class="btn btn-ghost btn-small" href="' + esc(opts.sourceUrl) + '" data-external target="_blank" rel="noopener">' + icon('external') + '<span>' + esc(opts.sourceLabel || 'المصدر') + '</span></a>';
     }
@@ -1704,7 +2169,8 @@
       chipsHtml: chips,
       sourceUrl: blobUrl(node.id),
       sourceLabel: 'الملف الأصلي',
-      pageLink: true
+      pageLink: true,
+      favId: node.id
     }) + '<section aria-labelledby="epsTitle">' +
       '<div class="section-head"><h2 class="section-title" id="epsTitle">الحلقات</h2>' +
       '<span class="section-meta">بالترتيب الأصلي من 1 إلى <span class="num">' + fmtInt(node.episodeCount) + '</span></span></div>' +
@@ -1730,7 +2196,8 @@
       title: node.title,
       chipsHtml: chips,
       sourceUrl: node.feedUrl,
-      sourceLabel: 'المصدر'
+      sourceLabel: 'المصدر',
+      favId: node.id
     }) + '<section aria-labelledby="epsTitle">' +
       '<div class="section-head"><h2 class="section-title" id="epsTitle">السور</h2>' +
       '<span class="section-meta">اضغط على أي سورة للاستماع</span></div>' +
@@ -1887,12 +2354,14 @@
       '</ul></section>' +
       '<section class="about-section"><h2 class="section-title">ماذا تجد هنا؟</h2><ul class="about-list">' +
         '<li><b>بحث فوري</b> في عناوين الحلقات والأقسام والقوائم والقرّاء.</li>' +
-        '<li><b>كمّل سماعك</b> لاستئناف آخر حلقة من حيث توقفت.</li>' +
-        '<li><b>المفضلة</b> ومزامنتها بين أجهزتك عبر التخزين السحابي في تيليجرام.</li>' +
+        '<li><b>أكمل الإستماع</b> لاستئناف أي ملف فتحته من حيث توقفت، مع إمكانية حذف ما لا تريد إكماله.</li>' +
+        '<li><b>المفضلة</b> للشيوخ وقوائم التشغيل والحلقات، ومزامنتها بين أجهزتك عبر التخزين السحابي في تيليجرام.</li>' +
+        '<li><b>الإعدادات</b>: صور الشيوخ أو الشعار بدلًا منها، طريقة العرض (كبيرة أو متوسطة أو قائمة)، وإحصاءات الاستخدام.</li>' +
         '<li><b>مشغّل كامل</b>: سرعات <span class="num">1×</span>–<span class="num">1.3×</span>، مؤقّت نوم، تكرار، تشغيل عشوائي، وتحميل الحلقات.</li>' +
       '</ul></section>' +
       '<section class="about-section"><h2 class="section-title">الخصوصية</h2><ul class="about-list">' +
-        '<li>لا نجمع أي بيانات ولا نطلب تسجيل دخول؛ المفضلة والإعدادات تُحفظ على جهازك وفي <span dir="ltr">Telegram CloudStorage</span> إن توفر.</li>' +
+        '<li>لا نطلب تسجيل دخول ولا حسابات، ولا نجمع بيانات شخصية؛ المفضلة والإعدادات و«أكمل الإستماع» تُحفظ على جهازك وفي <span dir="ltr">Telegram CloudStorage</span> إن توفر.</li>' +
+        '<li>لأغراض الإحصاء فقط نرسل عدّادات مجهولة بلا معرّفات شخصية (فتح التطبيق، ومرات تشغيل الشيخ والقائمة والملف) إلى خدمة <span dir="ltr">Abacus</span> العامة، وتظهر مجمّعة في «الإعدادات». المكتبة تعمل كاملة حتى لو تعذّر الاتصال بها.</li>' +
       '</ul></section>' +
       '<section class="about-section"><h2 class="section-title">تواصل</h2>' +
         '<div class="pl-actions">' +
@@ -1930,6 +2399,8 @@
     state.queueItemLabel = meta.itemLabel || 'الحلقة';
     state.mediaKey = null;
     state.shufflePlayed = new Set();
+    state.resumeReq++;
+    state.resumeDismissed = '';
   }
 
   function playlistMeta(epState) {
@@ -2039,7 +2510,9 @@
     if (!rs || !isHttpUrl(rs.url)) return;
     var queue = [{
       title: rs.title, url: normalizeUrl(rs.url), durationSec: rs.duration || 0,
-      source: isHttpUrl(rs.source) ? normalizeUrl(rs.source) : normalizeUrl(rs.url), _favUrl: rs.favUrl || normalizeUrl(rs.url)
+      source: isHttpUrl(rs.source) ? normalizeUrl(rs.source) : normalizeUrl(rs.url), _favUrl: rs.favUrl || normalizeUrl(rs.url),
+      _playlistId: rs.playlistId || '', _playlistKind: rs.playlistKind === 'quran' ? 'quran' : 'feed',
+      _epIndex: rs.index != null ? Number(rs.index) : -1
     }];
     setQueue(queue, {
       key: 'single', playlistId: '', kind: rs.playlistKind === 'quran' ? 'quran' : 'feed',
@@ -2049,8 +2522,16 @@
     playIndex(0, rs.position || 0);
   }
 
-  function resumePlayback() {
-    var rs = state.resume;
+  function findResumeByKey(key) {
+    if (!key) return null;
+    for (var i = 0; i < state.resumes.length; i++) {
+      if (resumeKeyOf(state.resumes[i]) === key) return state.resumes[i];
+    }
+    return null;
+  }
+
+  function resumePlayback(key) {
+    var rs = key ? findResumeByKey(key) : (state.resumes[0] || null);
     if (!rs || !rs.url) return;
     haptic('light');
     showToast('نُكمل من حيث توقفت');
@@ -2064,11 +2545,13 @@
     var node = findNodeForResume(rs);
     if (node) {
       var kind = rs.playlistKind === 'quran' ? 'quran' : 'feed';
+      var req = ++state.resumeReq;
+      var wantedKey = resumeKeyOf(rs);
       loadPlaylistState(node, kind).then(function (st) {
-        if (state.resume !== rs) return;
+        if (req !== state.resumeReq || !findResumeByKey(wantedKey)) return;
         playFromEpisodes(st, rs.index || 0, { startAt: rs.position || 0 });
       }).catch(function () {
-        if (state.resume !== rs) return;
+        if (req !== state.resumeReq || !findResumeByKey(wantedKey)) return;
         playSingleFromResume(rs);
       });
       return;
@@ -2077,7 +2560,30 @@
     playSingleFromResume(rs);
   }
 
-  // ---------- الاستئناف: حفظ آخر موضع ----------
+  function removeResume(key) {
+    var idx = -1;
+    for (var i = 0; i < state.resumes.length; i++) {
+      if (resumeKeyOf(state.resumes[i]) === key) { idx = i; break; }
+    }
+    if (idx < 0) return;
+    var cur = currentItem();
+    // إن كان الملف المحذوف هو قيد التشغيل الآن: لا نُعيد إضافته تلقائيًا بعد الحذف
+    if (cur && cur.url === key) state.resumeDismissed = key;
+    state.resumes.splice(idx, 1);
+    state.resumesAt = Math.max(Date.now(), (state.resumesAt || 0) + 1);
+    state.resumeReq++;
+    var sc = document.querySelector('#homeResume .resume-scroller');
+    var oldLeft = sc ? sc.scrollLeft : 0;
+    saveResumeLocal();
+    refreshResumeCard();
+    var sc2 = document.querySelector('#homeResume .resume-scroller');
+    if (sc && sc2) sc2.scrollLeft = oldLeft;
+    scheduleResumeCloud(true);
+    haptic('light');
+    showToast('أُزيل من أكمل الإستماع');
+  }
+
+  // ---------- الاستئناف: حفظ مواضع الملفات ----------
 
   function scheduleResumeCloud(force) {
     if (!cloud) return;
@@ -2091,18 +2597,24 @@
   function writeResume(position, force) {
     var item = currentItem();
     if (!item || state.qIndex < 0) return;
-    // لا نكتب استئنافًا لحلقة فشل تشغيلها — حتى لا يمحو الخطأ آخر موضع استئناف سليم
+    // لا نكتب استئنافًا لحلقة فشل تشغيلها — حتى لا يمحو الخطأ مواضع سليمة
     if (state.error) return;
+    var key = item.url;
+    if (key === state.resumeDismissed) return;
     var d = audio.duration;
     var dur = (isFinite(d) && d > 0) ? d : (item.durationSec || 0);
     var pos = Math.max(0, Number(position) || 0);
     if (pos < 0.2) pos = 0;
     if (dur > 0 && pos >= dur - 0.8) pos = 0;
-    var prev = state.resume;
     // في قائمة المفضلة نحتفظ ببيانات الحلقة الأصلية (القائمة، الصورة، رابط الدرس)
     var fav = (state.queueKey === 'favs' && item._fav) ? item._fav : null;
+    var existingIdx = -1;
+    for (var i = 0; i < state.resumes.length; i++) {
+      if (resumeKeyOf(state.resumes[i]) === key) { existingIdx = i; break; }
+    }
+    var prev = existingIdx >= 0 ? state.resumes[existingIdx] : null;
     var rs = {
-      url: item.url,
+      url: key,
       title: item.title,
       source: (fav && fav.source) || item.source || item.url,
       playlistId: state.queuePlaylistId || '',
@@ -2117,11 +2629,19 @@
       duration: Math.round(dur),
       ts: Date.now()
     };
-    if (prev && prev.url === rs.url && prev.playlistId === rs.playlistId && prev.position === rs.position && prev.index === rs.index && prev.duration === rs.duration) {
+    if (prev && existingIdx === 0 &&
+        prev.position === rs.position && prev.index === rs.index && prev.duration === rs.duration &&
+        prev.playlistId === rs.playlistId && prev.playlistKind === rs.playlistKind &&
+        prev.title === rs.title && prev.cover === rs.cover && prev.playlistTitle === rs.playlistTitle) {
       // لا تغيير يُذكر — نحدّث الوقت فقط للاستئناف السحابي عند الحاجة
       return;
     }
-    state.resume = rs;
+    var topTs = state.resumes.length ? (Number(state.resumes[0].ts) || 0) : 0;
+    if (rs.ts <= topTs) rs.ts = topTs + 1;
+    if (existingIdx >= 0) state.resumes.splice(existingIdx, 1);
+    state.resumes.unshift(rs);
+    if (state.resumes.length > MAX_RESUMES) state.resumes.length = MAX_RESUMES;
+    state.resumesAt = Math.max(Date.now(), (state.resumesAt || 0) + 1);
     saveResumeLocal();
     refreshResumeCard();
     scheduleResumeCloud(force);
@@ -2141,8 +2661,10 @@
     if (i < 0 || i >= state.queue.length) return;
     var item = state.queue[i];
     if (!item) return;
+    if (item.url !== state.resumeDismissed) state.resumeDismissed = '';
     var wasSameSrc = audio.dataset.src === item.url && !audio.error;
     state.qIndex = i;
+    statsRecordPlay(item);
     state.error = false;
     state.loading = true;
     state.playing = false;
@@ -2418,7 +2940,7 @@
 
   function stopPlayback() {
     if (state.qIndex < 0 && !state.queue.length) return;
-    // نحفظ آخر موضع قبل المسح حتى تعمل بطاقة «كمّل سماعك»
+    // نحفظ آخر موضع قبل المسح حتى يعمل شريط «أكمل الإستماع»
     if (state.qIndex >= 0 && currentItem()) writeResume(audio.currentTime || 0, true);
     state.qIndex = -1;
     state.queue = [];
@@ -2429,6 +2951,8 @@
     state.queueSubtitle = '';
     state.queueCover = null;
     state.queueItemLabel = 'الحلقة';
+    state.resumeReq++;
+    state.resumeDismissed = '';
     state.error = false;
     state.loading = false;
     state.playing = false;
@@ -2668,21 +3192,111 @@
     updateSheetFav();
   }
 
-  // تعطيل ما خلف الورقة للمتصفحات الحديثة (inert) — يكمّل حصر التركيز بالأسفل للمتصفحات الأقدم
+  // ---------- الإعدادات: طريقة العرض وصور الشيوخ ----------
+
+  function modeLabel(mode) {
+    return mode === 'medium' ? 'متوسطة' : mode === 'list' ? 'قائمة' : 'كبيرة';
+  }
+
+  // بطاقات الرئيسية (الشيوخ + القرآن) — مشتركة بين البناء الكامل وتحديث الشبكة فقط
+  function homeCardsHtml() {
+    var c = state.catalog;
+    var cards = (c.sheikhs || []).map(sheikhCardHtml).join('');
+    if (c.quran) cards += quranCardHtml(c.quran);
+    return cards;
+  }
+
+  // تحديث شبكة الرئيسية وحدها دون إعادة بناء مربع البحث (يحافظ على التركيز أثناء الكتابة)
+  function refreshHomeGrid() {
+    var body = $('#homeBody');
+    if (!body) return false;
+    var cards = homeCardsHtml();
+    var grid = body.querySelector('.home-grid');
+    if (!cards) { if (grid) grid.remove(); return false; }
+    if (!grid) {
+      grid = document.createElement('div');
+      body.appendChild(grid);
+    }
+    grid.className = 'home-grid mode-' + state.cardMode;
+    grid.innerHTML = cards;
+    return true;
+  }
+
+  // عكس الإعدادات المحفوظة على عناصر ورقة الإعدادات
+  function syncSettingsUi() {
+    if (!settingsSheet) return;
+    var modes = $$('[data-card-mode]', settingsSheet);
+    for (var i = 0; i < modes.length; i++) {
+      var on = modes[i].getAttribute('data-card-mode') === state.cardMode;
+      modes[i].setAttribute('aria-checked', on ? 'true' : 'false');
+      modes[i].tabIndex = on ? 0 : -1;
+    }
+    var sw = $('#showImagesToggle', settingsSheet);
+    if (sw) sw.setAttribute('aria-checked', state.showImages !== false ? 'true' : 'false');
+    var row = $('.setting-row', settingsSheet);
+    if (row) row.classList.toggle('is-off', state.showImages === false);
+  }
+
+  function applySettingsToDom() {
+    syncSettingsUi();
+  }
+
+  // إعادة رسم الشاشة الحالية بعد تغيير «طريقة العرض» أو «صور الشيوخ»
+  function rerenderForDisplayPrefs() {
+    if (!state.booted || !state.route) return;
+    var n = state.route.name;
+    if (n === 'home') refreshHomeGrid();
+    else if (n === 'favorites') { renderFavorites(); syncEpisodeHighlight(); }
+    else if (n === 'sheikh') renderSheikh(state.route);
+    syncFavButtons();
+  }
+
+  function setCardMode(mode) {
+    mode = String(mode || '');
+    if (CARD_MODES.indexOf(mode) < 0 || state.cardMode === mode) return;
+    state.cardMode = mode;
+    persistPrefs();
+    haptic('select');
+    syncSettingsUi();
+    rerenderForDisplayPrefs();
+    showToast('طريقة العرض: ' + modeLabel(mode));
+  }
+
+  function setShowImages(on) {
+    on = !!on;
+    if ((state.showImages !== false) === on) return;
+    state.showImages = on;
+    persistPrefs();
+    haptic('select');
+    syncSettingsUi();
+    rerenderForDisplayPrefs();
+    showToast(on ? 'تظهر صور الشيوخ' : 'يظهر شعار التطبيق بدل صور الشيوخ');
+  }
+
+  // ---------- الأوراق السفلية (المشغّل والإعدادات) ----------
+
+  function activeSheetEl() {
+    return state.settingsOpen ? settingsSheet : (state.sheetOpen ? playerSheet : null);
+  }
+
+  // تعطيل ما خلف الورقة المفتوحة للمتصفحات الحديثة (inert) — يكمّل حصر التركيز بالأسفل للمتصفحات الأقدم
   function setBackgroundInert(on) {
-    var els = [$('#topbar'), view, miniPlayer];
+    var active = activeSheetEl();
+    var els = [$('#topbar'), view, miniPlayer, playerSheet, settingsSheet];
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
       if (!el) continue;
       try {
+        if (on && el === active) { el.removeAttribute('inert'); el.removeAttribute('aria-hidden'); continue; }
         if (on) { el.setAttribute('inert', ''); el.setAttribute('aria-hidden', 'true'); }
         else { el.removeAttribute('inert'); el.removeAttribute('aria-hidden'); }
       } catch (e) {}
     }
   }
 
-  function sheetFocusables() {
-    var nodes = playerSheet.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])');
+  function sheetFocusables(sheet) {
+    if (!sheet) return [];
+    var nodes = sheet.querySelectorAll('button:not([disabled]):not([tabindex="-1"]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])');
     var out = [];
     for (var i = 0; i < nodes.length; i++) {
       var n = nodes[i];
@@ -2694,11 +3308,12 @@
   }
 
   function trapSheetFocus(e) {
-    var list = sheetFocusables();
+    var sheet = activeSheetEl();
+    var list = sheetFocusables(sheet);
     if (!list.length) { e.preventDefault(); return; }
     var first = list[0], last = list[list.length - 1];
     var active = document.activeElement;
-    var inside = playerSheet.contains(active);
+    var inside = sheet.contains(active);
     if (e.shiftKey) {
       if (!inside || active === first) { e.preventDefault(); last.focus(); }
     } else if (!inside || active === last) {
@@ -2707,7 +3322,7 @@
   }
 
   function openSheet() {
-    if (state.sheetOpen) return;
+    if (state.sheetOpen || state.settingsOpen) return;
     if (!(state.queue.length > 0 && state.qIndex >= 0)) return;
     state.sheetOpen = true;
     state.lastFocus = document.activeElement;
@@ -2735,6 +3350,43 @@
     try {
       if (state.lastFocus && typeof state.lastFocus.focus === 'function' && document.contains(state.lastFocus)) {
         state.lastFocus.focus({ preventScroll: true });
+      }
+    } catch (e) {}
+  }
+
+  function openSettings() {
+    if (state.settingsOpen) return;
+    if (state.sheetOpen) closeSheet();
+    state.settingsOpen = true;
+    state.settingsLastFocus = document.activeElement;
+    syncSettingsUi();
+    sheetBackdrop.hidden = false;
+    settingsSheet.hidden = false;
+    document.body.classList.add('sheet-open');
+    setBackgroundInert(true);
+    try { if (TG && typeof TG.disableVerticalSwipes === 'function') TG.disableVerticalSwipes(); } catch (e) {}
+    syncTelegramBack();
+    loadStats(false);
+    setTimeout(function () {
+      if (!state.settingsOpen) return;
+      try { $('#settingsClose').focus({ preventScroll: true }); } catch (e) {}
+    }, 80);
+  }
+
+  function closeSettings() {
+    if (!state.settingsOpen) return;
+    state.settingsOpen = false;
+    settingsSheet.hidden = true;
+    if (!state.sheetOpen) {
+      sheetBackdrop.hidden = true;
+      document.body.classList.remove('sheet-open');
+      setBackgroundInert(false);
+      try { if (TG && typeof TG.enableVerticalSwipes === 'function') TG.enableVerticalSwipes(); } catch (e) {}
+    }
+    syncTelegramBack();
+    try {
+      if (state.settingsLastFocus && typeof state.settingsLastFocus.focus === 'function' && document.contains(state.settingsLastFocus)) {
+        state.settingsLastFocus.focus({ preventScroll: true });
       }
     } catch (e) {}
   }
@@ -2862,13 +3514,52 @@
     var backBtn = $('#backBtn');
     if (backBtn) backBtn.addEventListener('click', goBack);
 
+    // ورقة الإعدادات: فتح/إغلاق + طريقة العرض + صور الشيوخ + الإحصاءات (عبر التفويض داخل الورقة)
+    var settingsBtn = $('#settingsBtn');
+    if (settingsBtn) settingsBtn.addEventListener('click', openSettings);
+    var settingsClose = $('#settingsClose');
+    if (settingsClose) settingsClose.addEventListener('click', closeSettings);
+    if (settingsSheet) {
+      settingsSheet.addEventListener('click', function (e) {
+        var t = e.target;
+        if (!t || !t.closest) return;
+        var modeBtn = t.closest('[data-card-mode]');
+        if (modeBtn) { setCardMode(modeBtn.getAttribute('data-card-mode')); return; }
+        if (t.closest('#showImagesToggle')) { setShowImages(state.showImages === false); return; }
+        if (t.closest('#statsRefresh') || t.closest('[data-stats-retry]')) { loadStats(true); return; }
+      });
+      // تنقّل لوحة المفاتيح داخل مجموعة أزرار طريقة العرض (radiogroup) — RTL: اليسار للأمام
+      settingsSheet.addEventListener('keydown', function (e) {
+        var t = e.target;
+        var modeBtn = t && t.closest ? t.closest('[data-card-mode]') : null;
+        if (!modeBtn) return;
+        var dir = 0;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') dir = 1;
+        else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') dir = -1;
+        else if (e.key === 'Home') dir = -2;
+        else if (e.key === 'End') dir = 2;
+        if (!dir) return;
+        e.preventDefault();
+        var idx = CARD_MODES.indexOf(state.cardMode);
+        if (dir === -2) idx = 0;
+        else if (dir === 2) idx = CARD_MODES.length - 1;
+        else idx = (idx + dir + CARD_MODES.length) % CARD_MODES.length;
+        var next = CARD_MODES[idx];
+        setCardMode(next);
+        var nb = settingsSheet.querySelector('[data-card-mode="' + next + '"]');
+        if (nb) nb.focus();
+      });
+    }
+
     $('#miniOpen').addEventListener('click', openSheet);
     $('#miniPlay').addEventListener('click', function () { togglePlay(); });
     $('#miniNext').addEventListener('click', function () { goNext(); });
     var miniStop = $('#miniStop');
     if (miniStop) miniStop.addEventListener('click', stopPlayback);
     $('#sheetClose').addEventListener('click', closeSheet);
-    sheetBackdrop.addEventListener('click', closeSheet);
+    sheetBackdrop.addEventListener('click', function () {
+      if (state.settingsOpen) closeSettings(); else closeSheet();
+    });
     $('#playBtn').addEventListener('click', function () { togglePlay(); });
     $('#prevBtn').addEventListener('click', function () { goPrev(); });
     $('#nextBtn').addEventListener('click', function () { goNext(); });
@@ -2956,7 +3647,7 @@
 
     // عودة التطبيق للواجهة: نتحقق من مؤقّت النوم فورًا (قد يكون المؤقّت تأخّر أثناء خلفية النظام)
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) tickTimer();
+      if (!document.hidden) { tickTimer(); statsHeartbeat(); }
     });
 
     view.addEventListener('click', function (e) {
@@ -2970,7 +3661,9 @@
         } else if (action === 'retry-episodes') {
           retryEpisodes();
         } else if (action === 'resume') {
-          resumePlayback();
+          resumePlayback(act.getAttribute('data-resume-key') || '');
+        } else if (action === 'resume-remove') {
+          removeResume(act.getAttribute('data-resume-key') || '');
         } else if (action === 'search-clear') {
           clearSearch();
         } else if (action === 'search-more') {
@@ -2992,6 +3685,18 @@
           downloadEpisode(state.favs[Number(act.getAttribute('data-fav-index'))]);
         } else if (action === 'unfav') {
           toggleFavorite(state.favs[Number(act.getAttribute('data-fav-index'))]);
+        } else if (action === 'toggle-fav-sheikh') {
+          var fsf = act.getAttribute('data-folder') || '';
+          if (fsf) toggleFavSheikh(fsf);
+        } else if (action === 'toggle-fav-playlist') {
+          var fsp = act.getAttribute('data-playlist-id') || '';
+          if (fsp) toggleFavPlaylist(fsp);
+        } else if (action === 'unfav-sheikh') {
+          var usf = act.getAttribute('data-folder') || '';
+          if (usf && isFavSheikh(usf)) toggleFavSheikh(usf);
+        } else if (action === 'unfav-playlist') {
+          var usp = act.getAttribute('data-playlist-id') || '';
+          if (usp && isFavPlaylist(usp)) toggleFavPlaylist(usp);
         }
         return;
       }
@@ -3013,10 +3718,277 @@
     });
 
     document.addEventListener('keydown', function (e) {
-      if (!state.sheetOpen) return;
-      if (e.key === 'Escape') { e.preventDefault(); closeSheet(); return; }
+      if (!anySheetOpen()) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (state.settingsOpen) closeSettings(); else closeSheet();
+        return;
+      }
       if (e.key === 'Tab') trapSheetFocus(e);
     });
+  }
+
+  // ---------- الإحصاءات: زيارات و«متصل الآن» مباشرة + قوائم الأكثر استماعًا من stats.json ----------
+
+  var STATS_HIT_DELAY = 220;
+  var STATS_HIT_QUEUE = [];
+  var STATS_HIT_BUSY = false;
+  var STATS_ONLINE_LAST = '';
+
+  function statsKeys() {
+    return window.IslamStatsKeys || null;
+  }
+
+  // طابور إرسال متسلسل (طلب واحد كل ~220ms) حتى لا نتجاوز حدّ Abacus (30 طلبًا/10ث لكل IP)
+  function statsFlushHits() {
+    if (STATS_HIT_BUSY || !STATS_HIT_QUEUE.length) return;
+    STATS_HIT_BUSY = true;
+    var key = STATS_HIT_QUEUE.shift();
+    var url = STATS_BASE + '/hit/' + encodeURIComponent(STATS_NS) + '/' + encodeURIComponent(key);
+    var done = function () {
+      STATS_HIT_BUSY = false;
+      if (STATS_HIT_QUEUE.length) setTimeout(statsFlushHits, STATS_HIT_DELAY);
+    };
+    try {
+      fetch(url, { cache: 'no-store' }).then(function (res) {
+        try { return res.text(); } catch (e) { return ''; }
+      }).then(done, done);
+    } catch (e) { done(); }
+  }
+
+  function statsHit(key) {
+    if (!key) return;
+    key = String(key);
+    if (STATS_HIT_QUEUE.indexOf(key) >= 0) return;
+    STATS_HIT_QUEUE.push(key);
+    // سقف بسيط للطابور حتى لا يتراكم إن كانت الشبكة بطيئة
+    if (STATS_HIT_QUEUE.length > 24) STATS_HIT_QUEUE.shift();
+    statsFlushHits();
+  }
+
+  function statsGet(key) {
+    var url = STATS_BASE + '/get/' + encodeURIComponent(STATS_NS) + '/' + encodeURIComponent(key);
+    return fetch(url, { cache: 'no-store' }).then(function (res) {
+      if (res.status === 404) return 0;
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json().then(function (j) {
+        var v = Number(j && j.value);
+        return isFinite(v) ? v : 0;
+      });
+    });
+  }
+
+  // زيارة واحدة كل 30 دقيقة لكل جهاز (تُحتسب لليوم/الأسبوع/الشهر/الإجمالي)
+  function statsRecordVisit() {
+    var keys = statsKeys();
+    if (!keys) return;
+    var now = Date.now();
+    var last = 0;
+    try { last = Number(localStorage.getItem(VISIT_KEY)) || 0; } catch (e) {}
+    if (last && now - last >= 0 && now - last < VISIT_DEDUPE_MS) return;
+    try { localStorage.setItem(VISIT_KEY, String(now)); } catch (e) {}
+    var p = keys.periodKeys(now);
+    statsHit(p.day);
+    statsHit(p.week);
+    statsHit(p.month);
+    statsHit('visits_total');
+  }
+
+  // نبضة «متصل الآن»: عدّاد لكل نافذة 5 دقائق، ويُجمع آخر 3 نوافذ (15 دقيقة) عند العرض
+  function statsHeartbeat() {
+    var keys = statsKeys();
+    if (!keys) return;
+    var key = keys.onlineKey(Date.now());
+    if (STATS_ONLINE_LAST === key) return;
+    STATS_ONLINE_LAST = key;
+    statsHit(key);
+  }
+
+  function statsBoot() {
+    statsRecordVisit();
+    statsHeartbeat();
+    setInterval(function () { if (!document.hidden) statsHeartbeat(); }, 4 * 60 * 1000);
+  }
+
+  // عدّ ملفًا عند بدء تشغيله: القائمة + الشيخ (لغير القرآن) + الملف — مرة واحدة لكل جلسة
+  function statsHitOnce(key) {
+    if (!key || state.statsCounted[key]) return;
+    state.statsCounted[key] = 1;
+    statsHit(key);
+  }
+
+  function statsRecordPlay(item) {
+    if (!item) return;
+    var keys = statsKeys();
+    if (!keys) return;
+    var pid = (item._playlistId != null && item._playlistId !== '') ? String(item._playlistId) : String(state.queuePlaylistId || '');
+    var kind = item._playlistKind || state.queueKind || 'feed';
+    var eidx = (item._epIndex != null && item._epIndex !== '') ? Number(item._epIndex) : -1;
+    if (!pid && item._fav) {
+      pid = String(item._fav.playlistId || '');
+      kind = item._fav.playlistKind || kind;
+      eidx = item._fav.itemIndex != null ? Number(item._fav.itemIndex) : -1;
+    }
+    if (!pid) return;
+    statsHitOnce(keys.playlistKey(pid));
+    if (kind !== 'quran') {
+      var folder = pid.split('/')[0];
+      if (folder && findSheikh(folder)) statsHitOnce(keys.sheikhKey(folder));
+    }
+    if (eidx >= 0 && isFinite(eidx)) statsHitOnce(keys.fileKey(pid, eidx));
+  }
+
+  function loadStats(force) {
+    if (state.statsStatus === 'loading') return;
+    var now = Date.now();
+    if (!force && state.statsStatus === 'ready' && now - state.statsAt < STATS_CACHE_MS) {
+      renderStats();
+      return;
+    }
+    var keys = statsKeys();
+    if (!keys) {
+      state.statsStatus = 'error';
+      state.statsError = 'unavailable';
+      state.statsAt = 0;
+      renderStats();
+      return;
+    }
+    var req = ++state.statsReq;
+    state.statsStatus = 'loading';
+    state.statsError = null;
+    renderStats();
+    var pk = keys.periodKeys(now);
+    var online = keys.onlineKeys(now);
+    var safeGet = function (key) { return statsGet(key).catch(function () { return null; }); };
+    var liveP = Promise.all([pk.day, pk.week, pk.month, 'visits_total'].concat(online).map(safeGet)).then(function (vals) {
+      return { today: vals[0], week: vals[1], month: vals[2], total: vals[3], online: vals.slice(4) };
+    });
+    var remoteP = fetch('stats.json', { cache: 'no-store' }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (j) {
+      if (!j || typeof j !== 'object' || !Array.isArray(j.sheikhs) || !Array.isArray(j.playlists) || !Array.isArray(j.files)) {
+        throw new Error('bad stats');
+      }
+      return j;
+    }).catch(function () { return null; });
+    Promise.all([liveP, remoteP]).then(function (out) {
+      if (req !== state.statsReq) return;
+      var live = out[0], remote = out[1];
+      var onParts = live.online.filter(function (v) { return v != null; });
+      live.now = onParts.length ? onParts.reduce(function (a, b) { return a + b; }, 0) : null;
+      var hasLive = live.today != null || live.week != null || live.month != null || live.total != null || live.now != null;
+      state.statsLive = hasLive ? live : null;
+      state.statsRemote = remote;
+      state.statsAt = Date.now();
+      if (!hasLive && !remote) {
+        state.statsStatus = 'error';
+        state.statsError = 'network';
+      } else {
+        state.statsStatus = 'ready';
+        state.statsError = null;
+      }
+      renderStats();
+    });
+  }
+
+  function pad2(v) { return (v < 10 ? '0' : '') + v; }
+
+  // وقت تجميع الإحصاءات بتوقيت مكة (UTC+3) بصيغة لاتينية واضحة
+  function fmtStatsTime(iso) {
+    var d = new Date(iso);
+    if (!iso || isNaN(d.getTime())) return '';
+    var t = new Date(d.getTime() + 3 * 60 * 60 * 1000);
+    return t.getUTCFullYear() + '/' + pad2(t.getUTCMonth() + 1) + '/' + pad2(t.getUTCDate()) + ' ' + pad2(t.getUTCHours()) + ':' + pad2(t.getUTCMinutes());
+  }
+
+  function statsCardHtml(label, value, small, cls) {
+    return '<div class="stats-card' + (cls ? ' ' + cls : '') + '" role="listitem">' +
+      '<span class="stats-card-label">' + esc(label) + '</span>' +
+      '<b class="num">' + (value == null ? '—' : fmtInt(value)) + '</b>' +
+      (small ? '<small>' + esc(small) + '</small>' : '') +
+    '</div>';
+  }
+
+  function statsRankHtml(title, iconName, rows, emptyText) {
+    var head = '<h4 class="stats-block-title">' + icon(iconName) + esc(title) + '</h4>';
+    if (!rows || !rows.length) {
+      return '<div class="stats-block">' + head + '<p class="stats-empty">' + esc(emptyText) + '</p></div>';
+    }
+    var items = rows.slice(0, 10).map(function (r, i) {
+      return '<li>' +
+        '<span class="stats-rank num" aria-hidden="true">' + fmtInt(i + 1) + '</span>' +
+        '<span class="stats-item-text">' +
+          '<span class="stats-item-title">' + esc(r.title) + '</span>' +
+          (r.sub ? '<span class="stats-item-sub">' + esc(r.sub) + '</span>' : '') +
+        '</span>' +
+        '<b class="stats-count num">' + fmtInt(r.count) + '</b>' +
+      '</li>';
+    }).join('');
+    return '<div class="stats-block">' + head + '<ol class="stats-list">' + items + '</ol></div>';
+  }
+
+  function renderStats() {
+    var box = $('#statsBody');
+    var refreshBtn = $('#statsRefresh');
+    if (!box) return;
+    if (refreshBtn) {
+      refreshBtn.classList.toggle('is-busy', state.statsStatus === 'loading');
+      refreshBtn.disabled = state.statsStatus === 'loading';
+    }
+    if (state.statsStatus === 'loading' || state.statsStatus === 'idle') {
+      box.innerHTML = '<div class="stats-loading" role="status"><span class="spinner" aria-hidden="true"></span><span>جارٍ تحميل الإحصاءات…</span></div>';
+      return;
+    }
+    if (state.statsStatus === 'error') {
+      box.innerHTML = '<div class="stats-error-box" role="alert">' +
+        '<p>تعذّر تحميل الإحصاءات الآن. قد يكون الاتصال ضعيفًا أو خدمة العدّادات غير متاحة مؤقتًا.</p>' +
+        '<button class="btn btn-ghost btn-small" type="button" data-stats-retry>' + icon('refresh') + '<span>إعادة المحاولة</span></button>' +
+      '</div>';
+      return;
+    }
+    var live = state.statsLive;
+    var remote = state.statsRemote;
+    var html = '';
+    // بطاقات الزيارات (مباشرة من العدّادات، وإن تعذّر فمن آخر تجميع)
+    var cards = '';
+    if (live) {
+      cards += statsCardHtml('متصل الآن', live.now, 'آخر 15 دقيقة', 'is-live');
+      cards += statsCardHtml('زوار اليوم', live.today);
+      cards += statsCardHtml('زوار الأسبوع', live.week);
+      cards += statsCardHtml('زوار الشهر', live.month);
+      cards += statsCardHtml('إجمالي الزيارات', live.total);
+    } else if (remote && remote.totals) {
+      cards += statsCardHtml('زوار اليوم', remote.totals.today);
+      cards += statsCardHtml('زوار الأسبوع', remote.totals.week);
+      cards += statsCardHtml('زوار الشهر', remote.totals.month);
+      cards += statsCardHtml('إجمالي الزيارات', remote.totals.total);
+    }
+    if (cards) {
+      html += '<div class="stats-cards" role="list" aria-label="الزيارات">' + cards + '</div>';
+      if (!live) html += '<p class="stats-note">الأرقام المجمّعة من آخر تحديث دوري؛ تعذّر الاتصال المباشر بالعدّادات الآن.</p>';
+    }
+    // قوائم الأكثر استماعًا (من stats.json المجمّع)
+    if (remote) {
+      html += '<div class="stats-rankings">' +
+        statsRankHtml('الأكثر استماعًا من الشيوخ', 'book', (remote.sheikhs || []).map(function (r) {
+          return { title: r.name || r.shortName || r.folder || '', sub: '', count: Number(r.count) || 0 };
+        }).filter(function (r) { return r.title; }), 'لا توجد استماعات مسجّلة للشيوخ بعد.') +
+        statsRankHtml('الأكثر استماعًا من قوائم التشغيل', 'play', (remote.playlists || []).map(function (r) {
+          return { title: r.title || '', sub: r.subtitle || '', count: Number(r.count) || 0 };
+        }).filter(function (r) { return r.title; }), 'لا توجد استماعات مسجّلة لقوائم التشغيل بعد.') +
+        statsRankHtml('الأكثر استماعًا من الملفات', 'list', (remote.files || []).map(function (r) {
+          return { title: r.title || '', sub: r.playlistTitle || '', count: Number(r.count) || 0 };
+        }).filter(function (r) { return r.title; }), 'لا توجد استماعات مسجّلة للملفات بعد.') +
+      '</div>';
+      var when = fmtStatsTime(remote.generatedAt);
+      if (when) {
+        html += '<p class="stats-updated">آخر تجميع لقوائم الأكثر استماعًا: <span class="num">' + esc(when) + '</span> <span class="stats-tz">(بتوقيت مكة)</span></p>';
+      }
+    } else {
+      html += '<p class="stats-note">تعذّر تحميل قوائم الأكثر استماعًا الآن؛ الأرقام أعلاه مباشرة من العدّادات.</p>';
+    }
+    box.innerHTML = html;
   }
 
   // ---------- الإقلاع ----------
@@ -3067,6 +4039,7 @@
     updatePlayerUI();
     startClock();
     initCloud();
+    statsBoot();
 
     fetch('catalog.json', { cache: 'no-cache' }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);

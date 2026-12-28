@@ -1,0 +1,59 @@
+name: تحديث الإحصاءات اليومي
+
+on:
+  schedule:
+    # كل يوم 03:47 UTC (06:47 بتوقيت السعودية)
+    - cron: '47 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-stats
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: تنزيل المستودع
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: تجهيز Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d682002 # v4.4.0
+        with:
+          node-version: '22'
+
+      - name: فحص الإعدادات الحالية
+        run: |
+          node scripts/check-catalog.mjs
+          node --check stats-keys.js
+          node --check scripts/build-stats.mjs
+
+      - name: تجميع الإحصاءات من العدّادات
+        run: node scripts/build-stats.mjs
+
+      - name: حفظ التغييرات في المستودع
+        env:
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stats.json
+          if git diff --cached --quiet; then
+            echo "لا تغييرات في الإحصاءات."
+            exit 0
+          fi
+          git commit -m "chore(stats): تحديث الإحصاءات $(date -u +%F)"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:$BRANCH"; then
+              exit 0
+            fi
+            echo "فشل الدفع (محاولة $attempt) — إعادة المزامنة مع الفرع البعيد"
+            git pull --rebase --autostash origin "$BRANCH"
+            sleep $((attempt * 5))
+          done
+          echo "::error::تعذّر دفع تحديث الإحصاءات بعد 3 محاولات"
+          exit 1

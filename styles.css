@@ -784,7 +784,7 @@ body.sheet-open .toast { bottom: calc(18px + var(--safe-bottom) + var(--content-
 .boot-error .state-icon { background: var(--danger-bg); color: var(--danger); }
 
 /* ==========================================================================
-   الإصدار 2: البحث، «كمّل سماعك»، المفضلة، عن التطبيق، أدوات المشغّل
+   الإصدار 2: البحث، «أكمل الإستماع»، المفضلة، عن التطبيق، أدوات المشغّل
    ========================================================================== */
 
 /* ---------- البحث في الرئيسية ---------- */
@@ -826,35 +826,65 @@ body.sheet-open .toast { bottom: calc(18px + var(--safe-bottom) + var(--content-
 }
 .sr-ep .pl-icon { background: var(--gold-soft); color: var(--gold); border-color: var(--line-gold-24); }
 
-/* ---------- بطاقة «كمّل سماعك» ---------- */
+/* ---------- «أكمل الإستماع»: شريط أفقي ---------- */
 .home-body { display: flex; flex-direction: column; gap: 16px; }
+#homeResume { min-width: 0; }
+.resume-strip { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.resume-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-inline: 2px; }
+.resume-kicker { display: inline-flex; align-items: center; gap: 5px; font-size: .78rem; font-weight: 700; color: var(--gold); }
+.resume-kicker .icon { width: 13px; height: 13px; }
+.resume-count { font-size: .72rem; color: var(--muted); }
+.resume-scroller {
+  display: flex; flex-wrap: nowrap; align-items: stretch; gap: 10px;
+  width: 100%; overflow-x: auto; overflow-y: hidden;
+  padding: 2px 2px 6px; margin: -2px -2px -6px;
+  scroll-snap-type: x proximity; scroll-padding-inline: 2px;
+  -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; touch-action: pan-x;
+  scrollbar-width: none;
+}
+.resume-scroller::-webkit-scrollbar { display: none; }
 .resume-card {
-  width: 100%; display: flex; align-items: center; gap: 12px; text-align: start; padding: 12px 14px;
+  position: relative; flex: 0 0 auto; width: min(78vw, 300px); scroll-snap-align: start;
+  display: flex; align-items: stretch; min-height: 86px;
   border-radius: 20px; border: 1px solid var(--line-gold-40);
   background: linear-gradient(135deg, var(--gold-soft), var(--surface) 62%);
   box-shadow: var(--shadow-soft); transition: transform .18s var(--ease), border-color .16s ease;
 }
 .resume-card:hover { border-color: var(--gold); }
 .resume-card:active { transform: scale(.99); }
+.resume-main {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: start;
+  padding-block: 10px; padding-inline: 12px 8px; border-radius: 20px;
+}
 .resume-art {
-  width: 58px; height: 58px; flex: none; border-radius: 16px; overflow: hidden;
+  position: relative; width: 56px; height: 56px; flex: none; border-radius: 15px;
   display: inline-flex; align-items: center; justify-content: center;
   background: linear-gradient(145deg, var(--surface-3), var(--surface)); color: var(--gold); border: 1px solid var(--border-strong);
 }
-.resume-art img { width: 100%; height: 100%; object-fit: cover; }
-.resume-art .icon { width: 26px; height: 26px; }
-.resume-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.resume-kicker { display: inline-flex; align-items: center; gap: 5px; font-size: .72rem; font-weight: 700; color: var(--gold); }
-.resume-kicker .icon { width: 13px; height: 13px; }
-.resume-title { font-size: .93rem; font-weight: 600; color: var(--text); line-height: 1.5; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
-.resume-sub { font-size: .76rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.resume-bar { display: block; height: 4px; border-radius: 4px; background: var(--track-10); overflow: hidden; margin-top: 5px; max-width: 280px; }
-.resume-bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(to left, var(--gold), var(--gold-2)); }
-.resume-go {
-  width: 44px; height: 44px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-  background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: var(--gold-ink); box-shadow: 0 8px 18px rgba(201, 153, 60, .3);
+.resume-art img { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; display: block; }
+.resume-art .icon { width: 24px; height: 24px; }
+.resume-play {
+  position: absolute; inset-inline-end: -3px; bottom: -3px; width: 22px; height: 22px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: var(--gold-ink);
+  border: 2px solid var(--surface); box-shadow: 0 4px 10px rgba(0, 0, 0, .25);
 }
-.resume-go .icon { width: 20px; height: 20px; }
+.resume-play .icon { width: 10px; height: 10px; }
+.resume-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.resume-title {
+  font-size: .9rem; font-weight: 600; color: var(--text); line-height: 1.45; height: 2.9em;
+  overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere;
+}
+.resume-sub { font-size: .72rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.resume-bar { display: block; height: 4px; border-radius: 4px; background: var(--track-10); overflow: hidden; margin-top: 4px; }
+.resume-bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(to left, var(--gold), var(--gold-2)); }
+.resume-del {
+  width: 36px; height: 36px; flex: none; align-self: center; margin-inline-end: 8px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--muted); background: transparent; transition: background .15s ease, color .15s ease;
+}
+.resume-del .icon { width: 16px; height: 16px; }
+.resume-del:hover, .resume-del:focus-visible { color: var(--danger); background: var(--danger-bg); }
 
 /* ---------- المفضلة (تستخدم صفوف الحلقات) ---------- */
 .fav-head .pl-kicker { display: flex; align-items: center; gap: 6px; }
@@ -896,4 +926,279 @@ body.sheet-open .toast { bottom: calc(18px + var(--safe-bottom) + var(--content-
   .sheet-inner { padding-inline: 14px; }
   .tool-btn { font-size: .76rem; padding-inline: 6px; gap: 4px; }
   .pill-btn { padding-inline: 10px; font-size: .78rem; }
+}
+
+/* ==========================================================================
+   الإصدار 2: الإعدادات (طريقة العرض/صور الشيوخ/الإحصاءات) ومفضلة الشيوخ والقوائم
+   ========================================================================== */
+
+/* ---------- زر الإعدادات في الشريط العلوي ---------- */
+.settings-btn { color: var(--gold); }
+.settings-btn:hover { color: var(--gold); background: var(--gold-soft); border-color: var(--line-gold-40); }
+
+/* ---------- ورقة الإعدادات ---------- */
+.settings-sheet .sheet-kicker::before { background: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft); }
+.settings-title {
+  font-family: var(--font-display); font-weight: 700; font-size: clamp(1.45rem, 5vw, 1.85rem);
+  line-height: 1.5; color: var(--text); margin-top: -4px;
+}
+.settings-group {
+  display: flex; flex-direction: column; gap: 10px; padding: 14px;
+  border-radius: 20px; background: var(--surface); border: 1px solid var(--border);
+}
+.settings-group-title { display: flex; align-items: center; gap: 6px; font-size: .88rem; font-weight: 700; color: var(--text); }
+.settings-group-title .icon { width: 17px; height: 17px; color: var(--gold); }
+
+/* طريقة العرض (مجموعة أزرار radio) */
+.mode-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mode-option {
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 5px;
+  padding: 12px 6px 10px; min-height: 96px; border-radius: 16px;
+  background: var(--surface-2); border: 1.5px solid var(--border); color: var(--text-2);
+  transition: border-color .16s ease, background .16s ease, color .16s ease, transform .12s ease, box-shadow .16s ease;
+}
+.mode-option:hover { border-color: var(--border-strong); color: var(--text); }
+.mode-option:active { transform: scale(.97); }
+.mode-option[aria-checked='true'] { border-color: var(--gold); background: var(--gold-soft); color: var(--text); box-shadow: 0 0 0 1px var(--gold) inset; }
+.mode-option-icon {
+  width: 36px; height: 36px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface-3); color: var(--muted); transition: background .16s ease, color .16s ease;
+}
+.mode-option-icon .icon { width: 20px; height: 20px; }
+.mode-option[aria-checked='true'] .mode-option-icon { background: var(--gold); color: var(--gold-ink); }
+.mode-option-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.mode-option-text b { display: block; font-size: .86rem; font-weight: 700; line-height: 1.5; }
+.mode-option-text small { display: block; font-size: .67rem; line-height: 1.45; color: var(--muted); }
+
+/* صف التبديل (صور الشيوخ) */
+.setting-row { display: flex; align-items: center; gap: 12px; }
+.setting-icon {
+  width: 40px; height: 40px; flex: none; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--green-soft); color: var(--green); border: 1px solid var(--line-green-24);
+}
+.setting-icon .icon { width: 21px; height: 21px; }
+.setting-icon .icon-eye-off { display: none; }
+.setting-row.is-off .setting-icon .icon-eye { display: none; }
+.setting-row.is-off .setting-icon .icon-eye-off { display: block; }
+.setting-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.setting-text b { font-size: .92rem; font-weight: 600; color: var(--text); line-height: 1.5; }
+.setting-text small { font-size: .76rem; color: var(--muted); line-height: 1.55; }
+.switch {
+  position: relative; width: 52px; height: 32px; flex: none; border-radius: 999px;
+  background: var(--track); border: 1px solid var(--border-strong);
+  transition: background .18s ease, border-color .18s ease;
+}
+.switch-thumb {
+  position: absolute; top: 50%; inset-inline-end: 3px; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--text-2); transform: translateY(-50%);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .3);
+  transition: inset-inline-end .18s var(--ease), background .18s ease;
+}
+.switch[aria-checked='true'] { background: var(--gold); border-color: var(--gold); }
+.switch[aria-checked='true'] .switch-thumb { inset-inline-end: calc(100% - 27px); background: var(--gold-ink); }
+.switch:hover { border-color: var(--gold); }
+
+/* قسم الإحصاءات */
+.stats-section {
+  display: flex; flex-direction: column; gap: 10px; padding: 14px;
+  border-radius: 20px; background: var(--surface); border: 1px solid var(--border);
+}
+.stats-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.stats-head .settings-group-title { font-size: .92rem; }
+.stats-refresh { width: 38px; height: 38px; border-radius: 12px; background: var(--surface-2); }
+.stats-refresh .icon { width: 18px; height: 18px; }
+.stats-refresh.is-busy .icon { animation: spin .8s linear infinite; }
+.stats-refresh:disabled { opacity: .6; }
+.stats-body { display: flex; flex-direction: column; gap: 12px; min-height: 56px; }
+.stats-loading { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .85rem; padding: 12px 2px; }
+.stats-loading .spinner { width: 18px; height: 18px; }
+.stats-error-box {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+  padding: 14px; border-radius: 16px; background: var(--danger-bg); border: 1px solid var(--danger-border);
+}
+.stats-error-box p { font-size: .84rem; color: var(--text); line-height: 1.7; }
+.stats-error-box .btn .icon { width: 17px; height: 17px; }
+
+.stats-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.stats-card {
+  display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 10px 12px;
+  border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border);
+}
+.stats-card-label { font-size: .73rem; font-weight: 500; color: var(--muted); line-height: 1.5; }
+.stats-card b { font-size: 1.16rem; font-weight: 700; color: var(--text); line-height: 1.4; }
+.stats-card small { font-size: .65rem; color: var(--muted); line-height: 1.5; }
+.stats-card.is-live {
+  border-color: var(--line-green-24);
+  background: linear-gradient(135deg, var(--green-soft), var(--surface-2));
+}
+.stats-card.is-live b { color: var(--green); }
+.stats-card.is-live .stats-card-label { color: var(--green); }
+
+.stats-rankings { display: flex; flex-direction: column; gap: 14px; }
+.stats-block { display: flex; flex-direction: column; gap: 6px; }
+.stats-block-title { display: flex; align-items: center; gap: 6px; font-size: .83rem; font-weight: 700; color: var(--text); }
+.stats-block-title .icon { width: 16px; height: 16px; color: var(--gold); }
+.stats-list { display: flex; flex-direction: column; gap: 4px; }
+.stats-list li { display: flex; align-items: center; gap: 9px; padding: 7px 9px; border-radius: 12px; background: var(--surface-2); font-size: .82rem; }
+.stats-rank {
+  width: 22px; height: 22px; flex: none; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
+  font-size: .71rem; font-weight: 700; color: var(--muted); background: var(--surface-3);
+}
+.stats-list li:first-child .stats-rank { background: var(--gold); color: var(--gold-ink); }
+.stats-item-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.stats-item-title { color: var(--text); font-weight: 500; line-height: 1.55; overflow-wrap: anywhere; }
+.stats-item-sub { color: var(--muted); font-size: .7rem; line-height: 1.45; overflow-wrap: anywhere; }
+.stats-count { flex: none; color: var(--gold); font-weight: 700; font-size: .8rem; white-space: nowrap; }
+.stats-empty, .stats-note { font-size: .76rem; color: var(--muted); line-height: 1.65; }
+.stats-updated { font-size: .72rem; color: var(--muted); line-height: 1.6; text-align: end; }
+.stats-tz { opacity: .85; }
+.stats-privacy { font-size: .74rem; color: var(--muted); line-height: 1.75; border-top: 1px dashed var(--border); padding-top: 10px; }
+
+/* ---------- مفضلة الشيخ ورأس قائمة التشغيل ---------- */
+.hero-fav {
+  position: absolute; top: 12px; inset-inline-end: 12px; z-index: 2;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px;
+  border-radius: 999px; background: rgba(8, 22, 16, .62); border: 1px solid rgba(246, 223, 174, .32);
+  color: #f8f2e2; font-size: .78rem; font-weight: 600; white-space: nowrap;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  transition: background .16s ease, color .16s ease, border-color .16s ease, transform .12s ease;
+}
+.hero-fav:hover { border-color: var(--gold); color: #fff3d4; }
+.hero-fav:active { transform: scale(.96); }
+.hero-fav .icon { width: 17px; height: 17px; }
+.hero-fav .ic-heart-on { display: none; }
+.hero-fav.is-on { background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: var(--gold-ink); border-color: var(--gold); }
+.hero-fav.is-on .ic-heart { display: none; }
+.hero-fav.is-on .ic-heart-on { display: block; }
+
+.pl-fav-btn { gap: 6px; padding-inline: 12px; }
+.pl-fav-btn .icon { width: 17px; height: 17px; }
+.pl-fav-btn .ic-heart-on { display: none; }
+.pl-fav-btn[aria-pressed='true'], .pl-fav-btn.is-on { color: var(--gold); border-color: var(--line-gold-52); background: var(--gold-soft); }
+.pl-fav-btn[aria-pressed='true'] .ic-heart, .pl-fav-btn.is-on .ic-heart { display: none; }
+.pl-fav-btn[aria-pressed='true'] .ic-heart-on, .pl-fav-btn.is-on .ic-heart-on { display: block; }
+
+/* صفوف مفضلة الشيوخ والقوائم */
+.fav-section { margin-top: 22px; }
+.fav-entity-row {
+  display: flex; align-items: stretch; border-radius: 18px; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--border);
+  transition: border-color .16s ease, background .16s ease;
+}
+.fav-entity-row:hover { border-color: var(--border-strong); background: var(--surface-2); }
+.fav-entity-link { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 11px 14px 11px 8px; min-height: 70px; }
+.fav-entity-link.pl-row { background: transparent; border: 0; border-radius: 0; }
+.fav-entity-row:hover .fav-entity-link.pl-row { background: transparent; }
+.fav-entity-link .chev { width: 20px; height: 20px; color: var(--muted); flex: none; transition: translate .16s ease, color .16s ease; }
+.fav-entity-row:hover .chev { color: var(--gold); translate: -3px 0; }
+.fav-entity-art {
+  width: 48px; height: 48px; flex: none; border-radius: 14px; overflow: hidden;
+  background: var(--surface-2); border: 1px solid var(--border);
+}
+.fav-entity-art img { width: 100%; height: 100%; object-fit: cover; object-position: 72% 20%; }
+.fav-entity-art img.is-logo { object-fit: cover; object-position: center; }
+.fav-entity-row .ep-fav { width: 44px; flex: none; align-self: stretch; }
+.fav-entity-row .pl-icon { width: 46px; height: 46px; }
+
+/* ---------- أوضاع عرض الشيوخ في الرئيسية ---------- */
+/* ملاحظة: القواعد هنا تتجاوز قواعد .home-grid العامة في الأعلى (خصوصية أعلى للفئة) */
+.home-grid.mode-large { grid-template-columns: 1fr; }
+.home-grid.mode-medium { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.home-grid.mode-list { grid-template-columns: 1fr; gap: 8px; }
+
+/* قائمة الأسماء (list) */
+.sheikh-row {
+  display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 9px 14px 9px 10px;
+  border-radius: 16px; background: var(--surface); border: 1px solid var(--border);
+  transition: border-color .16s ease, background .16s ease, transform .12s ease;
+}
+.sheikh-row:hover { border-color: var(--border-strong); background: var(--surface-2); }
+.sheikh-row:active { transform: scale(.99); }
+.sheikh-row-art {
+  width: 44px; height: 44px; flex: none; border-radius: 13px; overflow: hidden;
+  background: var(--surface-2); border: 1px solid var(--border);
+}
+.sheikh-row-art img { width: 100%; height: 100%; object-fit: cover; object-position: 72% 20%; }
+.sheikh-row-art img.is-logo, .sheikh-row-art.is-logo img { object-position: center; }
+.sheikh-row-art.quran-row-art {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--gold-soft); color: var(--gold); border-color: var(--line-gold-24);
+}
+.sheikh-row-art.quran-row-art .icon { width: 22px; height: 22px; }
+.sheikh-row-name { flex: 1; min-width: 0; font-size: .94rem; font-weight: 600; color: var(--text); line-height: 1.55; overflow-wrap: anywhere; }
+.sheikh-row .chev { width: 20px; height: 20px; color: var(--muted); flex: none; transition: translate .16s ease, color .16s ease; }
+.sheikh-row:hover .chev { color: var(--gold); translate: -3px 0; }
+
+/* بطاقات متوسطة (medium): عمودان على الهاتف */
+.mode-medium .sheikh-card { min-height: 0; aspect-ratio: 4 / 5; border-radius: 20px; }
+.mode-medium .sheikh-card.is-logo .sheikh-media img { object-position: center; }
+.mode-medium .sheikh-body { padding: 12px 12px 11px; gap: 5px; }
+.mode-medium .sheikh-tag {
+  font-size: .63rem; padding: 2px 7px; gap: 4px; max-width: 100%;
+}
+.mode-medium .sheikh-tag .icon { width: 11px; height: 11px; }
+.mode-medium .sheikh-name {
+  font-size: 1rem; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.mode-medium .sheikh-cta { margin-top: 0; }
+.mode-medium .sheikh-stats { display: none; }
+.mode-medium .go-circle { width: 30px; height: 30px; }
+.mode-medium .go-circle .icon { width: 16px; height: 16px; }
+.mode-medium .sheikh-shade {
+  background: linear-gradient(to top, rgba(4, 16, 12, .96) 2%, rgba(4, 16, 12, .72) 42%, rgba(4, 16, 12, .08) 78%, transparent 92%);
+}
+.mode-medium .quran-card { min-height: 0; aspect-ratio: 4 / 5; padding: 14px 13px 12px; border-radius: 20px; gap: 8px; }
+.mode-medium .quran-top { flex-direction: column; align-items: flex-start; gap: 6px; }
+.mode-medium .quran-emblem { width: 36px; height: 36px; border-radius: 11px; }
+.mode-medium .quran-emblem .icon { width: 20px; height: 20px; }
+.mode-medium .quran-count { font-size: .66rem; padding: 3px 8px; }
+.mode-medium .quran-name { font-size: 1.2rem; line-height: 1.4; }
+.mode-medium .quran-sub { font-size: .72rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mode-medium .quran-foot { padding-top: 8px; font-size: .7rem; gap: 6px; }
+.mode-medium .quran-foot > span:first-child { display: none; }
+.mode-medium .quran-foot .go-circle { width: 30px; height: 30px; margin-inline-start: auto; }
+
+@supports not (aspect-ratio: 4 / 5) {
+  .mode-medium .sheikh-card, .mode-medium .quran-card { min-height: 210px; }
+}
+
+/* رأس صفحة الشيخ عندما تكون الصور مخفية (شعار التطبيق) */
+.entity-hero.no-photo { background: linear-gradient(160deg, #144534 0%, #0c2b21 55%, #081d16 100%); }
+.entity-hero-logo {
+  position: absolute; inset: 0; z-index: -2; display: flex; align-items: center; justify-content: flex-end;
+  padding-inline-end: 8%;
+  background:
+    radial-gradient(70% 90% at 18% 30%, rgba(230, 189, 104, .18), transparent 62%),
+    linear-gradient(160deg, #144534 0%, #0c2b21 55%, #081d16 100%);
+}
+.entity-hero-logo img {
+  width: clamp(100px, 34vw, 150px); height: clamp(100px, 34vw, 150px); border-radius: 30px; object-fit: cover;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .42), 0 0 0 1px var(--line-gold-40); opacity: .95;
+}
+
+/* بطاقات الشيخ بوضع الشعار (الصور مخفية) */
+.sheikh-card.is-logo .sheikh-media img { object-position: center; }
+
+@media (max-width: 359px) {
+  .mode-option { padding: 10px 4px 8px; min-height: 90px; }
+  .mode-option-text small { font-size: .62rem; }
+  .mode-option-icon { width: 32px; height: 32px; }
+}
+@media (min-width: 380px) {
+  .stats-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* الشاشات الأكبر: الشبكات الخاصة بكل وضع */
+@media (min-width: 700px) {
+  .home-grid.mode-list { grid-template-columns: 1fr; gap: 10px; }
+}
+@media (min-width: 820px) {
+  .home-grid.mode-large { grid-template-columns: 1.08fr .92fr; gap: 20px; align-items: stretch; }
+  .home-grid.mode-list { grid-template-columns: 1fr; gap: 10px; }
+}
+@media (min-width: 900px) {
+  .home-grid.mode-medium { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+}
+@media (min-width: 1040px) {
+  .home-grid.mode-medium { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
