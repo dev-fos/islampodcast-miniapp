@@ -14,9 +14,10 @@ GitHub Pages ◄── index.html + theme.js + styles.css + app.js + rss.js + st
                               ├──► fetch search-index.json (عند أول بحث فقط)
                               ├──► fetch stats.json + Abacus hit/get (الإحصاءات المجهولة)
                               │
-                              ├──► <audio> (روابط الصوت الأصلية على خوادم المصدر)
-                              ├──► localStorage (السمة، الإعدادات، المفضلة، الاستئناف، وقت آخر زيارة)
-                              └──► Telegram.WebApp.CloudStorage (مزامنة المفضلة/الإعدادات/الاستئناف)
+                              ├──► <audio> (روابط الصوت الأصلية على خوادم المصدر أو blob: من الكاش المحلي)
+                              ├──► fetch الصوت (CORS) ──► Cache Storage (ملفات محفوظة للاستماع دون اتصال)
+                              ├──► localStorage (السمة، الإعدادات، المفضلة، الاستئناف، وقت آخر زيارة، فهرس المحفوظات دون اتصال)
+                              └──► Telegram.WebApp.CloudStorage (مزامنة المفضلة/الإعدادات/الاستئناف — بدون الملفات المحفوظة)
 ```
 
 - **لا خادم خاص ولا قاعدة بيانات**: كل الحالة على الجهاز + سحابة تيليجرام الاختيارية.
@@ -32,7 +33,7 @@ GitHub Pages ◄── index.html + theme.js + styles.css + app.js + rss.js + st
 | `index.html` | الهيكل الثابت: CSP، سبايت أيقونات SVG، الشريط العلوي (المفضلة/الإعدادات/المظهر)، المشغّل المصغّر، ورقة المشغّل، ورقة مؤقّت النوم، ورقة الإعدادات، التوست |
 | `theme.js` | قراءة السمة من `localStorage` قبل تحميل CSS (يمنع وميض الثيم) |
 | `styles.css` | كل التنسيق: متغيرات CSS للسمتين، RTL، استجابة، أوضاع العرض الثلاثة (`mode-large`/`mode-medium`/`mode-list`)، ورقة الإعدادات والإحصاءات، `@supports` لبدائل `color-mix` و`aspect-ratio`، `prefers-reduced-motion`، `html.low-fx` |
-| `app.js` | كل منطق التطبيق داخل IIFE واحد: الحالة، التوجيه بالـ hash، العرض والقوالب، المشغّل الصوتي، البحث، المفضلة (حلقات/شخصيات/قوائم)، الاستئناف المتعدد، الإعدادات، الإحصاءات، المزامنة، تكامل تيليجرام |
+| `app.js` | كل منطق التطبيق داخل IIFE واحد: الحالة، التوجيه بالـ hash، العرض والقوالب، المشغّل الصوتي، البحث، المفضلة (حلقات/شخصيات/قوائم)، الاستئناف المتعدد، الاستماع دون اتصال (Cache Storage + فهرس محلي)، الإعدادات، الإحصاءات، المزامنة، تكامل تيليجرام |
 | `stats-keys.js` | مولّد مفاتيح الإحصاءات المجزّأة (UMD: `globalThis.IslamStatsKeys`) — يُحمَّل قبل `app.js` ويستورده `scripts/build-stats.mjs` |
 | `rss.js` | محلّل خلاصات RSS 2.0 / Atom / RDF عبر `DOMParser` مع تعقيم الروابط، وتسجيل `window.IslamRss` و`globalThis.IslamRss` |
 | `serve.mjs` | سيرفر معاينة محلي (Node 18+، بلا حزم): قائمة سماح للملفات المنشورة + رؤوس أمان |
@@ -86,7 +87,7 @@ GitHub Pages ◄── index.html + theme.js + styles.css + app.js + rss.js + st
 
 ### حالة العميل (`app.js`)
 
-- `state` كائن واحد: المسار الحالي و`routeToken` (لمنع تسابق الطلبات)، كاش الخلاصات `feeds` (Map من `Promise`)، `episodes`، قائمة الانتظار `queue` + `qIndex` + `queueKey`، أعلام التشغيل (`playing/loading/error/seeking`)، `pendingSeek`/`lastStartAt`/`httpTried`، البحث (`search` مع فهرس الحلقات المحمّل وأعلام التحميل/الفشل)، `pendingEpisode`، المفضلة `favs`/`favMap` (حلقات) و`favPersonalities`/`favPersonalitySet`/`favPersonalitiesAt` و`favPlaylists`/`favPlaylistMap`/`favPlaylistsAt`، الاستئناف `resumes`/`resumesAt`/`resumeReq`/`resumeDismissed`، الإعدادات (`speed`/`repeat`/`shuffle`/`timerEnd`/`timerMin`/`showImages`/`cardMode`)، والإحصاءات (`statsOpen`/كاش القراءة/طابور العدّادات).
+- `state` كائن واحد: المسار الحالي و`routeToken` (لمنع تسابق الطلبات)، كاش الخلاصات `feeds` (Map من `Promise`)، `episodes`، قائمة الانتظار `queue` + `qIndex` + `queueKey`، أعلام التشغيل (`playing/loading/error/seeking`)، `pendingSeek`/`lastStartAt`/`httpTried`، البحث (`search` مع فهرس الحلقات المحمّل وأعلام التحميل/الفشل)، `pendingEpisode`، المفضلة `favs`/`favMap` (حلقات) و`favPersonalities`/`favPersonalitySet`/`favPersonalitiesAt` و`favPlaylists`/`favPlaylistMap`/`favPlaylistsAt`، الاستئناف `resumes`/`resumesAt`/`resumeReq`/`resumeDismissed`، الإعدادات (`speed`/`repeat`/`shuffle`/`timerEnd`/`timerMin`/`showImages`/`cardMode`)، الإحصاءات (`statsOpen`/كاش القراءة/طابور العدّادات)، والاستماع دون اتصال (`offlineItems`/`offlineMap`/`offlineSaving`/`offlineAbort`/`offlineEpoch`/`offlineJob`/`offlinePlayUrl`/`playSeq`/`offlineEstRev`/`offlineClearTimer`/`offlineClearArmed`).
 - **الإعدادات (`showImages`, `cardMode`)**: الحالة الافتراضية `showImages=true` و`cardMode='large'`؛ `applySettingsToDom()` تضبط `html[data-card-mode]` و`home-grid.mode-*`، و`rerenderForDisplayPrefs()` تعيد رسم الرئيسية/المفضلة/صفحة الشخصية عند التغيير (داخل الورقة تُحدَّث شبكة الرئيسية عبر `refreshHomeGrid()` دون لمس حقل البحث). `setCardMode`/`setShowImages` تحفظان محليًا وتبدآن مزامنة سحابية.
 - كل القوالب HTML تُبنى كنصوص وتُمرَّر عبر `esc()` (تهريب `& < > " '`). الروابط تُمرَّر عبر قائمة سماح `http/https`.
 
@@ -98,9 +99,19 @@ GitHub Pages ◄── index.html + theme.js + styles.css + app.js + rss.js + st
 | `islampodcast_prefs_v1` | localStorage | `{v:2, speed, repeat, shuffle, showImages, cardMode, favs:[...], favPersonalities:[{folder,addedAt}], favPersonalitiesAt, favPlaylists:[{id,kind,title,subtitle,itemLabel,addedAt}], favPlaylistsAt, updatedAt}` |
 | `islampodcast_resume_v1` | localStorage | `{v:2, resumes:[{url,title,...,t,ts}], resume, resumesAt, timerEnd, timerMin}` (يُقرأ القديم ذو `resume` المفرد أيضًا) |
 | `islampodcast_visit_v1` | localStorage | طابع وقت آخر زيارة محتسبة (لمنع التكرار خلال 30 دقيقة) |
+| `islampodcast_offline_v1` | localStorage | فهرس الملفات المحفوظة للاستماع دون اتصال: `[{url,title,playlistId,playlistKind,playlistTitle,index,size,mime,savedAt}]` (حتى 1000، الأحدث أولًا، لا يُزامن) |
+| `islampodcast-audio-v1` | Cache Storage | استجابات الملفات الصوتية كاملة (بمفتاح الرابط المطبَّع `https`) مع `Content-Type`/`Content-Length` |
 | `islampodcast_v1_meta` | CloudStorage | `{n, updatedAt, gen}` — عدد الأجزاء وآخر تعديل ووسم الجيل |
 | `islampodcast_v1_p_<gen>_<i>` | CloudStorage | أجزاء الحمولة (JSON مُرمَّز بـ `encodeURIComponent`، كل جزء ≤ 3500 حرف) |
 | `islampodcast_v1_part_<i>` | CloudStorage | التنسيق القديم (قراءة فقط للتوافق عند غياب `gen`) |
+
+### الاستماع دون اتصال
+
+- **التخزين**: ملفات الصوت تُجلب بـ `fetch(url, {mode:'cors', credentials:'omit'})` مع `AbortController` ومهلة خمول 60 ثانية (`OFFLINE_IDLE_MS` تُجدَّد مع كل جزء يصل)، ثم تُخزَّن عبر `cache.put(url, new Response(blob, {headers:{'Content-Type','Content-Length'}}))` في كاش `islampodcast-audio-v1`. الفهرس في `islampodcast_offline_v1` (بحد `MAX_OFFLINE=1000`)؛ أي فشل في حفظ الفهرس (نفاد `localStorage`) يُتجاهل بهدوء والكاش يبقى المرجع عند التشغيل. لا يُزامن أي شيء منه سحابيًا.
+- **الحفظ**: `offlineSaveItem(item, opts)` للحلقة المفردة (مع منع التكرار عبر `offlineSaving[url]` وإلغاء عبر `offlineAbort[url]`)، و`offlineTogglePlaylist()` يحفظ القائمة الكاملة تسلسليًا (`state.offlineJob` مع `done/total/failed/failReason/cancel/abortCurrent`) ويتخطى المحفوظ مسبقًا؛ الضغط أثناء الحفظ يلغي الطلب الجاري، و`offlineEpoch` يزيد عند «حذف الكل» فيُبطل أي حفظ جارٍ حتى لا يُكتب ملف بعد الحذف. الحذف الفردي `offlineDelete(url)` يزيل من الفهرس والكاش ويُلغي أي طلب جارٍ لنفس الرابط.
+- **تصنيف الأخطاء** (`offlineReasonFromError`): `unsupported` (لا Cache Storage/Response/URL.createObjectURL)، `invalid`، `busy`، `limit`، `http` (رد غير ناجح)، `timeout`، `quota` (QuotaExceededError)، `empty`، `aborted`، وإلا `cors`/`network` — ولكل حالة رسالة عربية في `offlineErrorMessage` تُعرض في توست مع `haptic('error')`، ولا يبقى أثر جزئي (يُحذف مفتاح الكاش عند الفشل). ملفات المصادر التي لا ترسل `Access-Control-Allow-Origin` تفشل هنا فقط؛ تشغيلها المباشر بالشبكة يبقى يعمل كما هو.
+- **الواجهة**: `#offlinePlaylistBtn` في رأس القائمة (حالات `idle/partial/saving/cached` عبر `data-offline-state` وتحديث `syncOfflineButtons`)، وزر `.ep-offline` في كل صف حلقة (`aria-pressed` + أيقونتا `#i-offline`/`#i-check` + دوران أثناء الحفظ)، و`#sheetOfflineBtn` في ورقة المشغّل (`updateSheetOffline`)، وقسم `#offlineTitle` في الإعدادات (`syncOfflineSettings` يعرض الملخص والحجم و`navigator.storage.estimate` عند توفّره والقائمة وأزرار الحذف و`#offlineClearAll` بتأكيد خطوتين داخل الزر نفسه دون `window.confirm`).
+- **التشغيل**: في `playIndex` إن كان الرابط محفوظًا يُقرأ الـ Blob من الكاش (`offlineGetBlob`) ويُشتق له `blob:` URL عبر `URL.createObjectURL` مع حماية تسابق بـ `state.playSeq`؛ يبقى الرابط الأصلي في `audio.dataset.src` بينما يُحفظ الـ blob URL في `state.offlinePlayUrl` ويُحرَّر بـ `URL.revokeObjectURL` عند تغيير المصدر (`setAudioSource`) أو `stopPlayback`. إن غاب الكاش/تلف أو فشل تشغيل الـ blob يرجع المشغّل تلقائيًا إلى رابط الشبكة ثم إلى مسار ترقية http → https المعتاد.
 
 ### المزامنة السحابية (نسخ-عند-الكتابة)
 
@@ -128,9 +139,9 @@ GitHub Pages ◄── index.html + theme.js + styles.css + app.js + rss.js + st
 ## المشغّل الصوتي
 
 - عنصر `<audio id="audio">` واحد يُدار من `app.js`.
-- `playIndex(i, startAt)`: يضبط `state.qIndex`، ويستدعي `statsRecordPlay(item)` (يحتسب القائمة والشخصية والملف مرة واحدة لكل جلسة إن عُرفت بياناتها)، ويجهّز المصدر إن تغيّر (`dataset.src` + `src`)، يضبط `pendingSeek`/`lastStartAt`، يعيد `httpTried=false`، ثم `attemptPlay`. التشغيل من الاستئناف (`playSingleFromResume`) ومن المفضلة يحمل بيانات القائمة والفهرس مع الحلقة حتى تُحتسب الملفات بدقة.
+- `playIndex(i, startAt)`: يضبط `state.qIndex` ويزيد `state.playSeq`، ويستدعي `statsRecordPlay(item)` (يحتسب القائمة والشخصية والملف مرة واحدة لكل جلسة إن عُرفت بياناتها)، ويجهّز المصدر إن تغيّر (`dataset.src` = الرابط الأصلي + `src` إما رابط الكاش `blob:` إن كان محفوظًا أو رابط الشبكة عبر `setAudioSource`)، يضبط `pendingSeek`/`lastStartAt`، يعيد `httpTried=false`، ثم `attemptPlay`. التشغيل من الاستئناف (`playSingleFromResume`) ومن المفضلة يحمل بيانات القائمة والفهرس مع الحلقة حتى تُحتسب الملفات بدقة.
 - **الاستئناف المؤجَّل** (`applyPendingSeek`): يُطبَّق عند `loadedmetadata`/`durationchange`/`canplay`؛ إن كانت المدة `Infinity` (بثّ مجزّأ) يُضبط الموضع مباشرة بدل إسقاطه، وإن كان الموضع بعد نهاية الملف تقريبًا يُلغى.
-- **ترقية http → https**: رابط `http` يُرقّى إلى `https` للعرض، مع حفظ الأصل في `httpUrl`؛ إذا فشل تحميل `https` يُعاد المحاولة مرة واحدة بالرابط الأصلي (`retryViaHttpIfNeeded`)، ثم `markPlaybackError` عند الفشل.
+- **ترقية http → https**: رابط `http` يُرقّى إلى `https` للعرض، مع حفظ الأصل في `httpUrl`؛ إذا فشل تحميل `https` يُعاد المحاولة مرة واحدة بالرابط الأصلي (`retryViaHttpIfNeeded`)، ثم `markPlaybackError` عند الفشل. وإذا كان الفشل من نسخة محفوظة (`blob:`) يعود أولًا إلى رابط الشبكة الأصلي ثم إلى هذا المسار.
 - **كتابة الاستئناف** (`writeResume`): لا تُكتب إطلاقًا والحالة خطأ، وفي حدث `pause` لا تُكتب إلا إذا كان `currentTime ≥ 0.2`؛ وتُكتب أيضًا دوريًا أثناء التشغيل وعند الإيقاف اليدوي.
 - **أحداث `<audio>`**: `playing/play/pause/ended/timeupdate/durationchange/loadedmetadata/canplay/progress/waiting/stalled/error` + `Media Session` (play/pause/stop/prev/next/seekto/seekforward/seekbackward، مع تحقق من صحة `seekTime`).
 - **مؤقّت النوم**: `setInterval` كل ثانية، وتحديث DOM فقط عند تغيّر التوقيع `(active|timerMin|text)`، وإعادة فحص عند `visibilitychange`. عند الانتهاء: إيقاف التشغيل + رسالة.
@@ -160,6 +171,6 @@ GitHub Pages ◄── index.html + theme.js + styles.css + app.js + rss.js + st
 
 ## التوافق
 
-- **المتصفحات/WebView**: يعتمد على ميزات حديثة لكن مع بدائل: `color-mix` له بدائل متغيرات CSS، `aspect-ratio` له `@supports not`، `dvh` معه `vh` كسُلّم، `inert` يُضبط كخاصية DOM (يتجاهله المتصفح القديم بهدوء دون كسر)، `AbortController` و`getItems`/`getKeys` تُفحص قبل الاستخدام.
+- **المتصفحات/WebView**: يعتمد على ميزات حديثة لكن مع بدائل: `color-mix` له بدائل متغيرات CSS، `aspect-ratio` له `@supports not`، `dvh` معه `vh` كسُلّم، `inert` يُضبط كخاصية DOM (يتجاهله المتصفح القديم بهدوء دون كسر)، `AbortController` و`getItems`/`getKeys` تُفحص قبل الاستخدام. الاستماع دون اتصال يُفحص توفّره (`offlineSupported`: `caches` + `Response` + `URL.createObjectURL`) وتُخفى أزراره في البيئات غير المدعومة، ويعمل فقط في السياق الآمن (https) وفقط للخوادم التي تسمح بـ CORS.
 - **iOS/Android**: ملفات صوتية عبر `<audio>` القياسي، `playsinline` غير مطلوب للصوت، والاستئناف بعد `NotAllowedError` يعرض «اضغط زر التشغيل للمتابعة». أزرار الوسائط عبر `Media Session` حيث تتوفر.
 - **روابط http**: عند فتح الموقع عبر HTTPS يمنع المتصفح المحتوى المختلط، لذا الترقية إلى https أساسية؛ والرجوع إلى http يفيد أساسًا في المعاينة المحلية أو إن سمح المتصفح.

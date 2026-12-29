@@ -39,13 +39,18 @@
   var HOME_TITLE = 'إسلام بودكاست';
   var LOGO_SRC = 'assets/logo-mark.jpg';
   var CARD_MODES = ['large', 'medium', 'list'];
+  // الاستماع دون اتصال: Cache Storage للصوت + فهرس محلي في localStorage (لا يُزامن سحابيًا)
+  var OFFLINE_CACHE = 'islampodcast-audio-v1';
+  var OFFLINE_KEY = 'islampodcast_offline_v1';
+  var MAX_OFFLINE = 1000;
+  var OFFLINE_IDLE_MS = 60000;
   // إحصاءات مجهولة عبر عدّادات Abacus (بدون حسابات أو معرّفات شخصية)
   var STATS_NS = 'islampodcast-miniapp';
   var STATS_BASE = 'https://abacus.jasoncameron.dev';
   var STATS_ONLINE_MS = 15 * 60 * 1000;
   var STATS_CACHE_MS = 60000;
   // مفاتيح startapp هي نفس أسماء ملفات OPML في مستودع المصدر (بدون الامتداد، بحروف صغيرة لأن المطابقة غير حسّاسة لحالة الأحرف)
-  var STARTAPP_PERSONALITYS = {
+  var STARTAPP_PERSONALITIES = {
     othmanalkhamees: 'عثمان-الخميس',
     mesharialkharaz: 'مشاري-الخراز',
     halasamir: 'هالة-سمير',
@@ -119,6 +124,18 @@
     pendingEpisode: null,
     searchIndex: null,
     lastResumeSaveAt: 0,
+    // الاستماع دون اتصال
+    offlineItems: [],        // [{ url, title, playlistId, playlistKind, playlistTitle, index, size, mime, savedAt }]
+    offlineMap: Object.create(null),
+    offlineSaving: Object.create(null), // url -> true أثناء الحفظ
+    offlineAbort: Object.create(null),  // url -> دالة إلغاء الطلب الجاري
+    offlineEpoch: 0,         // يزيد عند حذف الكل لإبطال الحفظ الجاري
+    offlineJob: null,        // مهمة حفظ قائمة: { playlistId, token, cancel, done, total, failed, failReason, abortCurrent }
+    offlinePlayUrl: '',      // blob URL الحالي المستخدم في المشغّل
+    offlineEstRev: 0,
+    offlineClearTimer: null,
+    offlineClearArmed: false,
+    playSeq: 0,
     // الإحصاءات
     statsStatus: 'idle',     // idle | loading | ready | error
     statsReq: 0,
@@ -162,6 +179,17 @@
     var mm = (h > 0 && m < 10 ? '0' : '') + m;
     var ss = (s < 10 ? '0' : '') + s;
     return h > 0 ? h + ':' + mm + ':' + ss : mm + ':' + ss;
+  }
+
+  function fmtBytes(n) {
+    n = Math.max(0, Number(n) || 0);
+    if (n < 1024) return fmtInt(Math.round(n)) + ' بايت';
+    var kb = n / 1024;
+    if (kb < 1024) return (Math.round(kb * 10) / 10).toLocaleString('en-US') + ' ك.ب';
+    var mb = kb / 1024;
+    if (mb < 1024) return (Math.round(mb * 10) / 10).toLocaleString('en-US') + ' م.ب';
+    var gb = mb / 1024;
+    return (Math.round(gb * 100) / 100).toLocaleString('en-US') + ' ج.ب';
   }
 
   // ترقية http إلى https (بدون حساسية لحالة الأحرف) — الترقية محاولة أولى فقط، والرابط الأصلي يُجرَّب عند الفشل
@@ -267,7 +295,7 @@
 
   var MAX_FAVS = 500;
   var MAX_RESUMES = 50;
-  var MAX_FAV_SHEIKS = 100;
+  var MAX_FAV_PERSONALITIES = 100;
   var MAX_FAV_PLAYLISTS = 500;
   var VISIT_KEY = 'islampodcast_visit_v1';
   var VISIT_DEDUPE_MS = 30 * 60 * 1000;
@@ -387,7 +415,7 @@
     }
     items.sort(function (a, b) { return (Number(b.addedAt) || 0) - (Number(a.addedAt) || 0); });
     var out = [], seen = Object.create(null);
-    for (var j = 0; j < items.length && out.length < MAX_FAV_SHEIKS; j++) {
+    for (var j = 0; j < items.length && out.length < MAX_FAV_PERSONALITIES; j++) {
       if (seen[items[j].folder]) continue;
       seen[items[j].folder] = true;
       out.push(items[j]);
@@ -508,6 +536,7 @@
         }
       }
     }
+    loadOfflineIndex();
   }
 
   // ==========================================================================
@@ -856,6 +885,545 @@
     haptic('select');
     openExternal(url);
     showToast('فُتح رابط التحميل في المتصفح');
+  }
+
+  // ==========================================================================
+  // الاستماع دون اتصال (Cache Storage + فهرس محلي في localStorage)
+  // ==========================================================================
+
+  function offlineSupported() {
+    return typeof window.caches !== 'undefined' && typeof window.Response === 'function' &&
+      typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function';
+  }
+
+  function offlineNormalizeItem(x) {
+    if (!x || typeof x !== 'object') return null;
+    var url = normalizeUrl(x.url || '');
+    if (!isHttpUrl(url)) return null;
+    return {
+      url: url,
+      title: String(x.title || 'ملف صوتي'),
+      playlistId: x.playlistId ? String(x.playlistId) : '',
+      playlistKind: x.playlistKind === 'quran' ? 'quran' : 'feed',
+      playlistTitle: x.playlistTitle ? String(x.playlistTitle) : '',
+      index: Math.max(0, Number(x.index) || 0),
+      size: Math.max(0, Number(x.size) || 0),
+      mime: x.mime ? String(x.mime) : '',
+      savedAt: Number(x.savedAt) || 0
+    };
+  }
+
+  function offlineRebuildMap() {
+    state.offlineMap = Object.create(null);
+    for (var i = 0; i < state.offlineItems.length; i++) state.offlineMap[state.offlineItems[i].url] = state.offlineItems[i];
+  }
+
+  function loadOfflineIndex() {
+    var arr = readJson(OFFLINE_KEY);
+    var items = [], seen = Object.create(null);
+    if (Array.isArray(arr)) {
+      for (var i = 0; i < arr.length && items.length < MAX_OFFLINE; i++) {
+        var it = offlineNormalizeItem(arr[i]);
+        if (!it || seen[it.url]) continue;
+        seen[it.url] = true;
+        items.push(it);
+      }
+    }
+    items.sort(function (a, b) { return (Number(b.savedAt) || 0) - (Number(a.savedAt) || 0); });
+    state.offlineItems = items;
+    offlineRebuildMap();
+  }
+
+  function saveOfflineIndex() {
+    writeJson(OFFLINE_KEY, state.offlineItems);
+  }
+
+  function isOfflineCached(url) {
+    url = normalizeUrl(url);
+    return !!(url && state.offlineMap[url]);
+  }
+
+  function offlineTotalBytes() {
+    var total = 0;
+    for (var i = 0; i < state.offlineItems.length; i++) total += Number(state.offlineItems[i].size) || 0;
+    return total;
+  }
+
+  function offlineOpenCache() {
+    return window.caches.open(OFFLINE_CACHE);
+  }
+
+  function offlineGetBlob(url) {
+    url = normalizeUrl(url);
+    if (!offlineSupported() || !state.offlineMap[url]) return Promise.resolve(null);
+    return offlineOpenCache().then(function (cache) {
+      return cache.match(url);
+    }).then(function (res) {
+      if (!res) {
+        // الفهرس يشير إلى ملف غير موجود في الكاش (حذفه المتصفح مثلًا) — ننظّف الفهرس
+        if (state.offlineMap[url]) {
+          state.offlineItems = state.offlineItems.filter(function (x) { return x.url !== url; });
+          offlineRebuildMap();
+          saveOfflineIndex();
+          syncOfflineButtons();
+          syncOfflineSettings();
+        }
+        return null;
+      }
+      return res.blob();
+    }).catch(function () { return null; });
+  }
+
+  function offlineReasonFromError(err) {
+    if (!err) return 'network';
+    if (err.offlineReason) return err.offlineReason;
+    var name = String(err.name || '');
+    var msg = String(err.message || '');
+    if (/quota/i.test(name) || /quota/i.test(msg) || /storage/i.test(msg)) return 'quota';
+    return 'network';
+  }
+
+  function offlineErrorMessage(reason) {
+    if (reason === 'unsupported') return 'الحفظ للاستماع دون اتصال غير مدعوم في هذا المتصفح';
+    if (reason === 'invalid') return 'لا يوجد رابط صوتي لهذا الملف';
+    if (reason === 'busy') return 'هذا الملف قيد الحفظ بالفعل';
+    if (reason === 'limit') return 'بلغت الحد الأقصى لعدد الملفات المحفوظة';
+    if (reason === 'http') return 'تعذّر حفظ الملف — الخادم ردّ بخطأ';
+    if (reason === 'timeout') return 'انتهت مهلة حفظ الملف — تحقّق من اتصالك';
+    if (reason === 'quota') return 'المساحة المتاحة على الجهاز لا تكفي لحفظ الملف';
+    if (reason === 'empty') return 'الملف الصوتي فارغ — لم يُحفظ';
+    if (reason === 'aborted') return 'أُلغي حفظ الملف';
+    return 'تعذّر حفظ الملف للاستماع دون اتصال؛ قد لا يسمح الخادم بذلك أو تحقّق من اتصالك';
+  }
+
+  // جلب الصوت كـ Blob مع مهلة خمول (تُجدَّد مع كل جزء يصل) وإمكان الإلغاء
+  function fetchAudioBlob(url, onProgress, registerAbort) {
+    var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+    var timedOut = false, timer = null;
+    function clearTimer() { if (timer) { clearTimeout(timer); timer = null; } }
+    function armTimer() {
+      clearTimer();
+      if (!ctrl) return;
+      timer = setTimeout(function () { timedOut = true; try { ctrl.abort(); } catch (e) {} }, OFFLINE_IDLE_MS);
+    }
+    if (ctrl) {
+      armTimer();
+      if (typeof registerAbort === 'function') {
+        registerAbort(function () { try { ctrl.abort(); } catch (e) {} });
+      }
+    }
+    var opts = { mode: 'cors', credentials: 'omit' };
+    if (ctrl) opts.signal = ctrl.signal;
+    return fetch(url, opts).then(function (res) {
+      if (!res.ok) {
+        var eh = new Error('HTTP ' + res.status);
+        eh.offlineReason = 'http';
+        throw eh;
+      }
+      var type = res.headers.get('content-type') || 'audio/mpeg';
+      var total = Number(res.headers.get('content-length')) || 0;
+      if (res.body && typeof res.body.getReader === 'function' && total > 0 && typeof onProgress === 'function') {
+        var reader = res.body.getReader();
+        var chunks = [], loaded = 0;
+        armTimer();
+        function pump() {
+          return reader.read().then(function (r) {
+            if (r.done) return new Blob(chunks, { type: type });
+            chunks.push(r.value);
+            loaded += (r.value && r.value.byteLength) || 0;
+            armTimer();
+            try { onProgress(loaded, total); } catch (e) {}
+            return pump();
+          });
+        }
+        return pump();
+      }
+      return res.blob().then(function (b) {
+        return (b && b.type) ? b : new Blob([b], { type: type });
+      });
+    }).then(function (blob) {
+      clearTimer();
+      if (!blob || !blob.size) {
+        var ee = new Error('empty');
+        ee.offlineReason = 'empty';
+        throw ee;
+      }
+      return blob;
+    }).catch(function (err) {
+      clearTimer();
+      if (err && err.offlineReason) throw err;
+      if (err && err.name === 'AbortError') {
+        var ea = new Error(timedOut ? 'timeout' : 'aborted');
+        ea.offlineReason = timedOut ? 'timeout' : 'aborted';
+        throw ea;
+      }
+      var en = new Error((err && err.message) || 'network');
+      en.offlineReason = 'cors';
+      throw en;
+    });
+  }
+
+  function offlineSaveItem(item, opts) {
+    opts = opts || {};
+    var url = normalizeUrl((item && item.url) || '');
+    function fail(reason) {
+      if (!opts.silent) {
+        showToast(offlineErrorMessage(reason));
+        haptic('error');
+      }
+      return { ok: false, reason: reason };
+    }
+    if (!offlineSupported()) return Promise.resolve(fail('unsupported'));
+    if (!isHttpUrl(url)) return Promise.resolve(fail('invalid'));
+    if (isOfflineCached(url)) return Promise.resolve({ ok: true, cached: true });
+    if (state.offlineSaving[url]) return Promise.resolve({ ok: false, reason: 'busy' });
+    if (state.offlineItems.length >= MAX_OFFLINE) return Promise.resolve(fail('limit'));
+    var epoch = state.offlineEpoch;
+    state.offlineSaving[url] = true;
+    syncOfflineButtons();
+    syncOfflineSettings();
+    function cleanup() {
+      delete state.offlineSaving[url];
+      delete state.offlineAbort[url];
+    }
+    var registerAbort = function (fn) {
+      state.offlineAbort[url] = fn;
+      if (typeof opts.registerAbort === 'function') opts.registerAbort(fn);
+    };
+    return fetchAudioBlob(url, opts.onProgress, registerAbort).then(function (blob) {
+      if ((opts.isCancelled && opts.isCancelled()) || state.offlineEpoch !== epoch) {
+        var ec = new Error('aborted');
+        ec.offlineReason = 'aborted';
+        throw ec;
+      }
+      var mime = blob.type || 'audio/mpeg';
+      return offlineOpenCache().then(function (cache) {
+        return cache.put(url, new Response(blob, {
+          status: 200,
+          headers: { 'Content-Type': mime, 'Content-Length': String(blob.size) }
+        })).then(function () { return cache; });
+      }).then(function (cache) {
+        if (state.offlineEpoch !== epoch) {
+          try { cache.delete(url); } catch (e3) {}
+          var ex = new Error('aborted');
+          ex.offlineReason = 'aborted';
+          throw ex;
+        }
+        var meta = offlineNormalizeItem({
+          url: url,
+          title: (item && item.title) || 'ملف صوتي',
+          playlistId: (item && item.playlistId) || '',
+          playlistKind: (item && item.playlistKind) || 'feed',
+          playlistTitle: (item && item.playlistTitle) || '',
+          index: (item && item.index) || 0,
+          size: blob.size,
+          mime: blob.type || '',
+          savedAt: Date.now()
+        });
+        state.offlineItems = state.offlineItems.filter(function (x) { return x.url !== url; });
+        if (meta) state.offlineItems.unshift(meta);
+        if (state.offlineItems.length > MAX_OFFLINE) state.offlineItems.length = MAX_OFFLINE;
+        offlineRebuildMap();
+        saveOfflineIndex();
+        cleanup();
+        syncOfflineButtons();
+        syncOfflineSettings();
+        return { ok: true };
+      });
+    }).catch(function (err) {
+      cleanup();
+      var reason = offlineReasonFromError(err);
+      if (offlineSupported() && reason !== 'aborted') {
+        try { offlineOpenCache().then(function (c) { return c.delete(url); }).catch(function () {}); } catch (e4) {}
+      }
+      syncOfflineButtons();
+      syncOfflineSettings();
+      return fail(reason);
+    });
+  }
+
+  function offlineDelete(url, opts) {
+    opts = opts || {};
+    url = normalizeUrl(url);
+    var existed = isOfflineCached(url);
+    if (state.offlineAbort[url]) { try { state.offlineAbort[url](); } catch (e) {} }
+    state.offlineItems = state.offlineItems.filter(function (x) { return x.url !== url; });
+    offlineRebuildMap();
+    saveOfflineIndex();
+    var p = offlineSupported() ? offlineOpenCache().then(function (c) { return c.delete(url); }).catch(function () { return false; }) : Promise.resolve(false);
+    return p.then(function () {
+      syncOfflineButtons();
+      syncOfflineSettings();
+      if (existed && !opts.silent) showToast('حُذف الملف من الاستماع دون اتصال');
+      return existed;
+    });
+  }
+
+  function offlineDeleteAll(opts) {
+    opts = opts || {};
+    state.offlineEpoch = (state.offlineEpoch || 0) + 1;
+    if (state.offlineJob) {
+      state.offlineJob.cancel = true;
+      if (state.offlineJob.abortCurrent) { try { state.offlineJob.abortCurrent(); } catch (e) {} }
+    }
+    var keys = Object.keys(state.offlineAbort);
+    for (var i = 0; i < keys.length; i++) {
+      try { state.offlineAbort[keys[i]](); } catch (e2) {}
+    }
+    state.offlineItems = [];
+    offlineRebuildMap();
+    saveOfflineIndex();
+    var p = offlineSupported() ? window.caches.delete(OFFLINE_CACHE).catch(function () { return false; }) : Promise.resolve(false);
+    return p.then(function () {
+      syncOfflineButtons();
+      syncOfflineSettings();
+      if (!opts.silent) showToast('حُذفت كل الملفات المحفوظة');
+    });
+  }
+
+  function offlinePlaylistEntries(ep) {
+    var out = [];
+    if (!ep || ep.status !== 'ready' || !ep.items) return out;
+    for (var i = 0; i < ep.items.length; i++) {
+      var it = ep.items[i];
+      var u = normalizeUrl((it && it.url) || '');
+      if (!isHttpUrl(u)) continue;
+      out.push({
+        url: u,
+        title: it.title || ('الحلقة ' + (i + 1)),
+        playlistId: ep.key || '',
+        playlistKind: ep.kind === 'quran' ? 'quran' : 'feed',
+        playlistTitle: (ep.node && ep.node.title) || '',
+        index: i
+      });
+    }
+    return out;
+  }
+
+  function offlineTogglePlaylist() {
+    var ep = state.episodes;
+    if (!ep || ep.status !== 'ready' || !ep.items || !ep.items.length) return;
+    var existing = state.offlineJob;
+    if (existing && !existing.finished) {
+      if (existing.playlistId === ep.key) {
+        existing.cancel = true;
+        if (existing.abortCurrent) { try { existing.abortCurrent(); } catch (e) {} }
+        showToast('جارٍ إيقاف الحفظ…');
+        syncOfflineButtons();
+        return;
+      }
+      showToast('هناك حفظ جارٍ لقائمة أخرى — أوقفه أولًا');
+      return;
+    }
+    if (!offlineSupported()) {
+      showToast(offlineErrorMessage('unsupported'));
+      haptic('error');
+      return;
+    }
+    var entries = offlinePlaylistEntries(ep);
+    var todo = entries.filter(function (x) { return !isOfflineCached(x.url); });
+    if (!todo.length) {
+      showToast('كل حلقات القائمة محفوظة للاستماع دون اتصال');
+      return;
+    }
+    var job = {
+      playlistId: ep.key,
+      title: (ep.node && ep.node.title) || '',
+      total: entries.length,
+      done: entries.length - todo.length,
+      failed: 0,
+      failReason: '',
+      cancel: false,
+      finished: false,
+      abortCurrent: null
+    };
+    state.offlineJob = job;
+    syncOfflineButtons();
+    syncOfflineSettings();
+    haptic('select');
+    var pos = 0;
+    function finish() {
+      if (job.finished) return;
+      job.finished = true;
+      job.abortCurrent = null;
+      if (state.offlineJob === job) state.offlineJob = null;
+      syncOfflineButtons();
+      syncOfflineSettings();
+      if (job.cancel) {
+        showToast('أُوقف الحفظ — حُفظ ' + fmtInt(job.done) + ' من ' + fmtInt(job.total));
+      } else if (job.failed) {
+        showToast('حُفظ ' + fmtInt(job.done) + ' من ' + fmtInt(job.total) + ' — ' + offlineErrorMessage(job.failReason || 'network'));
+      } else {
+        showToast('حُفظت القائمة للاستماع دون اتصال (' + resumeCountLabel(job.done) + ')');
+      }
+      haptic(job.failed || job.cancel ? 'error' : 'success');
+    }
+    function next() {
+      if (job.finished) return;
+      if (job.cancel) { finish(); return; }
+      if (pos >= todo.length) { finish(); return; }
+      var entry = todo[pos++];
+      syncOfflineButtons();
+      offlineSaveItem(entry, {
+        silent: true,
+        isCancelled: function () { return job.cancel; },
+        registerAbort: function (fn) { job.abortCurrent = fn; }
+      }).then(function (res) {
+        if (job.finished) return;
+        job.abortCurrent = null;
+        if (job.cancel) { finish(); return; }
+        if (res && res.ok) job.done++;
+        else {
+          job.failed++;
+          if (!job.failReason && res && res.reason) job.failReason = res.reason;
+        }
+        syncOfflineButtons();
+        syncOfflineSettings();
+        next();
+      });
+    }
+    next();
+  }
+
+  function updateSheetOffline() {
+    var btn = $('#sheetOfflineBtn'), label = $('#sheetOfflineLabel');
+    if (!btn) return;
+    var item = currentItem();
+    var supported = offlineSupported();
+    var url = item ? normalizeUrl(item.url || '') : '';
+    var cached = !!(url && isOfflineCached(url));
+    var saving = !!(url && state.offlineSaving[url]);
+    btn.hidden = !supported;
+    btn.disabled = !item || !supported;
+    btn.setAttribute('aria-pressed', cached ? 'true' : 'false');
+    btn.classList.toggle('is-on', cached);
+    btn.classList.toggle('is-saving', saving);
+    btn.setAttribute('aria-label', saving ? 'جارٍ حفظ الملف للاستماع دون اتصال' : cached ? 'حذف الملف الحالي من الاستماع دون اتصال' : 'حفظ الملف الحالي للاستماع دون اتصال');
+    if (label) label.textContent = saving ? 'جارٍ الحفظ…' : cached ? 'محفوظ دون اتصال' : 'حفظ دون اتصال';
+  }
+
+  function syncOfflineButtons() {
+    var supported = offlineSupported();
+    if (state.episodes && state.episodes.status === 'ready' && state.episodes.items) {
+      var rows = $$('.ep-row[data-ep-index]', view);
+      for (var i = 0; i < rows.length; i++) {
+        var btn = $('.ep-offline', rows[i]);
+        if (!btn) continue;
+        var idx = Number(rows[i].getAttribute('data-ep-index'));
+        var it = state.episodes.items[idx];
+        if (!it) continue;
+        var u = normalizeUrl(it.url || '');
+        var cached = !!u && isOfflineCached(u);
+        var saving = !!u && !!state.offlineSaving[u];
+        var sig = (cached ? '1' : '0') + (saving ? 's' : '');
+        if (btn.getAttribute('data-offline-state') === sig) continue;
+        btn.setAttribute('data-offline-state', sig);
+        btn.setAttribute('aria-pressed', cached ? 'true' : 'false');
+        btn.classList.toggle('is-saving', saving);
+        btn.setAttribute('aria-label', (saving ? 'جارٍ حفظ الملف للاستماع دون اتصال: ' : cached ? 'حذف من الاستماع دون اتصال: ' : 'حفظ للاستماع دون اتصال: ') + (it.title || ''));
+        btn.setAttribute('title', saving ? 'جارٍ الحفظ…' : cached ? 'محفوظ للاستماع دون اتصال — اضغط للحذف' : 'حفظ للاستماع دون اتصال');
+      }
+    }
+    var plBtn = $('#offlinePlaylistBtn');
+    if (plBtn) {
+      var label = $('.offline-btn-label', plBtn);
+      var ep = state.episodes;
+      var entries = offlinePlaylistEntries(ep);
+      var total = entries.length;
+      var cachedN = 0;
+      for (var k = 0; k < entries.length; k++) if (isOfflineCached(entries[k].url)) cachedN++;
+      var job = state.offlineJob;
+      var active = !!(job && !job.finished && ep && job.playlistId === ep.key);
+      var stateName = 'idle', text = 'حفظ للاستماع دون اتصال', disabled = !supported || !total;
+      if (!supported) text = 'غير مدعوم';
+      else if (!ep || ep.status !== 'ready' || !total) text = 'حفظ للاستماع دون اتصال';
+      else if (active) { stateName = 'saving'; text = 'إيقاف الحفظ (' + fmtInt(Math.min(job.done, job.total)) + '/' + fmtInt(job.total) + ')'; }
+      else if (cachedN >= total && total > 0) { stateName = 'cached'; text = 'محفوظة دون اتصال'; }
+      else if (cachedN > 0) { stateName = 'partial'; text = 'إكمال الحفظ (' + fmtInt(cachedN) + '/' + fmtInt(total) + ')'; }
+      plBtn.disabled = disabled;
+      plBtn.setAttribute('aria-pressed', stateName === 'cached' ? 'true' : 'false');
+      plBtn.setAttribute('data-offline-state', stateName);
+      plBtn.classList.toggle('is-on', stateName === 'cached');
+      plBtn.classList.toggle('is-saving', stateName === 'saving');
+      if (label) label.textContent = text;
+      plBtn.setAttribute('aria-label', stateName === 'saving' ? 'إيقاف حفظ القائمة للاستماع دون اتصال' : stateName === 'cached' ? 'القائمة محفوظة للاستماع دون اتصال' : 'حفظ القائمة للاستماع دون اتصال');
+    }
+    updateSheetOffline();
+  }
+
+  function syncOfflineSettings() {
+    if (!settingsSheet) return;
+    var supported = offlineSupported();
+    var summaryEl = $('#offlineSummary', settingsSheet);
+    var listEl = $('#offlineList', settingsSheet);
+    var clearBtn = $('#offlineClearAll', settingsSheet);
+    var items = state.offlineItems || [];
+    if (summaryEl) {
+      if (!supported) {
+        summaryEl.textContent = 'الاستماع دون اتصال غير مدعوم في هذا المتصفح.';
+      } else if (!items.length) {
+        summaryEl.textContent = 'لا توجد ملفات محفوظة. افتح قائمة أو حلقة ثم اضغط «حفظ للاستماع دون اتصال» — تُحفظ على هذا الجهاز فقط.';
+      } else {
+        var total = offlineTotalBytes();
+        var baseText = fmtInt(items.length) + ' ملف محفوظ • الحجم ' + fmtBytes(total);
+        summaryEl.textContent = baseText;
+        if (navigator.storage && typeof navigator.storage.estimate === 'function') {
+          var rev = ++state.offlineEstRev;
+          navigator.storage.estimate().then(function (est) {
+            if (rev !== state.offlineEstRev) return;
+            if (!est) return;
+            var usage = Number(est.usage) || 0, quota = Number(est.quota) || 0;
+            if (usage > 0) {
+              summaryEl.textContent = baseText + ' • مستخدم من التخزين ' + fmtBytes(usage) + (quota > 0 ? ' من ' + fmtBytes(quota) : '');
+            }
+          }).catch(function () {});
+        }
+      }
+    }
+    if (clearBtn) {
+      clearBtn.hidden = !supported || !items.length;
+      clearBtn.disabled = !items.length;
+      clearBtn.textContent = state.offlineClearArmed ? 'تأكيد الحذف؟' : 'حذف الكل';
+      clearBtn.classList.toggle('is-danger', state.offlineClearArmed);
+    }
+    if (listEl) {
+      if (!items.length) {
+        listEl.innerHTML = supported ? '' : '<p class="offline-empty">استخدم متصفحًا أو إصدارًا أحدث من تيليجرام لدعم الحفظ دون اتصال.</p>';
+      } else {
+        listEl.innerHTML = items.map(function (m) {
+          var parts = [];
+          if (m.playlistTitle) parts.push(m.playlistTitle);
+          if (m.size > 0) parts.push(fmtBytes(m.size));
+          var sub = parts.join(' • ');
+          return '<div class="offline-item" data-offline-url="' + esc(m.url) + '">' +
+            '<span class="offline-item-icon" aria-hidden="true">' + icon('offline') + '</span>' +
+            '<span class="offline-item-text">' +
+              '<b class="offline-item-title">' + esc(m.title) + '</b>' +
+              (sub ? '<small class="offline-item-sub">' + esc(sub) + '</small>' : '') +
+            '</span>' +
+            '<button class="ep-act offline-item-del" type="button" data-action="offline-delete" data-offline-url="' + esc(m.url) + '" aria-label="' + esc('حذف من الاستماع دون اتصال: ' + m.title) + '" title="حذف الملف المحفوظ">' + icon('trash') + '</button>' +
+          '</div>';
+        }).join('');
+      }
+    }
+  }
+
+  function offlineClearClick() {
+    var btn = $('#offlineClearAll');
+    if (!btn) return;
+    if (!state.offlineClearArmed) {
+      state.offlineClearArmed = true;
+      clearTimeout(state.offlineClearTimer);
+      state.offlineClearTimer = setTimeout(function () {
+        state.offlineClearArmed = false;
+        syncOfflineSettings();
+      }, 4000);
+      syncOfflineSettings();
+      return;
+    }
+    state.offlineClearArmed = false;
+    clearTimeout(state.offlineClearTimer);
+    offlineDeleteAll();
   }
 
   // ==========================================================================
@@ -1653,8 +2221,8 @@
     if (p === 'about') return '#/about';
     // اسم ملف OPML مباشرة بدون بادئة (مثل othmanalkhamees أو BelWahinhya)
     var opmlKey = p.toLowerCase();
-    if (Object.prototype.hasOwnProperty.call(STARTAPP_PERSONALITYS, opmlKey)) {
-      var folder = STARTAPP_PERSONALITYS[opmlKey];
+    if (Object.prototype.hasOwnProperty.call(STARTAPP_PERSONALITIES, opmlKey)) {
+      var folder = STARTAPP_PERSONALITIES[opmlKey];
       return (folder && findPersonality(folder)) ? '#/personality/' + encodeURIComponent(folder) : '';
     }
     if (p.indexOf('quran_') === 0) {
@@ -2142,6 +2710,12 @@
         favHeartsHtml() + '<span class="fav-btn-label">' + (favOn ? 'في المفضلة' : 'المفضلة') + '</span></button>';
     }
     actions += '<button id="playAllBtn" class="btn btn-gold" type="button" data-action="play-all" disabled>' + icon('play') + '<span>تشغيل الكل</span></button>';
+    if (opts.offline) {
+      actions += '<button id="offlinePlaylistBtn" class="btn btn-ghost btn-small pl-offline-btn" type="button" data-action="offline-playlist" aria-pressed="false" disabled>' +
+        '<svg class="icon ic-offline" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-offline"></use></svg>' +
+        '<svg class="icon ic-offline-on" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"></use></svg>' +
+        '<span class="offline-btn-label">حفظ للاستماع دون اتصال</span></button>';
+    }
     if (opts.sourceUrl) {
       actions += '<a class="btn btn-ghost btn-small" href="' + esc(opts.sourceUrl) + '" data-external target="_blank" rel="noopener">' + icon('external') + '<span>' + esc(opts.sourceLabel || 'المصدر') + '</span></a>';
     }
@@ -2184,7 +2758,8 @@
       sourceUrl: blobUrl(node.id),
       sourceLabel: 'الملف الأصلي',
       pageLink: true,
-      favId: node.id
+      favId: node.id,
+      offline: true
     }) + '<section aria-labelledby="epsTitle">' +
       '<div class="section-head"><h2 class="section-title" id="epsTitle">الحلقات</h2>' +
       '<span class="section-meta">بالترتيب الأصلي من 1 إلى <span class="num">' + fmtInt(node.episodeCount) + '</span></span></div>' +
@@ -2211,7 +2786,8 @@
       chipsHtml: chips,
       sourceUrl: node.feedUrl,
       sourceLabel: 'المصدر',
-      favId: node.id
+      favId: node.id,
+      offline: true
     }) + '<section aria-labelledby="epsTitle">' +
       '<div class="section-head"><h2 class="section-title" id="epsTitle">السور</h2>' +
       '<span class="section-meta">اضغط على أي سورة للاستماع</span></div>' +
@@ -2264,6 +2840,7 @@
       syncPlaylistDescription(epState);
       syncPlaylistPageLink(epState);
       syncEpisodeHighlight();
+      syncOfflineButtons();
       applyPendingEpisode(epState);
     }).catch(function (err) {
       if (token !== state.routeToken || state.episodes !== epState) return;
@@ -2273,6 +2850,7 @@
       epState.description = '';
       syncPlaylistDescription(epState);
       syncPlaylistPageLink(epState);
+      syncOfflineButtons();
       var box = $('#episodes');
       if (!box) return;
       var name = epState.node.kind === 'quran' ? 'خلاصة القارئ' : 'ملف القائمة';
@@ -2326,6 +2904,9 @@
             '<span class="eq"><i></i><i></i><i></i><i></i></span>' +
           '</span>' +
         '</button>' +
+        (offlineSupported() ? '<button class="ep-act ep-offline" type="button" data-action="offline-episode" data-ep-index="' + i + '" aria-pressed="false" aria-label="' + esc('حفظ للاستماع دون اتصال: ' + it.title) + '" title="حفظ للاستماع دون اتصال">' +
+          icon('offline', 'ic-offline') + icon('check', 'ic-offline-on') +
+        '</button>' : '') +
         '<button class="ep-act ep-dl" type="button" data-action="download-episode" data-ep-index="' + i + '" aria-label="' + esc('تحميل: ' + it.title) + '" title="تحميل الحلقة">' + icon('download') + '</button>' +
         '<button class="ep-act ep-fav" type="button" data-action="toggle-fav" data-ep-index="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc((on ? 'إزالة من المفضلة: ' : 'إضافة إلى المفضلة: ') + it.title) + '" title="المفضلة">' +
           '<svg class="icon ic-heart" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"></use></svg>' +
@@ -2370,11 +2951,13 @@
         '<li><b>بحث فوري</b> في عناوين الحلقات والأقسام والقوائم والقرّاء.</li>' +
         '<li><b>أكمل الإستماع</b> لاستئناف أي ملف فتحته من حيث توقفت، مع إمكانية حذف ما لا تريد إكماله.</li>' +
         '<li><b>المفضلة</b> للشخصيات وقوائم التشغيل والحلقات، ومزامنتها بين أجهزتك عبر التخزين السحابي في تيليجرام.</li>' +
-        '<li><b>الإعدادات</b>: صور الشخصيات أو الشعار بدلًا منها، طريقة العرض (كبيرة أو متوسطة أو قائمة)، وإحصاءات الاستخدام.</li>' +
+        '<li><b>الاستماع دون اتصال</b>: احفظ قائمة كاملة أو حلقة واحدة على جهازك لتشغيلها دون إنترنت، مع عرضها وحذفها من الإعدادات.</li>' +
+        '<li><b>الإعدادات</b>: صور الشخصيات أو الشعار بدلًا منها، طريقة العرض (كبيرة أو متوسطة أو قائمة)، الملفات المحفوظة دون اتصال، وإحصاءات الاستخدام.</li>' +
         '<li><b>مشغّل كامل</b>: سرعات <span class="num">1×</span>–<span class="num">1.3×</span>، مؤقّت نوم، تكرار، تشغيل عشوائي، وتحميل الحلقات.</li>' +
       '</ul></section>' +
       '<section class="about-section"><h2 class="section-title">الخصوصية</h2><ul class="about-list">' +
         '<li>لا نطلب تسجيل دخول ولا حسابات، ولا نجمع بيانات شخصية؛ المفضلة والإعدادات و«أكمل الإستماع» تُحفظ على جهازك وفي <span dir="ltr">Telegram CloudStorage</span> إن توفر.</li>' +
+        '<li>الملفات المحفوظة للاستماع دون اتصال تبقى على جهازك فقط ولا تُرفع إلى أي خادم أو إلى التخزين السحابي، ويمكنك حذفها في أي وقت من الإعدادات.</li>' +
         '<li>لأغراض الإحصاء فقط نرسل عدّادات مجهولة بلا معرّفات شخصية (فتح التطبيق، ومرات تشغيل الشخصية والقائمة والملف) إلى خدمة <span dir="ltr">Abacus</span> العامة، وتظهر مجمّعة في «الإعدادات». المكتبة تعمل كاملة حتى لو تعذّر الاتصال بها.</li>' +
       '</ul></section>' +
       '<section class="about-section"><h2 class="section-title">تواصل</h2>' +
@@ -2671,12 +3254,32 @@
 
   // ---------- التشغيل ----------
 
+  function revokeOfflinePlayUrl() {
+    if (state.offlinePlayUrl) {
+      try { URL.revokeObjectURL(state.offlinePlayUrl); } catch (e) {}
+      state.offlinePlayUrl = '';
+    }
+  }
+
+  // تعيين مصدر الصوت مع الإبقاء على الرابط الأصلي في dataset.src (للاستئناف وإعادة المحاولة)
+  function setAudioSource(src, datasetSrc) {
+    var oldBlob = state.offlinePlayUrl;
+    audio.dataset.src = datasetSrc;
+    audio.src = src;
+    if (src !== datasetSrc) state.offlinePlayUrl = src;
+    else state.offlinePlayUrl = '';
+    if (oldBlob && oldBlob !== src) {
+      try { URL.revokeObjectURL(oldBlob); } catch (e) {}
+    }
+  }
+
   function playIndex(i, startAt) {
     if (i < 0 || i >= state.queue.length) return;
     var item = state.queue[i];
     if (!item) return;
     if (item.url !== state.resumeDismissed) state.resumeDismissed = '';
     var wasSameSrc = audio.dataset.src === item.url && !audio.error;
+    var seq = ++state.playSeq;
     state.qIndex = i;
     statsRecordPlay(item);
     state.error = false;
@@ -2688,20 +3291,52 @@
     // موضع البداية يُطبَّق عند معرفة المدة (applyPendingSeek) بلا إسقاطه إن لم تكن المدة معروفة بعد
     state.lastStartAt = (isFinite(start) && start > 1) ? start : 0;
     state.pendingSeek = state.lastStartAt;
-    if (!wasSameSrc) {
-      audio.dataset.src = item.url;
-      audio.src = item.url;
-    } else if (state.pendingSeek > 0) {
-      try { audio.currentTime = state.pendingSeek; } catch (e) {}
-      state.pendingSeek = 0;
-    } else if (audio.ended) {
-      try { audio.currentTime = 0; } catch (e) {}
-    }
     try { audio.playbackRate = state.speed; } catch (e) {}
     state.shufflePlayed.add(i);
     state.lastResumeSaveAt = Date.now();
     // لا نكتب الاستئناف هنا: يُكتب فقط بعد نجاح التشغيل فعليًا (timeupdate / pause / إيقاف يدوي)
     haptic('light');
+    if (wasSameSrc) {
+      if (state.pendingSeek > 0) {
+        try { audio.currentTime = state.pendingSeek; } catch (e) {}
+        state.pendingSeek = 0;
+      } else if (audio.ended) {
+        try { audio.currentTime = 0; } catch (e) {}
+      }
+      updatePlayerUI();
+      attemptPlay(i);
+      return;
+    }
+    if (isOfflineCached(item.url)) {
+      // التشغيل من النسخة المحفوظة محليًا (يعمل دون اتصال)
+      updatePlayerUI();
+      offlineGetBlob(item.url).then(function (blob) {
+        if (seq !== state.playSeq || state.qIndex !== i) return;
+        var blobUrl = '';
+        if (blob) { try { blobUrl = URL.createObjectURL(blob); } catch (e) { blobUrl = ''; } }
+        if (!blobUrl) {
+          setAudioSource(item.url, item.url);
+          try { audio.playbackRate = state.speed; } catch (e2) {}
+          updatePlayerUI();
+          attemptPlay(i);
+          return;
+        }
+        setAudioSource(blobUrl, item.url);
+        try { audio.playbackRate = state.speed; } catch (e3) {}
+        if (state.pendingSeek > 0) {
+          try { audio.currentTime = state.pendingSeek; } catch (e4) {}
+        }
+        updatePlayerUI();
+        attemptPlay(i);
+      }).catch(function () {
+        if (seq !== state.playSeq || state.qIndex !== i) return;
+        setAudioSource(item.url, item.url);
+        updatePlayerUI();
+        attemptPlay(i);
+      });
+      return;
+    }
+    setAudioSource(item.url, item.url);
     updatePlayerUI();
     attemptPlay(i);
   }
@@ -2956,6 +3591,7 @@
     if (state.qIndex < 0 && !state.queue.length) return;
     // نحفظ آخر موضع قبل المسح حتى يعمل شريط «أكمل الإستماع»
     if (state.qIndex >= 0 && currentItem()) writeResume(audio.currentTime || 0, true);
+    state.playSeq++;
     state.qIndex = -1;
     state.queue = [];
     state.queueKey = null;
@@ -2979,6 +3615,7 @@
     audio.removeAttribute('src');
     try { delete audio.dataset.src; } catch (e) { audio.dataset.src = ''; }
     try { audio.load(); } catch (e) {}
+    revokeOfflinePlayUrl();
     clearMediaSession();
     updatePlayerUI();
     haptic('light');
@@ -3158,6 +3795,7 @@
       if (state.sheetOpen) closeSheet();
       syncEpisodeHighlight();
       updateSheetFav();
+      updateSheetOffline();
       updateModeUI();
       updateTimerUI();
       return;
@@ -3204,6 +3842,7 @@
     updateModeUI();
     updateTimerUI();
     updateSheetFav();
+    updateSheetOffline();
   }
 
   // ---------- الإعدادات: طريقة العرض وصور الشخصيات ----------
@@ -3374,6 +4013,7 @@
     state.settingsOpen = true;
     state.settingsLastFocus = document.activeElement;
     syncSettingsUi();
+    syncOfflineSettings();
     sheetBackdrop.hidden = false;
     settingsSheet.hidden = false;
     document.body.classList.add('sheet-open');
@@ -3446,7 +4086,7 @@
     state.loading = true;
     state.error = false;
     state.pendingSeek = state.pendingSeek || state.lastStartAt || 0;
-    try { audio.src = item.httpUrl; } catch (e) { return false; }
+    try { setAudioSource(item.httpUrl, item.url); } catch (e) { return false; }
     try { audio.playbackRate = state.speed; } catch (e2) {}
     updatePlayerUI();
     attemptPlay(state.qIndex);
@@ -3511,6 +4151,19 @@
     });
     audio.addEventListener('error', function () {
       if (!audio.dataset.src || state.qIndex < 0) return;
+      // فشل تشغيل النسخة المحفوظة: نعود للشبكة بنفس الرابط
+      if (state.offlinePlayUrl && audio.src === state.offlinePlayUrl) {
+        var net = audio.dataset.src;
+        var idx = state.qIndex;
+        state.playSeq++;
+        state.loading = true;
+        state.error = false;
+        try { setAudioSource(net, net); } catch (e) {}
+        try { audio.playbackRate = state.speed; } catch (e2) {}
+        updatePlayerUI();
+        attemptPlay(idx);
+        return;
+      }
       if (retryViaHttpIfNeeded()) return;
       markPlaybackError();
     });
@@ -3540,6 +4193,9 @@
         var modeBtn = t.closest('[data-card-mode]');
         if (modeBtn) { setCardMode(modeBtn.getAttribute('data-card-mode')); return; }
         if (t.closest('#showImagesToggle')) { setShowImages(state.showImages === false); return; }
+        if (t.closest('#offlineClearAll')) { offlineClearClick(); return; }
+        var offDel = t.closest('[data-action="offline-delete"]');
+        if (offDel) { offlineDelete(offDel.getAttribute('data-offline-url') || ''); haptic('select'); return; }
         if (t.closest('#statsRefresh') || t.closest('[data-stats-retry]')) { loadStats(true); return; }
       });
       // تنقّل لوحة المفاتيح داخل مجموعة أزرار طريقة العرض (radiogroup) — RTL: اليسار للأمام
@@ -3603,6 +4259,26 @@
     });
     var sheetDl = $('#sheetDownloadBtn');
     if (sheetDl) sheetDl.addEventListener('click', function () { downloadEpisode(currentItem()); });
+    var sheetOff = $('#sheetOfflineBtn');
+    if (sheetOff) sheetOff.addEventListener('click', function () {
+      var item = currentItem();
+      if (!item) return;
+      var u = normalizeUrl(item.url || '');
+      if (isOfflineCached(u)) { haptic('select'); offlineDelete(u); return; }
+      if (state.offlineSaving[u]) { showToast('هذا الملف قيد الحفظ بالفعل'); return; }
+      haptic('select');
+      var fe = favEntryForCurrent() || {};
+      var entry = {
+        url: u, title: item.title || 'ملف صوتي',
+        playlistId: fe.playlistId || '',
+        playlistKind: fe.playlistKind === 'quran' ? 'quran' : 'feed',
+        playlistTitle: fe.playlistTitle || '',
+        index: Number(fe.itemIndex) || 0
+      };
+      offlineSaveItem(entry).then(function (res) {
+        if (res && res.ok) { haptic('success'); showToast('حُفظ للاستماع دون اتصال'); }
+      });
+    });
     var sheetStop = $('#sheetStopBtn');
     if (sheetStop) sheetStop.addEventListener('click', stopPlayback);
     $('#errorSourceBtn').addEventListener('click', function () {
@@ -3690,6 +4366,32 @@
         } else if (action === 'download-episode') {
           var di = Number(act.getAttribute('data-ep-index'));
           if (state.episodes && state.episodes.status === 'ready') downloadEpisode(state.episodes.items[di]);
+        } else if (action === 'offline-episode') {
+          var ofi = Number(act.getAttribute('data-ep-index'));
+          var ofEp = state.episodes;
+          if (ofEp && ofEp.status === 'ready' && ofEp.items && ofEp.items[ofi]) {
+            var ofIt = ofEp.items[ofi];
+            var ofU = normalizeUrl(ofIt.url || '');
+            if (isOfflineCached(ofU)) {
+              haptic('select');
+              offlineDelete(ofU);
+            } else if (state.offlineSaving[ofU]) {
+              showToast('هذا الملف قيد الحفظ بالفعل');
+            } else {
+              haptic('select');
+              offlineSaveItem({
+                url: ofU, title: ofIt.title || ('الحلقة ' + (ofi + 1)),
+                playlistId: ofEp.key || '',
+                playlistKind: ofEp.kind === 'quran' ? 'quran' : 'feed',
+                playlistTitle: (ofEp.node && ofEp.node.title) || '',
+                index: ofi
+              }).then(function (res) {
+                if (res && res.ok) { haptic('success'); showToast('حُفظ للاستماع دون اتصال'); }
+              });
+            }
+          }
+        } else if (action === 'offline-playlist') {
+          offlineTogglePlaylist();
         } else if (action === 'toggle-fav') {
           var ti = Number(act.getAttribute('data-ep-index'));
           if (state.episodes && state.episodes.status === 'ready') toggleFavorite(favEntryForEpisode(state.episodes, ti));

@@ -1213,3 +1213,50 @@ body.sheet-open .toast { bottom: calc(18px + var(--safe-bottom) + var(--content-
 @media (min-width: 1040px) {
   .home-grid.mode-medium { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* ==========================================================================
+   الاستماع دون اتصال (أزرار الحفظ + قسم الإعدادات)
+   ========================================================================== */
+.ep-offline { color: var(--text-2); }
+.ep-offline .ic-offline-on { display: none; }
+.ep-offline[aria-pressed='true'] { color: var(--gold); }
+.ep-offline[aria-pressed='true'] .ic-offline { display: none; }
+.ep-offline[aria-pressed='true'] .ic-offline-on { display: block; }
+.ep-offline.is-saving .ic-offline { animation: spin .9s linear infinite; }
+.ep-offline.is-saving { opacity: .6; pointer-events: none; }
+
+.pl-offline-btn { gap: 6px; }
+.pl-offline-btn .ic-offline-on { display: none; }
+.pl-offline-btn[aria-pressed='true'], .pl-offline-btn.is-on {
+  color: var(--gold); border-color: var(--line-gold-52); background: var(--gold-soft);
+}
+.pl-offline-btn[aria-pressed='true'] .ic-offline, .pl-offline-btn.is-on .ic-offline { display: none; }
+.pl-offline-btn[aria-pressed='true'] .ic-offline-on, .pl-offline-btn.is-on .ic-offline-on { display: block; }
+.pl-offline-btn.is-saving { color: var(--gold); border-color: var(--line-gold-40); }
+
+#sheetOfflineBtn .ic-offline-on { display: none; }
+#sheetOfflineBtn[aria-pressed='true'] .ic-offline { display: none; }
+#sheetOfflineBtn[aria-pressed='true'] .ic-offline-on { display: block; }
+#sheetOfflineBtn[aria-pressed='true'], #sheetOfflineBtn.is-on { color: var(--gold); border-color: var(--line-gold-46); background: var(--gold-soft); }
+#sheetOfflineBtn.is-saving { opacity: .7; }
+
+.offline-section { gap: 10px; }
+.offline-summary { font-size: .76rem; color: var(--muted); line-height: 1.7; }
+.offline-clear { min-height: 34px; padding: 0 12px; font-size: .76rem; border-radius: 999px; }
+.offline-clear.is-danger { color: var(--danger); border-color: var(--danger-border); background: var(--danger-bg); }
+.offline-list { display: flex; flex-direction: column; gap: 6px; max-height: 280px; overflow-y: auto; }
+.offline-list:empty { display: none; }
+.offline-item {
+  display: flex; align-items: stretch; border-radius: 14px; overflow: hidden;
+  background: var(--surface-2); border: 1px solid var(--border);
+}
+.offline-item-icon {
+  width: 40px; flex: none; display: inline-flex; align-items: center; justify-content: center; color: var(--gold);
+}
+.offline-item-icon .icon { width: 19px; height: 19px; }
+.offline-item-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 9px 4px; }
+.offline-item-title { font-size: .82rem; font-weight: 600; color: var(--text); line-height: 1.55; overflow-wrap: anywhere; }
+.offline-item-sub { font-size: .7rem; color: var(--muted); line-height: 1.5; overflow-wrap: anywhere; }
+.offline-item-del { width: 42px; color: var(--muted); }
+.offline-item-del:hover { color: var(--danger); background: var(--danger-bg); }
+.offline-empty { font-size: .76rem; color: var(--muted); line-height: 1.65; }

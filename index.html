@@ -139,6 +139,16 @@
       <circle cx="8.6" cy="9.4" r="1.5" fill="currentColor"/>
       <path d="M4.8 17.2l4.6-4.4 3.2 2.9 2.7-2.3 3.9 3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
     </symbol>
+    <symbol id="i-offline" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 7.4v8.2M8.8 12.4 12 15.6l3.2-3.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M5 12.6l4.6 4.7L19.2 7.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24">
+      <path d="M4.8 7.2h14.4M9.4 7.2V4.8h5.2v2.4M6.6 7.2l.9 12a1.4 1.4 0 0 0 1.4 1.3h6.2a1.4 1.4 0 0 0 1.4-1.3l.9-12M10 11v5.6M14 11v5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
   </svg>
 
   <div class="app" id="app">
@@ -290,6 +300,11 @@
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"></use></svg>
             <span>تحميل</span>
           </button>
+          <button id="sheetOfflineBtn" class="pill-btn" type="button" aria-pressed="false">
+            <svg class="icon ic-offline" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-offline"></use></svg>
+            <svg class="icon ic-offline-on" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"></use></svg>
+            <span id="sheetOfflineLabel">حفظ دون اتصال</span>
+          </button>
           <button id="sheetStopBtn" class="pill-btn is-danger" type="button">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-stop"></use></svg>
             <span>إغلاق الملف</span>
@@ -343,6 +358,15 @@
               <span class="switch-thumb" aria-hidden="true"></span>
             </button>
           </div>
+        </section>
+
+        <section class="settings-group offline-section" aria-labelledby="offlineTitle">
+          <div class="stats-head">
+            <h3 id="offlineTitle" class="settings-group-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-offline"></use></svg>الاستماع دون اتصال</h3>
+            <button id="offlineClearAll" class="btn btn-ghost btn-small offline-clear" type="button" hidden>حذف الكل</button>
+          </div>
+          <p id="offlineSummary" class="offline-summary">احفظ القوائم أو الحلقات لسماعها دون اتصال بالإنترنت.</p>
+          <div id="offlineList" class="offline-list"></div>
         </section>
 
         <section class="stats-section" aria-labelledby="statsTitle">
