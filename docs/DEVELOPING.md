@@ -114,7 +114,8 @@ node scripts/build-catalog.mjs --help
 
 - الفرع `main` هو فرع النشر عبر GitHub Pages (legacy من `/`).
 - دفع أي تغيير في `islam-podcast/` إلى `main` يعيد نشر الصفحة تلقائيًا.
-- سير العمل اليومي `update-catalog.yml` يحتاج صلاحية `contents: write` (ممنوحة داخل الملف) ويستخدم `GITHUB_TOKEN` المدمج.
+- سير العمل `update-catalog.yml` (يُشغَّل بـ `repository_dispatch` من نوع `opml-updated`، إضافةً إلى فحص يومي احتياطي 03:17 UTC وتشغيل يدوي) يحتاج صلاحية `contents: write` (ممنوحة داخل الملف) ويستخدم `GITHUB_TOKEN` المدمج.
+- سير العمل المرافق في مستودع المصدر `dev-fos/islampodcast` هو `.github/workflows/notify-catalog.yml`: يعمل على `push` لمسار `**.opml` (وعلى `workflow_dispatch`) ويرسل `repository_dispatch` إلى `dev-fos/islampodcast-miniapp` عبر GitHub API باستخدام السر `R_TOKEN` (لأن `GITHUB_TOKEN` لا يعبر بين المستودعات). إن أُضيف OPML جديد أو عُدِّل OPML قائم يُشغَّل بناء الكتالوج خلال ثوانٍ؛ وتعديلات XML وحدها يلتقطها الفحص اليومي الاحتياطي.
 - سير العمل اليومي `update-stats.yml` (03:47 UTC) يحتاج صلاحية `contents: write` أيضًا للالتزام بـ `stats.json` ودفعه، وقابل للتشغيل اليدوي من تبويب Actions.
 - أي إجراء خارجي (دفع، إنشاء PR، حذف) يتطلب تأكيد المستخدم قبل التنفيذ.
 

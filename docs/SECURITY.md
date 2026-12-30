@@ -1,6 +1,6 @@
 # المراجعة الأمنية — إسلام بودكاست
 
-آخر مراجعة: 2026-12-28 (إضافة الاستماع دون اتصال عبر Cache Storage). النطاق: كود الواجهة (`index.html`, `theme.js`, `styles.css`, `app.js`, `stats-keys.js`, `rss.js`)، سيرفر المعاينة (`serve.mjs`)، سكربتات البناء والفحص (`scripts/build-catalog.mjs`, `scripts/build-stats.mjs`)، وسير عمل GitHub Actions. لا يوجد خادم تطبيق ولا حسابات مستخدمين ولا أسرار في المستودع.
+آخر مراجعة: 2026-12-30 (تشغيل تلقائي لتحديث الكتالوج عبر `repository_dispatch` عند تحديث OPML). النطاق: كود الواجهة (`index.html`, `theme.js`, `styles.css`, `app.js`, `stats-keys.js`, `rss.js`)، سيرفر المعاينة (`serve.mjs`)، سكربتات البناء والفحص (`scripts/build-catalog.mjs`, `scripts/build-stats.mjs`)، وسير عمل GitHub Actions في مستودعي التطبيق والمصدر. لا يوجد خادم تطبيق ولا حسابات مستخدمين ولا أسرار في المستودع.
 
 ## نموذج التهديد باختصار
 
@@ -85,7 +85,8 @@ object-src 'none'; base-uri 'self'; form-action 'none'
 - صفر تبعيات npm وقت التشغيل أو البناء (Node 18+ المدمج فقط) ⇒ لا حزم خبيثة ولا `npm audit` مطلوب.
 - `actions/checkout` و`actions/setup-node` مثبّتان ببصمة commit كاملة (وليست وسومًا متحركة)، و`dependabot.yml` يحدّثهما أسبوعيًا.
 - `ci.yml`: `permissions: contents: read` و`timeout-minutes`.
-- `update-catalog.yml`: `permissions: contents: write` للضرورة فقط، بلا `pull_request_target`، ولا تمرير مدخلات المستخدم إلى `run` مباشرة (عبر `env`).
+- `update-catalog.yml`: `permissions: contents: write` للضرورة فقط، بلا `pull_request_target`، ولا تمرير مدخلات المستخدم إلى `run` مباشرة (عبر `env`). يُقبل حدث `repository_dispatch` من نوع ثابت `opml-updated` فقط (لا بيانات من الحمولة تُستخدم في الأوامر).
+- `notify-catalog.yml` في مستودع المصدر `dev-fos/islampodcast`: `permissions: contents: read`، بلا خطوات خارجية (curl فقط)، يستمع إلى `push` على مسار `**.opml` وعلى `workflow_dispatch`، ويرسل `repository_dispatch` ثابت الحمولة إلى `dev-fos/islampodcast-miniapp` عبر GitHub API باستخدام السر `R_TOKEN` (سر مستودع في `islampodcast` بصلاحية الإرسال فقط؛ لا يُطبع ولا يُمرَّر إلى أوامر غير curl).
 - `update-stats.yml`: `permissions: contents: write` للالتزام بـ `stats.json` فقط، بلا مدخلات مستخدم، وفحوص صياغة قبل التشغيل، و3 محاولات دفع بإعادة مزامنة.
 - لا أسرار مكتوبة في الكود (`GITHUB_TOKEN` من بيئة Actions فقط). ملفات `.env*` مستثناة في `.gitignore`.
 

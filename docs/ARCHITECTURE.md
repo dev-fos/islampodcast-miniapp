@@ -5,7 +5,7 @@
 التطبيق صفحة ثابتة واحدة (SPA بسيطة) بلا إطار عمل وبلا خطوة بناء:
 
 ```
-GitHub Actions (يوميًا) ──► scripts/build-catalog.mjs ──► catalog.json + search-index.json + sync-report.json
+GitHub Actions (repository_dispatch عند تحديث OPML + يومي احتياطي) ──► scripts/build-catalog.mjs ──► catalog.json + search-index.json + sync-report.json
 GitHub Actions (يوميًا) ──► scripts/build-stats.mjs ──GET──► Abacus (عدّادات مجهولة) ──► stats.json
                                                               │
 GitHub Pages ◄── index.html + theme.js + styles.css + app.js + rss.js + stats-keys.js + catalog.json + search-index.json + stats.json + assets/ + fonts/
@@ -21,7 +21,7 @@ GitHub Pages ◄── index.html + theme.js + styles.css + app.js + rss.js + st
 ```
 
 - **لا خادم خاص ولا قاعدة بيانات**: كل الحالة على الجهاز + سحابة تيليجرام الاختيارية.
-- **الكتالوج** ثابت بجانب الصفحة ويُحدَّث يوميًا عبر دفعة مباشرة من GitHub Actions.
+- **الكتالوج** ثابت بجانب الصفحة ويُحدَّث عبر GitHub Actions: حدث `repository_dispatch` (نوع `opml-updated`) يرسله سير عمل `notify-catalog.yml` في مستودع المصدر عند `push` يعدّل أي `**.opml` (إضافةً إلى فحص يومي احتياطي 03:17 UTC وتشغيل يدوي)، ثم دفع مباشر إلى `main` عند تغيّر المحتوى.
 - **الحلقات** لا تُخزَّن في الكتالوج؛ تُجلب XML القائمة عند فتحها وتُحلَّل في المتصفح.
 - **فهرس البحث** ملف ثابت منفصل فيه عناوين الحلقات فقط، يُحمَّل مرة واحدة عند أول بحث ثم يبقى في الذاكرة؛ لا يُحمَّل عند فتح التطبيق.
 - **الإحصاءات**: الزيارات والاتصال والاستماع تُرسل كعدّادات (hit) إلى Abacus بمفاتيح مجزّأة من `stats-keys.js`؛ `stats.json` الثابت يُبنى يوميًا من قراءات GET لنفس العدّادات (شخصيات + قوائم + زيارات + ملفات أكثر 10 قوائم) ويقرأه التطبيق عند فتح الإعدادات.

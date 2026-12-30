@@ -2,6 +2,11 @@
 
 يتبع هذا الملف صيغة [Keep a Changelog](https://keepachangelog.com/ar/1.1.0/) والتزم بالإصدار الدلالي.
 
+## [غير مُصدَر] — 2026-12-30
+
+### أُضيف
+- **تحديث تلقائي للكتالوج عند تحديث أي OPML**: سير عمل جديد في مستودع المصدر `dev-fos/islampodcast` باسم `.github/workflows/notify-catalog.yml` يعمل على `push` لمسار `**.opml` (وعلى `workflow_dispatch`) ويرسل حدث `repository_dispatch` من نوع `opml-updated` إلى `dev-fos/islampodcast-miniapp` عبر GitHub API باستخدام السر `R_TOKEN`. و`.github/workflows/update-catalog.yml` يستمع الآن إلى هذا الحدث فيبني الكتالوج وينشره فورًا عند تعديل أي OPML، مع بقاء الفحص اليومي الاحتياطي (03:17 UTC) والتشغيل اليدوي (`fresh`) كما هما.
+
 ## [غير مُصدَر] — 2026-12-28
 
 ### أُضيف

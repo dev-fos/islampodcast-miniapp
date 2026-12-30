@@ -1,8 +1,11 @@
-name: تحديث الكتالوج اليومي
+name: تحديث الكتالوج
 
 on:
+  # يرسله سير العمل notify-catalog.yml في مستودع المصدر dev-fos/islampodcast عند تعديل أي ملف OPML
+  repository_dispatch:
+    types: [opml-updated]
   schedule:
-    # كل يوم 03:17 UTC (06:17 بتوقيت السعودية)
+    # فحص يومي احتياطي: كل يوم 03:17 UTC (06:17 بتوقيت السعودية)
     - cron: '17 3 * * *'
   workflow_dispatch:
     inputs:
