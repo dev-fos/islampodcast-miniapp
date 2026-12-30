@@ -1,20 +1,20 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-28T11:28:31.573Z",
+  "generatedAt": "2026-12-30T06:27:51.129Z",
   "source": {
     "repo": "dev-fos/islampodcast",
     "branch": "main",
     "url": "https://github.com/dev-fos/islampodcast",
     "license": "MIT",
     "channelUrl": "https://t.me/islampodcast1",
-    "treeSha": "92bea6e37f16b8e0d0423febf24baa6451eeb735",
+    "treeSha": "a79ad4a8520ba3f64b7a9247ef0d04e19cd8837d",
     "opmlSha": "df793d00aa45be939538b877f9128ed845b70ee2"
   },
   "stats": {
     "personalities": 16,
-    "personalityPlaylists": 801,
-    "personalityEpisodes": 20371,
-    "personalityDurationSec": 41557128,
+    "personalityPlaylists": 829,
+    "personalityEpisodes": 22268,
+    "personalityDurationSec": 44847538,
     "quranReaders": 14,
     "quranSurahs": 1511
   },
@@ -6275,12 +6275,62 @@
             {
               "type": "playlist",
               "kind": "feed",
+              "id": "خالد-السبت/التفسير-والتدبر/آيات-الصيام.xml",
+              "title": "آيات الصيام",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "14292768765652de72214cee9463988b73f4f26a",
+              "episodeCount": 12,
+              "durationSec": 15942
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/التفسير-والتدبر/أسئلة-التدبر.xml",
+              "title": "أسئلة التدبر",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "a6ea51761e9646fc68a23fd55f8731597ea3353c",
+              "episodeCount": 25,
+              "durationSec": 28373
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
               "id": "خالد-السبت/التفسير-والتدبر/الأمثال-في-القرآن-الكريم.xml",
               "title": "الأمثال في القرآن الكريم",
               "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
-              "sha": "1c33da49f3a031c2aea8411ba03bb9b5fffc0c5d",
+              "sha": "76e04fcdec92a4192f199553c76366603709838a",
               "episodeCount": 36,
-              "durationSec": 63539
+              "durationSec": 51167
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/التفسير-والتدبر/تأملات-في-سورة-النور.xml",
+              "title": "تأملات في سورة النور",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "f9f359ea7d96ee7208432c470f940dedcf3efa08",
+              "episodeCount": 6,
+              "durationSec": 24993
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/التفسير-والتدبر/تفسير-عام-سورة-الفاتحة.xml",
+              "title": "تفسير عام - سورة الفاتحة",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "3361193d3d084072a171c6ad1757b22d67cd1035",
+              "episodeCount": 8,
+              "durationSec": 22130
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/التفسير-والتدبر/شرح-كتاب-التسهيل-لابن-جزي.xml",
+              "title": "شرح كتاب التسهيل لابن جزي",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "c6db21cf85b2e65f8565254cb1ed916ecce2755f",
+              "episodeCount": 197,
+              "durationSec": 762836
             },
             {
               "type": "playlist",
@@ -6288,9 +6338,19 @@
               "id": "خالد-السبت/التفسير-والتدبر/شرح-كتاب-المصباح-المنير-في-تهذيب-تفسير-ابن-كثير.xml",
               "title": "شرح كتاب المصباح المنير في تهذيب تفسير ابن كثير",
               "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
-              "sha": "3b468a30683ab5dce5fe35a93c37f6ba7805bb9f",
+              "sha": "8db4272a1047992c020f2e958b9363ec51231d9d",
               "episodeCount": 809,
-              "durationSec": 2472116
+              "durationSec": 2392947
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/التفسير-والتدبر/كيف-نفهم-هذه-الآية.xml",
+              "title": "كيف نفهم هذه الآية",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "78e2381029b74978d8d409d20d0982a5652ec168",
+              "episodeCount": 51,
+              "durationSec": 37197
             },
             {
               "type": "playlist",
@@ -6298,62 +6358,306 @@
               "id": "خالد-السبت/التفسير-والتدبر/مجالس-في-تدبر-القرآن.xml",
               "title": "مجالس في تدبر القرآن",
               "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
-              "sha": "374cfd7244c7c7655bfff00b9d7051420002ac7a",
-              "episodeCount": 733,
-              "durationSec": 856592
+              "sha": "99800c29d76668d0f9616c9a47f380e722815234",
+              "episodeCount": 731,
+              "durationSec": 847263
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/التفسير-والتدبر/وقفات-مع-وصايا-سورة-الإسراء.xml",
+              "title": "وقفات مع وصايا سورة الإسراء",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "b6e96488deb6d16068e564f61a6042c5c5962b5c",
+              "episodeCount": 5,
+              "durationSec": 10944
             }
           ],
           "counts": {
-            "playlists": 3,
-            "episodes": 1578,
-            "durationSec": 3392247
+            "playlists": 10,
+            "episodes": 1880,
+            "durationSec": 4193792
           }
         },
         {
-          "type": "playlist",
-          "kind": "feed",
-          "id": "خالد-السبت/أعمال-القلوب.xml",
-          "title": "أعمال القلوب",
-          "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
-          "sha": "994057637c7925eab8901f565f7996ae45c74e0c",
-          "episodeCount": 43,
-          "durationSec": 211775
+          "type": "category",
+          "id": "folder:خالد-السبت/سلاسل-علمية",
+          "name": "سلاسل علمية",
+          "children": [
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/سلاسل-علمية/أحكام-الطفل.xml",
+              "title": "أحكام الطفل",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "5c364865b319bd2505bd1f79643168a7add7d106",
+              "episodeCount": 6,
+              "durationSec": 26369
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/سلاسل-علمية/أعمال-القلوب.xml",
+              "title": "أعمال القلوب",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "3580abd6ccfc58c994cf1e9da099af995d45a0e6",
+              "episodeCount": 43,
+              "durationSec": 211394
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/سلاسل-علمية/الأسماء-الحسنى.xml",
+              "title": "الأسماء الحسنى",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "41400bde5d7df2a33cf315ecb5a0bb7869299cda",
+              "episodeCount": 74,
+              "durationSec": 262324
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/سلاسل-علمية/الإعجاز-العلمي-والعددي-في-الميزان.xml",
+              "title": "الإعجاز العلمي والعددي في الميزان",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "8a924344ba40609c62eb31a34fa8a574b99d109e",
+              "episodeCount": 5,
+              "durationSec": 21184
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/سلاسل-علمية/المهمات-في-علوم-القرآن.xml",
+              "title": "المهمات في علوم القرآن",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "e86a59c75a3ce5bba9bd0eabbf2d54c4e54e46f0",
+              "episodeCount": 8,
+              "durationSec": 31539
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/سلاسل-علمية/خصائص-أهل-السنة-والجماعة.xml",
+              "title": "خصائص أهل السنة والجماعة",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "a128c23d99a83332ec47c42bb3de7f42f348d791",
+              "episodeCount": 4,
+              "durationSec": 16692
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/سلاسل-علمية/دعوة-إلى-التفكير-قبل-التكفير.xml",
+              "title": "دعوة إلى التفكير قبل التكفير",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "59a43c1f15ae41851f86a14ef8489d4a323bd435",
+              "episodeCount": 8,
+              "durationSec": 11164
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/سلاسل-علمية/طلب-العلم.xml",
+              "title": "طلب العلم",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "a3278cc1ab5bffd669aa160832c22d31e2c08bdd",
+              "episodeCount": 6,
+              "durationSec": 9887
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/سلاسل-علمية/عبر-من-التاريخ.xml",
+              "title": "عبر من التاريخ",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "1906999441072f59c38690c2c9421bd59a31518b",
+              "episodeCount": 23,
+              "durationSec": 49985
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/سلاسل-علمية/مختارات-من-قواعد-التفسير.xml",
+              "title": "مختارات من قواعد التفسير",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "6d3a20a98581a2efb4324c61f200c95b431a092b",
+              "episodeCount": 7,
+              "durationSec": 29364
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/سلاسل-علمية/من-أجل-زواج-راشد.xml",
+              "title": "من أجل زواج راشد",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "cc0fcec62ea5f073509c42bfca511699b57f0fb7",
+              "episodeCount": 5,
+              "durationSec": 4870
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/سلاسل-علمية/نظرات-في-كتب-التفسير.xml",
+              "title": "نظرات في كتب التفسير",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "94531e46d3928953dd4fd5b8db7df05cef95759d",
+              "episodeCount": 4,
+              "durationSec": 18964
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/سلاسل-علمية/نظرات-في-كتب-الفرق.xml",
+              "title": "نظرات في كتب الفرق",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "dad05996a5624b78df948d30d806459dd829bc9a",
+              "episodeCount": 5,
+              "durationSec": 12999
+            }
+          ],
+          "counts": {
+            "playlists": 13,
+            "episodes": 198,
+            "durationSec": 706735
+          }
         },
         {
-          "type": "playlist",
-          "kind": "feed",
-          "id": "خالد-السبت/الأسماء-الحسنى.xml",
-          "title": "الأسماء الحسنى",
-          "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
-          "sha": "a1d7dca1d11d959398f82cb5f49806c9f3b2df71",
-          "episodeCount": 74,
-          "durationSec": 249384
-        },
-        {
-          "type": "playlist",
-          "kind": "feed",
-          "id": "خالد-السبت/شرح-مختصر-أخلاق-حملة-القرآن-للآجري.xml",
-          "title": "شرح مختصر أخلاق حملة القرآن للآجري",
-          "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
-          "sha": "fc7db7024f9e30c7a093ccedf4b193ec3ef34d40",
-          "episodeCount": 6,
-          "durationSec": 20242
-        },
-        {
-          "type": "playlist",
-          "kind": "feed",
-          "id": "خالد-السبت/معاني-الأذكار-حصن-المسلم.xml",
-          "title": "معاني الأذكار - حصن المسلم",
-          "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
-          "sha": "7fd6ffcecf232708fb49b06b62fbbfd55fefdc29",
-          "episodeCount": 327,
-          "durationSec": 393901
+          "type": "category",
+          "id": "folder:خالد-السبت/شروح-الكتب",
+          "name": "شروح الكتب",
+          "children": [
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/شروح-الكتب/(1422)-شرح-مقدمة-أصول-التفسير-لشيخ-الإسلام-ابن-تيمية.xml",
+              "title": "(1422) شرح مقدمة أصول التفسير لشيخ الإسلام ابن تيمية",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "58d78faafe68a2a2361a81446f26515c64508a09",
+              "episodeCount": 18,
+              "durationSec": 65616
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/شروح-الكتب/(1434)-شرح-مقدمة-أصول-التفسير-لشيخ-الإسلام-ابن-تيمية.xml",
+              "title": "(1434) شرح مقدمة أصول التفسير لشيخ الإسلام ابن تيمية",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "51f42e16ea3090c5012f57a1f975083cc33d5597",
+              "episodeCount": 13,
+              "durationSec": 53385
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/شروح-الكتب/شرح-رسالة-السيوطي-في-أصول-التفسير.xml",
+              "title": "شرح رسالة السيوطي في أصول التفسير",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "5d4cc4afff378257e068e918f79e84da1e6b4985",
+              "episodeCount": 10,
+              "durationSec": 28444
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/شروح-الكتب/شرح-صحيح-مسلم.xml",
+              "title": "شرح صحيح مسلم",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "a7afe9a4f2c674d7ae8aa9cd8a2ba0bf88a454ab",
+              "episodeCount": 37,
+              "durationSec": 92500
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/شروح-الكتب/شرح-كتاب-اقتضاء-الصراط-المستقيم.xml",
+              "title": "شرح كتاب اقتضاء الصراط المستقيم",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "77dd0e54de646713f7b442434f3dcc2fabba0f85",
+              "episodeCount": 82,
+              "durationSec": 209589
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/شروح-الكتب/شرح-كتاب-رياض-الصالحين.xml",
+              "title": "شرح كتاب رياض الصالحين",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "ee173091a9e8ab66f92b4b8e37b4541d29ee5394",
+              "episodeCount": 1177,
+              "durationSec": 908574
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/شروح-الكتب/شرح-كتاب-طريق-الوصول-إلى-العلم-المأمول-للسعدي.xml",
+              "title": "شرح كتاب طريق الوصول إلى العلم المأمول للسعدي",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "94d4993fa919888dcf9d79eef84cda696653f0e6",
+              "episodeCount": 77,
+              "durationSec": 382464
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/شروح-الكتب/شرح-متن-القواعد-الفقهية-للسعدي.xml",
+              "title": "شرح متن القواعد الفقهية - للسعدي",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "8540ead61b9f57b71af6345a32377c7bd7833420",
+              "episodeCount": 7,
+              "durationSec": 39337
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/شروح-الكتب/شرح-متن-عمدة-الأحكام.xml",
+              "title": "شرح متن عمدة الأحكام",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "91f5db48d081a3f2e845e862ec6eff1b6c5384a3",
+              "episodeCount": 88,
+              "durationSec": 439568
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/شروح-الكتب/شرح-مختصر-أخلاق-حملة-القرآن-للآجري.xml",
+              "title": "شرح مختصر أخلاق حملة القرآن للآجري",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "944ed6e8ccccca0ff564dfe80f32e7727f2645b3",
+              "episodeCount": 6,
+              "durationSec": 20245
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/شروح-الكتب/شرح-مقدمة-أصول-التفسير-لابن-القاسم.xml",
+              "title": "شرح مقدمة أصول التفسير لابن القاسم",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "fb4a56a5b69d81c7ba602a6feba57ee8ea3c160b",
+              "episodeCount": 5,
+              "durationSec": 30561
+            },
+            {
+              "type": "playlist",
+              "kind": "feed",
+              "id": "خالد-السبت/شروح-الكتب/معاني-الأذكار-حصن-المسلم.xml",
+              "title": "معاني الأذكار - حصن المسلم",
+              "cover": "https://raw.githubusercontent.com/dev-fos/islampodcast/main/%D8%AE%D8%A7%D9%84%D8%AF-%D8%A7%D9%84%D8%B3%D8%A8%D8%AA/khaledalsabt.jpg",
+              "sha": "ee0871ea59e06e12638ee509b20b65fdaca4d3e5",
+              "episodeCount": 326,
+              "durationSec": 384787
+            }
+          ],
+          "counts": {
+            "playlists": 12,
+            "episodes": 1846,
+            "durationSec": 2655070
+          }
         }
       ],
       "counts": {
-        "playlists": 7,
-        "episodes": 2028,
-        "durationSec": 4267549
+        "playlists": 35,
+        "episodes": 3924,
+        "durationSec": 7555597
       }
     },
     {
@@ -8613,15 +8917,15 @@
               "id": "عبدالرزاق-البدر/التفسير-وعلوم-القرآن/شرح-تفسير-السعدي-(تيسير-الكريم-الرحمن-في-تفسير-كلام-المنان).xml",
               "title": "شرح تفسير السعدي",
               "cover": "https://d3wo5wojvuv7l.cloudfront.net/t_rss_itunes_square_1400/images.spreaker.com/original/8f275333de429c9ced6128a8dff756e3.jpg",
-              "sha": "52a603ca8490f752128b78261931b546f48cd04a",
-              "episodeCount": 488,
-              "durationSec": 1154064
+              "sha": "1c59818492d2c683e8502c66313411558a8206b5",
+              "episodeCount": 489,
+              "durationSec": 1156426
             }
           ],
           "counts": {
             "playlists": 1,
-            "episodes": 488,
-            "durationSec": 1154064
+            "episodes": 489,
+            "durationSec": 1156426
           }
         },
         {
@@ -8703,8 +9007,8 @@
       ],
       "counts": {
         "playlists": 14,
-        "episodes": 1590,
-        "durationSec": 3564803
+        "episodes": 1591,
+        "durationSec": 3567165
       }
     },
     {
