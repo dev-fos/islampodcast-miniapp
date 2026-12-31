@@ -1941,6 +1941,7 @@
     return state.favs.map(function (f, i) {
       var dur = f.durationSec > 0 ? fmtClock(f.durationSec) : '';
       var sub = [f.playlistTitle, dur].filter(Boolean).join(' • ');
+      var favShare = shareParamForFavorite(f);
       return '<div class="ep-row fav-row" role="listitem" data-fav-index="' + i + '" data-fav-url="' + esc(f.url) + '">' +
         '<button class="ep-main" type="button" data-action="play-fav" data-fav-index="' + i + '" aria-label="' + esc('تشغيل: ' + f.title) + '">' +
           '<span class="ep-index num" aria-hidden="true">' + fmtInt(i + 1) + '</span>' +
@@ -1953,6 +1954,7 @@
             '<span class="eq"><i></i><i></i><i></i><i></i></span>' +
           '</span>' +
         '</button>' +
+        (favShare ? '<button class="ep-act ep-share" type="button" data-action="share-fav" data-fav-index="' + i + '" aria-label="' + esc('مشاركة: ' + f.title) + '" title="مشاركة الحلقة">' + icon('share') + '</button>' : '') +
         '<button class="ep-act ep-dl" type="button" data-action="download-fav" data-fav-index="' + i + '" aria-label="' + esc('تحميل: ' + f.title) + '" title="تحميل الحلقة">' + icon('download') + '</button>' +
         '<button class="ep-act ep-fav" type="button" data-action="unfav" data-fav-index="' + i + '" aria-pressed="true" aria-label="' + esc('إزالة من المفضلة: ' + f.title) + '" title="إزالة من المفضلة">' +
           '<svg class="icon ic-heart" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"></use></svg>' +
@@ -2212,38 +2214,98 @@
     return matches;
   }
 
+  function shareLinks() {
+    return window.IslamShareLinks || null;
+  }
+
   // يعيد مسار hash الداخلي المناسب أو '' إن كانت القيمة غير معروفة (فتُفتح الرئيسية)
+  // قيم الملفات مثل pl_<sha>_<index> وquran_<قارئ>_<index> تفتح القائمة وتشغّل الحلقة تلقائيًا
   function resolveStartapp(param) {
-    var p = String(param || '').trim();
-    if (!p || p === 'home') return '#/';
-    if (p === 'quran') return '#/quran';
-    if (p === 'favorites') return '#/favorites';
-    if (p === 'about') return '#/about';
-    // اسم ملف OPML مباشرة بدون بادئة (مثل othmanalkhamees أو BelWahinhya)
-    var opmlKey = p.toLowerCase();
-    if (Object.prototype.hasOwnProperty.call(STARTAPP_PERSONALITIES, opmlKey)) {
-      var folder = STARTAPP_PERSONALITIES[opmlKey];
-      return (folder && findPersonality(folder)) ? '#/personality/' + encodeURIComponent(folder) : '';
-    }
-    if (p.indexOf('quran_') === 0) {
-      var key = p.slice(6).toLowerCase();
-      var readers = (state.catalog.quran && state.catalog.quran.children) || [];
-      for (var i = 0; i < readers.length; i++) {
-        var id = String(readers[i].id || '');
-        if (id.indexOf('quran:') === 0 && id.slice(6).toLowerCase() === key) {
-          return '#/quran/' + encodeURIComponent(id.slice(6));
+    var SL = shareLinks();
+    if (!SL || !state.catalog) return '';
+    var res = SL.resolveStartappParam(param, {
+      personalityFolder: function (key) {
+        if (!Object.prototype.hasOwnProperty.call(STARTAPP_PERSONALITIES, key)) return '';
+        var folder = STARTAPP_PERSONALITIES[key];
+        return (folder && findPersonality(folder)) ? folder : '';
+      },
+      readerSlug: function (key) {
+        var readers = (state.catalog.quran && state.catalog.quran.children) || [];
+        for (var i = 0; i < readers.length; i++) {
+          var id = String(readers[i].id || '');
+          if (id.indexOf('quran:') === 0 && id.slice(6).toLowerCase() === key) return id.slice(6);
         }
+        return '';
+      },
+      feedPlaylistByShaPrefix: function (sha) {
+        var matches = findFeedPlaylistsByShaPrefix(sha);
+        return matches.length === 1 ? matches[0].id : '';
       }
-      return '';
-    }
-    if (p.indexOf('pl_') === 0 || p.indexOf('playlist_') === 0) {
-      var sha = p.replace(/^(pl_|playlist_)/, '').toLowerCase();
-      if (!/^[0-9a-f]{6,40}$/.test(sha)) return '';
-      var matches = findFeedPlaylistsByShaPrefix(sha);
-      if (matches.length === 1) return '#/playlist/' + encodeURIComponent(matches[0].id);
-      return '';
+    });
+    if (!res) return '';
+    if (res.episode) state.pendingEpisode = res.episode;
+    return res.hash || '';
+  }
+
+  // ---------- المشاركة (روابط تفتح التطبيق داخل تيليجرام) ----------
+
+  function shareParamForPersonality(folder) {
+    folder = String(folder || '');
+    if (!folder) return '';
+    for (var k in STARTAPP_PERSONALITIES) {
+      if (Object.prototype.hasOwnProperty.call(STARTAPP_PERSONALITIES, k) && STARTAPP_PERSONALITIES[k] === folder) return k;
     }
     return '';
+  }
+
+  function playlistNodeById(id) {
+    if (!id) return null;
+    id = String(id);
+    if (id.indexOf('quran:') === 0) return findQuranPlaylist(id.slice(6));
+    return findFeedPlaylist(id);
+  }
+
+  function shareParamForPlaylistNode(node) {
+    var SL = shareLinks();
+    if (!SL || !node) return '';
+    return SL.playlistParam(node.id, node.sha);
+  }
+
+  function shareParamForEpisode(node, index) {
+    var SL = shareLinks();
+    if (!SL || !node) return '';
+    return SL.episodeParam(node.id, node.sha, index);
+  }
+
+  function shareParamForFavorite(f) {
+    if (!f || !f.playlistId) return '';
+    var node = playlistNodeById(f.playlistId);
+    if (!node) return '';
+    return shareParamForEpisode(node, f.itemIndex);
+  }
+
+  function shareSheetUrl(param, title) {
+    var SL = shareLinks();
+    if (!SL || !param) return '';
+    var text = title ? (String(title).trim() + ' — إسلام بودكاست') : 'إسلام بودكاست';
+    return SL.shareUrl(param, text);
+  }
+
+  // يفتح اختيار محادثة تيليجرام ويرسل رابط التطبيق (t.me/islampodcast_bot?startapp=...)
+  function openShare(param, title) {
+    var url = shareSheetUrl(param, title);
+    if (!url) { showToast('رابط المشاركة غير متاح لهذا العنصر'); return; }
+    haptic('select');
+    try {
+      if (TG && typeof TG.openTelegramLink === 'function') { TG.openTelegramLink(url); return; }
+    } catch (e) {}
+    try { window.open(url, '_blank', 'noopener,noreferrer'); } catch (e2) {}
+  }
+
+  function shareEpisode(epState, index) {
+    if (!epState || !epState.node) return;
+    var it = epState.items && epState.items[index];
+    openShare(shareParamForEpisode(epState.node, index), (it && it.title) || epState.node.title || '');
   }
 
   // ---------- البحث في الكتالوج ----------
@@ -2544,6 +2606,7 @@
     var lists = (s.children || []).filter(function (c) { return c.type === 'playlist'; });
     var showHeroImg = !!(state.showImages && s.image);
     var isFavS = isFavPersonality(s.folder);
+    var shareP = shareParamForPersonality(s.folder);
 
     var html = '<div>' +
       '<section class="entity-hero' + (showHeroImg ? '' : ' no-photo') + '">' +
@@ -2551,9 +2614,14 @@
           ? '<span class="entity-hero-bg" aria-hidden="true"><img src="' + esc(s.image) + '" alt="" referrerpolicy="no-referrer" data-fallback="1"></span>'
           : '<span class="entity-hero-logo" aria-hidden="true"><img src="' + LOGO_SRC + '" alt=""></span>') +
         '<span class="entity-hero-shade" aria-hidden="true"></span>' +
-        '<button class="hero-fav' + (isFavS ? ' is-on' : '') + '" type="button" data-action="toggle-fav-personality" data-folder="' + esc(s.folder) + '" aria-pressed="' + (isFavS ? 'true' : 'false') + '" aria-label="' + esc(isFavS ? 'إزالة الشخصية من المفضلة' : 'إضافة الشخصية إلى المفضلة') + '" title="المفضلة">' +
-          favHeartsHtml() + '<span class="fav-btn-label">' + (isFavS ? 'في المفضلة' : 'المفضلة') + '</span>' +
-        '</button>' +
+        '<div class="hero-tools">' +
+          (shareP ? '<button class="hero-fav hero-share" type="button" data-action="share-personality" data-folder="' + esc(s.folder) + '" aria-label="' + esc('مشاركة الشخصية: ' + s.name) + '" title="مشاركة">' +
+            icon('share') + '<span class="fav-btn-label">مشاركة</span>' +
+          '</button>' : '') +
+          '<button class="hero-fav' + (isFavS ? ' is-on' : '') + '" type="button" data-action="toggle-fav-personality" data-folder="' + esc(s.folder) + '" aria-pressed="' + (isFavS ? 'true' : 'false') + '" aria-label="' + esc(isFavS ? 'إزالة الشخصية من المفضلة' : 'إضافة الشخصية إلى المفضلة') + '" title="المفضلة">' +
+            favHeartsHtml() + '<span class="fav-btn-label">' + (isFavS ? 'في المفضلة' : 'المفضلة') + '</span>' +
+          '</button>' +
+        '</div>' +
         '<div class="entity-hero-body">' +
           '<span class="entity-kicker">' + icon('book') + 'دروس ومحاضرات صوتية</span>' +
           '<h1 class="entity-name">' + esc(s.name) + '</h1>' +
@@ -2709,6 +2777,10 @@
       actions += '<button class="btn btn-ghost btn-small pl-fav-btn' + (favOn ? ' is-on' : '') + '" type="button" data-action="toggle-fav-playlist" data-playlist-id="' + esc(opts.favId) + '" aria-pressed="' + (favOn ? 'true' : 'false') + '" aria-label="' + esc(favOn ? 'إزالة قائمة التشغيل من المفضلة' : 'إضافة قائمة التشغيل إلى المفضلة') + '">' +
         favHeartsHtml() + '<span class="fav-btn-label">' + (favOn ? 'في المفضلة' : 'المفضلة') + '</span></button>';
     }
+    if (opts.shareParam) {
+      actions += '<button class="btn btn-ghost btn-small pl-share-btn" type="button" data-action="share-playlist" data-share-param="' + esc(opts.shareParam) + '" aria-label="مشاركة قائمة التشغيل" title="مشاركة">' +
+        icon('share') + '<span>مشاركة</span></button>';
+    }
     actions += '<button id="playAllBtn" class="btn btn-gold" type="button" data-action="play-all" disabled>' + icon('play') + '<span>تشغيل الكل</span></button>';
     if (opts.offline) {
       actions += '<button id="offlinePlaylistBtn" class="btn btn-ghost btn-small pl-offline-btn" type="button" data-action="offline-playlist" aria-pressed="false" disabled>' +
@@ -2759,6 +2831,7 @@
       sourceLabel: 'الملف الأصلي',
       pageLink: true,
       favId: node.id,
+      shareParam: shareParamForPlaylistNode(node),
       offline: true
     }) + '<section aria-labelledby="epsTitle">' +
       '<div class="section-head"><h2 class="section-title" id="epsTitle">الحلقات</h2>' +
@@ -2787,6 +2860,7 @@
       sourceUrl: node.feedUrl,
       sourceLabel: 'المصدر',
       favId: node.id,
+      shareParam: shareParamForPlaylistNode(node),
       offline: true
     }) + '<section aria-labelledby="epsTitle">' +
       '<div class="section-head"><h2 class="section-title" id="epsTitle">السور</h2>' +
@@ -2892,6 +2966,7 @@
       var it = items[i];
       var dur = it.durationSec > 0 ? fmtClock(it.durationSec) : '';
       var on = isFav(it.url);
+      var shParam = shareParamForEpisode(epState.node, i);
       rows.push('<div class="ep-row" role="listitem" data-ep-index="' + i + '">' +
         '<button class="ep-main" type="button" aria-label="' + esc('تشغيل: ' + it.title) + '">' +
           '<span class="ep-index num" aria-hidden="true">' + fmtInt(i + 1) + '</span>' +
@@ -2904,6 +2979,7 @@
             '<span class="eq"><i></i><i></i><i></i><i></i></span>' +
           '</span>' +
         '</button>' +
+        (shParam ? '<button class="ep-act ep-share" type="button" data-action="share-episode" data-ep-index="' + i + '" aria-label="' + esc('مشاركة: ' + it.title) + '" title="مشاركة الحلقة">' + icon('share') + '</button>' : '') +
         (offlineSupported() ? '<button class="ep-act ep-offline" type="button" data-action="offline-episode" data-ep-index="' + i + '" aria-pressed="false" aria-label="' + esc('حفظ للاستماع دون اتصال: ' + it.title) + '" title="حفظ للاستماع دون اتصال">' +
           icon('offline', 'ic-offline') + icon('check', 'ic-offline-on') +
         '</button>' : '') +
@@ -4363,6 +4439,24 @@
           var retryP = ensureEpisodeIndex();
           updateSearchView();
           refreshSearchAfterIndex(retryP);
+        } else if (action === 'share-personality') {
+          var spf = act.getAttribute('data-folder') || '';
+          var sps = spf ? findPersonality(spf) : null;
+          openShare(shareParamForPersonality(spf), sps ? sps.name : '');
+        } else if (action === 'share-playlist') {
+          var spl = state.episodes && state.episodes.node;
+          var spt = document.getElementById('playlistTitle');
+          openShare(act.getAttribute('data-share-param') || '', spl ? (spl.title || '') : (spt ? spt.textContent : ''));
+        } else if (action === 'share-episode') {
+          if (state.episodes && state.episodes.status === 'ready') {
+            shareEpisode(state.episodes, Number(act.getAttribute('data-ep-index')));
+          }
+        } else if (action === 'share-fav') {
+          var sfv = state.favs[Number(act.getAttribute('data-fav-index'))];
+          if (sfv) {
+            var sfvNode = playlistNodeById(sfv.playlistId);
+            openShare(sfvNode ? shareParamForEpisode(sfvNode, sfv.itemIndex) : '', sfv.title || '');
+          }
         } else if (action === 'download-episode') {
           var di = Number(act.getAttribute('data-ep-index'));
           if (state.episodes && state.episodes.status === 'ready') downloadEpisode(state.episodes.items[di]);
@@ -4444,29 +4538,191 @@
     });
   }
 
+  // ---------- تلميح الضغط المطوّل على الأزرار الأيقونية ----------
+
+  function initLongPressTips() {
+    if (!window.PointerEvent) return;
+    var LONGPRESS_MS = 450;
+    var tipEl = null, hideTimer = null, pressTimer = null, press = null;
+    var activeEl = null, suppressEl = null, suppressUntil = 0;
+
+    function ensureTip() {
+      if (tipEl) return tipEl;
+      tipEl = document.createElement('div');
+      tipEl.className = 'longpress-tip';
+      tipEl.setAttribute('role', 'tooltip');
+      tipEl.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(tipEl);
+      return tipEl;
+    }
+
+    function hideTip() {
+      clearTimeout(hideTimer);
+      hideTimer = null;
+      activeEl = null;
+      if (tipEl) tipEl.classList.remove('is-on');
+    }
+
+    function cancelPress() {
+      clearTimeout(pressTimer);
+      pressTimer = null;
+      press = null;
+    }
+
+    // التلميح للأزرار الأيقونية فقط (بلا نص ظاهر) ويأخذ اسمه من aria-label أو title
+    function tipLabelFor(btn) {
+      if (!btn || btn.disabled) return '';
+      var label = String(btn.getAttribute('aria-label') || btn.getAttribute('title') || '').trim();
+      if (!label) return '';
+      if (String(btn.textContent || '').trim() !== '') return '';
+      return label;
+    }
+
+    function showTip(btn, label) {
+      var tip = ensureTip();
+      tip.textContent = label;
+      tip.classList.add('is-on');
+      tip.style.left = '0px';
+      tip.style.top = '0px';
+      var r = btn.getBoundingClientRect();
+      var tw = tip.offsetWidth || 0;
+      var th = tip.offsetHeight || 0;
+      var vw = window.innerWidth || document.documentElement.clientWidth || 360;
+      var vh = window.innerHeight || document.documentElement.clientHeight || 640;
+      var left = r.left + r.width / 2 - tw / 2;
+      left = Math.max(8, Math.min(Math.max(8, vw - tw - 8), left));
+      var top = r.top - th - 10;
+      if (top < 8) top = Math.min(Math.max(8, vh - th - 8), r.bottom + 10);
+      tip.style.left = Math.round(left) + 'px';
+      tip.style.top = Math.round(top) + 'px';
+      activeEl = btn;
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(hideTip, 2400);
+    }
+
+    document.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      hideTip();
+      var target = e.target && e.target.closest ? e.target.closest('button, a') : null;
+      if (!target) return;
+      var label = tipLabelFor(target);
+      if (!label) return;
+      cancelPress();
+      var pid = e.pointerId;
+      press = { el: target, id: pid, x: e.clientX, y: e.clientY };
+      pressTimer = setTimeout(function () {
+        var cur = press;
+        pressTimer = null;
+        if (!cur || cur.id !== pid || !cur.el || !cur.el.isConnected) return;
+        press = null;
+        showTip(cur.el, label);
+        // نمنع النقرة التالية من تنفيذ إجراء الزر بعد ظهور التلميح
+        suppressEl = cur.el;
+        suppressUntil = Date.now() + 700;
+        haptic('select');
+      }, LONGPRESS_MS);
+    }, { passive: true });
+
+    document.addEventListener('pointermove', function (e) {
+      if (!press || e.pointerId !== press.id) return;
+      if (Math.abs(e.clientX - press.x) > 12 || Math.abs(e.clientY - press.y) > 12) cancelPress();
+    }, { passive: true });
+
+    document.addEventListener('pointerup', function (e) {
+      if (press && e.pointerId === press.id) cancelPress();
+      if (activeEl) {
+        var t = e.target && e.target.closest ? e.target.closest('button, a') : null;
+        if (t === activeEl) { suppressEl = activeEl; suppressUntil = Date.now() + 600; }
+      }
+    }, { passive: true });
+
+    document.addEventListener('pointercancel', function (e) {
+      if (press && e.pointerId === press.id) cancelPress();
+    }, { passive: true });
+
+    window.addEventListener('scroll', function () { cancelPress(); hideTip(); }, { passive: true, capture: true });
+
+    document.addEventListener('click', function (e) {
+      if (suppressEl && Date.now() < suppressUntil) {
+        var t = e.target && e.target.closest ? e.target.closest('button, a') : null;
+        if (t === suppressEl) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+          suppressEl = null;
+          suppressUntil = 0;
+          return;
+        }
+      }
+      suppressEl = null;
+    }, true);
+
+    document.addEventListener('contextmenu', function (e) {
+      if (press || (activeEl && tipEl && tipEl.classList.contains('is-on'))) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+  }
+
   // ---------- الإحصاءات: زيارات و«متصل الآن» مباشرة + قوائم الأكثر استماعًا من stats.json ----------
 
   var STATS_HIT_DELAY = 220;
   var STATS_HIT_QUEUE = [];
   var STATS_HIT_BUSY = false;
   var STATS_ONLINE_LAST = '';
+  var STATS_HIT_RETRY_MS = 1200;
+  var STATS_HIT_RETRIES = 2;
 
   function statsKeys() {
     return window.IslamStatsKeys || null;
   }
 
-  // طابور إرسال متسلسل (طلب واحد كل ~220ms) حتى لا نتجاوز حدّ Abacus (30 طلبًا/10ث لكل IP)
+  function statsHitUrl(key) {
+    return STATS_BASE + '/hit/' + encodeURIComponent(STATS_NS) + '/' + encodeURIComponent(key);
+  }
+
+  // إرسال نبضة واحدة فورًا مع keepalive حتى تكتمل لو أغلق المستخدم التطبيق سريعًا،
+  // وإعادة محاولة محدودة عند فشل الشبكة أو 429/5xx بدل إسقاط النبضة بصمت
+  function statsSendHit(key, retries) {
+    retries = (retries == null) ? STATS_HIT_RETRIES : retries;
+    var attempt = 0;
+    function send() {
+      var p;
+      try {
+        p = fetch(statsHitUrl(key), { cache: 'no-store', keepalive: true });
+      } catch (e) {
+        p = Promise.reject(e);
+      }
+      return p.then(function (res) {
+        if (res && res.ok) return true;
+        if (res && (res.status === 429 || res.status >= 500) && attempt < retries) {
+          attempt++;
+          return new Promise(function (resolve) { setTimeout(resolve, STATS_HIT_RETRY_MS * attempt); }).then(send);
+        }
+        return false;
+      }, function () {
+        if (attempt < retries) {
+          attempt++;
+          return new Promise(function (resolve) { setTimeout(resolve, STATS_HIT_RETRY_MS * attempt); }).then(send);
+        }
+        return false;
+      });
+    }
+    return send();
+  }
+
+  // طابور إرسال متسلسل (طلب واحد كل ~220ms) لنبضات الاتصال والاستماع حتى لا نتجاوز حدّ Abacus (30 طلبًا/10ث لكل IP)
   function statsFlushHits() {
     if (STATS_HIT_BUSY || !STATS_HIT_QUEUE.length) return;
     STATS_HIT_BUSY = true;
     var key = STATS_HIT_QUEUE.shift();
-    var url = STATS_BASE + '/hit/' + encodeURIComponent(STATS_NS) + '/' + encodeURIComponent(key);
     var done = function () {
       STATS_HIT_BUSY = false;
       if (STATS_HIT_QUEUE.length) setTimeout(statsFlushHits, STATS_HIT_DELAY);
     };
     try {
-      fetch(url, { cache: 'no-store' }).then(function (res) {
+      fetch(statsHitUrl(key), { cache: 'no-store', keepalive: true }).then(function (res) {
         try { return res.text(); } catch (e) { return ''; }
       }).then(done, done);
     } catch (e) { done(); }
@@ -4504,10 +4760,21 @@
     if (last && now - last >= 0 && now - last < VISIT_DEDUPE_MS) return;
     try { localStorage.setItem(VISIT_KEY, String(now)); } catch (e) {}
     var p = keys.periodKeys(now);
-    statsHit(p.day);
-    statsHit(p.week);
-    statsHit(p.month);
-    statsHit('visits_total');
+    // نرسل نبضات الزيارة الأربع فورًا وبالتوازي (بدل طابور متسلسل كان يُسقط visits_total آخرًا عند الإغلاق السريع)
+    var visitKeys = [p.day, p.week, p.month, 'visits_total'];
+    for (var i = 0; i < visitKeys.length; i++) statsSendHit(visitKeys[i]);
+  }
+
+  // الإجمالي لا يمكن أن يقلّ عن أي فترة أحدث منه؛ نرفع الإجمالي المعروض إلى أكبر قيمة بين اليوم/الأسبوع/الشهر
+  // حتى لا تظهر «زيارات الشهر» أكبر من «إجمالي الزيارات» بسبب تأخّر/ضياع نبضة سابقة
+  function normalizeVisitTotals(t) {
+    if (!t) return t;
+    var floor = 0;
+    if (t.today != null) floor = Math.max(floor, Number(t.today) || 0);
+    if (t.week != null) floor = Math.max(floor, Number(t.week) || 0);
+    if (t.month != null) floor = Math.max(floor, Number(t.month) || 0);
+    if (t.total != null) t.total = Math.max(Number(t.total) || 0, floor);
+    return t;
   }
 
   // نبضة «متصل الآن»: عدّاد لكل نافذة 5 دقائق، ويُجمع آخر 3 نوافذ (15 دقيقة) عند العرض
@@ -4594,6 +4861,8 @@
     Promise.all([liveP, remoteP]).then(function (out) {
       if (req !== state.statsReq) return;
       var live = out[0], remote = out[1];
+      normalizeVisitTotals(live);
+      if (remote && remote.totals) normalizeVisitTotals(remote.totals);
       var onParts = live.online.filter(function (v) { return v != null; });
       live.now = onParts.length ? onParts.reduce(function (a, b) { return a + b; }, 0) : null;
       var hasLive = live.today != null || live.week != null || live.month != null || live.total != null || live.now != null;
@@ -4751,6 +5020,7 @@
     state.navDepth = 0;
     bindAudio();
     bindUi();
+    initLongPressTips();
     setupMediaSession();
     bindHash();
     loadLocalData();

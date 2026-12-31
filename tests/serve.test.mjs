@@ -32,7 +32,7 @@ test('serve.mjs: يخدم الملفات المنشورة فقط ويحمي ال
       return { status: res.status, text, headers: res.headers };
     };
 
-    for (const p of ['/', '/index.html', '/app.js', '/rss.js', '/theme.js', '/styles.css', '/catalog.json', '/search-index.json', '/assets/logo-mark.jpg', '/fonts/aref-ruqaa-700-arabic.woff2']) {
+    for (const p of ['/', '/index.html', '/app.js', '/share-links.js', '/rss.js', '/theme.js', '/styles.css', '/catalog.json', '/search-index.json', '/assets/logo-mark.jpg', '/fonts/aref-ruqaa-700-arabic.woff2']) {
       const r = await get(p);
       assert.equal(r.status, 200, p);
       assert.equal(r.headers.get('x-content-type-options'), 'nosniff', p);

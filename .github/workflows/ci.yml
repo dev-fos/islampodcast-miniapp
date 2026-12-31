@@ -31,6 +31,7 @@ jobs:
           node --check rss.js
           node --check theme.js
           node --check stats-keys.js
+          node --check share-links.js
           node --check serve.mjs
           node --check scripts/build-catalog.mjs
           node --check scripts/check-catalog.mjs

@@ -39,7 +39,7 @@ const TYPES = {
 };
 
 // الملفات المنشورة في جذر التطبيق + المجلدان العامان assets/ وfonts/
-const ROOT_FILES = new Set(['index.html', 'app.js', 'rss.js', 'theme.js', 'styles.css', 'catalog.json', 'search-index.json', 'stats.json', 'stats-keys.js']);
+const ROOT_FILES = new Set(['index.html', 'app.js', 'rss.js', 'theme.js', 'styles.css', 'catalog.json', 'search-index.json', 'stats.json', 'stats-keys.js', 'share-links.js']);
 const PUBLIC_DIRS = new Set(['assets', 'fonts']);
 
 function resolvePublicPath(rawUrl) {

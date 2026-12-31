@@ -483,12 +483,12 @@ body.sheet-open .view { padding-bottom: 40px; }
 }
 .ep-row:hover { background: var(--surface-2); border-color: var(--border-strong); }
 .ep-main {
-  flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: start;
-  padding: 12px 14px; min-height: 66px; background: transparent; transition: background .15s ease;
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; text-align: start;
+  padding: 11px 10px; min-height: 66px; background: transparent; transition: background .15s ease;
 }
 .ep-main:active { background: var(--surface-3); }
 .ep-act {
-  width: 42px; flex: none; align-self: stretch; display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; flex: none; align-self: stretch; display: inline-flex; align-items: center; justify-content: center;
   color: var(--muted); transition: color .15s ease, background .15s ease, transform .12s ease;
 }
 .ep-act .icon { width: 20px; height: 20px; }
@@ -500,14 +500,14 @@ body.sheet-open .view { padding-bottom: 40px; }
 .ep-fav[aria-pressed='true'] .ic-heart-on, #sheetFavBtn[aria-pressed='true'] .ic-heart-on { display: block; }
 .ep-fav[aria-pressed='true'] .ic-heart, #sheetFavBtn[aria-pressed='true'] .ic-heart { display: none; }
 .ep-index {
-  width: 34px; height: 34px; flex: none; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; flex: none; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center;
   font-size: .8rem; font-weight: 600; color: var(--muted); background: var(--surface-3);
 }
 .ep-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .ep-title { font-size: .93rem; font-weight: 500; color: var(--text); line-height: 1.6; overflow-wrap: anywhere; }
 .ep-dur { font-size: .77rem; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
 .ep-dur .icon { width: 13px; height: 13px; }
-.ep-state { width: 34px; height: 34px; flex: none; display: inline-flex; align-items: center; justify-content: center; color: var(--gold); }
+.ep-state { width: 30px; height: 30px; flex: none; display: inline-flex; align-items: center; justify-content: center; color: var(--gold); }
 .ep-state .icon { width: 20px; height: 20px; opacity: .75; }
 .ep-state .icon-play { display: inline-block; }
 .ep-row:hover .ep-state .icon-play { opacity: 1; }
@@ -931,9 +931,12 @@ body.sheet-open .toast { bottom: calc(18px + var(--safe-bottom) + var(--content-
   .mini-actions { gap: 0; }
   .mini-main { gap: 8px; padding: 4px 2px; }
   .mini-art { width: 40px; height: 40px; border-radius: 10px; }
-  .ep-act { width: 38px; }
-  .ep-main { padding: 10px 10px; gap: 9px; }
-  .ep-index { width: 30px; height: 30px; }
+  .ep-act { width: 34px; }
+  .ep-act .icon { width: 18px; height: 18px; }
+  .ep-main { padding: 9px 8px; gap: 7px; }
+  .ep-index { width: 28px; height: 28px; border-radius: 9px; }
+  .ep-state { width: 26px; height: 26px; }
+  .ep-state .icon { width: 18px; height: 18px; }
   .sheet-inner { padding-inline: 14px; }
   .tool-btn { font-size: .76rem; padding-inline: 6px; gap: 4px; }
   .pill-btn { padding-inline: 10px; font-size: .78rem; }
@@ -1260,3 +1263,45 @@ body.sheet-open .toast { bottom: calc(18px + var(--safe-bottom) + var(--content-
 .offline-item-del { width: 42px; color: var(--muted); }
 .offline-item-del:hover { color: var(--danger); background: var(--danger-bg); }
 .offline-empty { font-size: .76rem; color: var(--muted); line-height: 1.65; }
+
+/* ==========================================================================
+   الإصدار 2.1: المشاركة + تلميح الضغط المطوّل على الأزرار الأيقونية
+   ========================================================================== */
+
+/* أدوات رأس صفحة الشخصية (مشاركة + مفضلة) */
+.hero-tools {
+  position: absolute; top: 12px; inset-inline-end: 12px; z-index: 2;
+  display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px;
+  max-width: calc(100% - 24px);
+}
+.hero-tools .hero-fav { position: static; top: auto; inset-inline-end: auto; }
+.hero-share { background: rgba(8, 22, 16, .5); }
+.hero-share:hover { border-color: var(--gold); color: #fff3d4; }
+
+/* زر مشاركة ملف داخل صف الحلقة */
+.ep-share { color: var(--text-2); }
+
+/* منع قائمة السياق/تحديد النص عند الضغط المطوّل على الأزرار الأيقونية */
+.icon-btn, .ep-act, .mini-btn, .ctrl-btn, .play-btn, .sheet-close,
+.stats-refresh, .resume-del, .offline-item-del, .back-btn {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* فقاعة التلميح: تُنشأ ديناميكيًا وتوضع فوق الزر أو تحته حسب المساحة */
+.longpress-tip {
+  position: fixed; z-index: 300; left: 0; top: 0;
+  max-width: min(260px, calc(100vw - 16px));
+  padding: 8px 12px; border-radius: 12px;
+  background: var(--surface-3); color: var(--text);
+  border: 1px solid var(--border-strong); box-shadow: var(--shadow);
+  font-size: .82rem; font-weight: 500; line-height: 1.55; text-align: center;
+  overflow-wrap: anywhere; pointer-events: none;
+  opacity: 0; transform: translateY(4px);
+  transition: opacity .16s ease, transform .16s ease;
+}
+.longpress-tip.is-on { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .longpress-tip { transition: none; }
+}

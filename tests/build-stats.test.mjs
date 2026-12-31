@@ -149,6 +149,43 @@ test('buildStats: يقتصر فحص الملفات على أكثر maxFilePlayli
   assert.deepEqual(out.files.map((r) => r.playlistId), ['a/p1.xml']);
 });
 
+test('buildStats: الإجمالي لا يقلّ عن أكبر فترة (اليوم/الأسبوع/الشهر) عند تأخّر visits_total', async () => {
+  const now = Date.UTC(2026, 11, 29, 9, 0);
+  const pk = SK.periodKeys(now);
+  const C = miniCandidates();
+  // الحالة المرصودة: الشهر 11 والإجمالي 9 (نبضة visits_total ضاعت)
+  const counts = { [pk.day]: 2, [pk.week]: 7, [pk.month]: 11, [VISITS_TOTAL_KEY]: 9 };
+  const out = await buildStats({ candidates: C, client: fakeClient(counts), now, top: 10, maxFilePlaylists: 0 });
+  assert.deepEqual(out.totals, { today: 2, week: 7, month: 11, total: 11 });
+  // الإجمالي الأكبر يبقى كما هو
+  counts[VISITS_TOTAL_KEY] = 4000;
+  const out2 = await buildStats({ candidates: C, client: fakeClient(counts), now, top: 10, maxFilePlaylists: 0 });
+  assert.equal(out2.totals.total, 4000);
+});
+
+test('stats fix: نبضات الزيارة تُرسل فورًا وبالتوازي مع keepalive ولا تُعرض فترة أكبر من الإجمالي', () => {
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+  const fn = (start, end) => {
+    const a = src.indexOf(start);
+    assert.ok(a >= 0, 'لم يُعثر على ' + start);
+    const b = src.indexOf(end, a + start.length);
+    assert.ok(b > a, 'لم يُعثر على نهاية ' + start);
+    return src.slice(a, b);
+  };
+  const sendHit = fn('function statsSendHit(', '// طابور إرسال متسلسل');
+  assert.ok(sendHit.includes('keepalive: true'), 'statsSendHit يستخدم keepalive');
+  assert.ok(sendHit.includes('res.status === 429 || res.status >= 500'), 'يعيد المحاولة عند 429/5xx');
+  assert.ok(sendHit.includes('STATS_HIT_RETRY_MS * attempt'), 'تراجع زمني بين المحاولات');
+  const visit = fn('function statsRecordVisit(', 'function normalizeVisitTotals(');
+  assert.ok(visit.includes('[p.day, p.week, p.month, \'visits_total\']'), 'الزيارة ترسل المفاتيح الأربعة');
+  assert.ok(visit.includes('statsSendHit(visitKeys[i])'), 'إرسال فوري متوازٍ لكل نبضة زيارة');
+  assert.ok(!visit.includes('statsHit('), 'لم تعد الزيارة تمرّ على الطابور المتسلسل');
+  const norm = fn('function normalizeVisitTotals(', '// نبضة «متصل الآن»');
+  assert.ok(norm.includes('Math.max(Number(t.total) || 0, floor)'), 'رفع الإجمالي إلى أكبر فترة');
+  assert.ok(src.includes('normalizeVisitTotals(live);'));
+  assert.ok(src.includes('if (remote && remote.totals) normalizeVisitTotals(remote.totals);'));
+});
+
 test('createCounterClient: 404=0، ويتعامل مع 429 والقيم غير الصالحة، ويوقف عند فشل متكرر', async () => {
   const calls = [];
   const waits = [];

@@ -241,15 +241,19 @@ export async function buildStats(opts) {
   }
   const files = topWithCount(fileRows, top).map((r) => ({ playlistId: r.playlistId, index: r.index, title: r.title, playlistTitle: r.playlistTitle, count: r.count }));
 
+  // الإجمالي يجب ألا يقلّ عن أي فترة أحدث منه (ضوضاء/تأخّر في نبضة visits_total قد تجعل الشهر أكبر منه)
+  const totalsOut = {
+    today: Math.round(totals.today || 0),
+    week: Math.round(totals.week || 0),
+    month: Math.round(totals.month || 0),
+    total: Math.round(totals.total || 0),
+  };
+  totalsOut.total = Math.max(totalsOut.total, totalsOut.today, totalsOut.week, totalsOut.month);
+
   return {
     version: STATS_VERSION,
     generatedAt: new Date(now).toISOString(),
-    totals: {
-      today: Math.round(totals.today || 0),
-      week: Math.round(totals.week || 0),
-      month: Math.round(totals.month || 0),
-      total: Math.round(totals.total || 0),
-    },
+    totals: totalsOut,
     personalities,
     playlists,
     files,
