@@ -1,20 +1,20 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-30T06:27:51.129Z",
+  "generatedAt": "2026-12-31T10:53:36.837Z",
   "source": {
     "repo": "dev-fos/islampodcast",
     "branch": "main",
     "url": "https://github.com/dev-fos/islampodcast",
     "license": "MIT",
     "channelUrl": "https://t.me/islampodcast1",
-    "treeSha": "a79ad4a8520ba3f64b7a9247ef0d04e19cd8837d",
+    "treeSha": "5a1747fb6880e3e135038643f849a989a370beca",
     "opmlSha": "df793d00aa45be939538b877f9128ed845b70ee2"
   },
   "stats": {
     "personalities": 16,
     "personalityPlaylists": 829,
-    "personalityEpisodes": 22268,
-    "personalityDurationSec": 44847538,
+    "personalityEpisodes": 22270,
+    "personalityDurationSec": 44852829,
     "quranReaders": 14,
     "quranSurahs": 1511
   },
@@ -8917,15 +8917,15 @@
               "id": "عبدالرزاق-البدر/التفسير-وعلوم-القرآن/شرح-تفسير-السعدي-(تيسير-الكريم-الرحمن-في-تفسير-كلام-المنان).xml",
               "title": "شرح تفسير السعدي",
               "cover": "https://d3wo5wojvuv7l.cloudfront.net/t_rss_itunes_square_1400/images.spreaker.com/original/8f275333de429c9ced6128a8dff756e3.jpg",
-              "sha": "1c59818492d2c683e8502c66313411558a8206b5",
-              "episodeCount": 489,
-              "durationSec": 1156426
+              "sha": "c4902809ac3dd0802e003db1b3eb6c353b396d93",
+              "episodeCount": 491,
+              "durationSec": 1161717
             }
           ],
           "counts": {
             "playlists": 1,
-            "episodes": 489,
-            "durationSec": 1156426
+            "episodes": 491,
+            "durationSec": 1161717
           }
         },
         {
@@ -9007,8 +9007,8 @@
       ],
       "counts": {
         "playlists": 14,
-        "episodes": 1591,
-        "durationSec": 3567165
+        "episodes": 1593,
+        "durationSec": 3572456
       }
     },
     {
