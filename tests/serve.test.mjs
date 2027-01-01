@@ -32,7 +32,7 @@ test('serve.mjs: يخدم الملفات المنشورة فقط ويحمي ال
       return { status: res.status, text, headers: res.headers };
     };
 
-    for (const p of ['/', '/index.html', '/app.js', '/share-links.js', '/rss.js', '/theme.js', '/styles.css', '/catalog.json', '/search-index.json', '/assets/logo-mark.jpg', '/fonts/aref-ruqaa-700-arabic.woff2']) {
+    for (const p of ['/', '/index.html', '/app.js', '/share-links.js', '/sw.js', '/rss.js', '/theme.js', '/styles.css', '/catalog.json', '/search-index.json', '/assets/logo-mark.jpg', '/fonts/aref-ruqaa-700-arabic.woff2']) {
       const r = await get(p);
       assert.equal(r.status, 200, p);
       assert.equal(r.headers.get('x-content-type-options'), 'nosniff', p);
@@ -42,6 +42,8 @@ test('serve.mjs: يخدم الملفات المنشورة فقط ويحمي ال
     assert.match(html.text, /إسلام بودكاست/);
     assert.match(html.headers.get('content-security-policy') || '', /default-src 'self'/);
     assert.match(html.headers.get('content-security-policy') || '', /script-src 'self' https:\/\/telegram\.org/);
+    assert.match(html.headers.get('content-security-policy') || '', /worker-src 'self'/);
+    assert.match((await get('/sw.js')).headers.get('content-type'), /javascript/);
     assert.equal(html.headers.get('referrer-policy'), 'no-referrer');
     // سياسة CSP في meta تطابق رأس السيرفر، ولا توجد سكربتات أو معالجات أحداث مضمّنة
     assert.equal(html.text.includes('http-equiv="Content-Security-Policy"'), true);

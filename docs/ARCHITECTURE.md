@@ -8,9 +8,10 @@
 GitHub Actions (repository_dispatch عند تحديث OPML + يومي احتياطي) ──► scripts/build-catalog.mjs ──► catalog.json + search-index.json + sync-report.json
 GitHub Actions (يوميًا) ──► scripts/build-stats.mjs ──GET──► Abacus (عدّادات مجهولة) ──► stats.json
                                                               │
-GitHub Pages ◄── index.html + theme.js + styles.css + app.js + share-links.js + rss.js + stats-keys.js + catalog.json + search-index.json + stats.json + assets/ + fonts/
+GitHub Pages ◄── index.html + theme.js + styles.css + app.js + share-links.js + rss.js + stats-keys.js + sw.js + catalog.json + search-index.json + stats.json + assets/ + fonts/
                                                               │
-المستخدم في تيليجرام ──► app.js ──► fetch XML من raw.githubusercontent.com ──► rss.js (DOMParser)
+المستخدم في تيليجرام ──► sw.js (Service Worker: قوقعة التطبيق والكتالوج والخطوط والصور في Cache Storage؛ شبكة أولًا ثم الكاش)
+                              └──► app.js ──► fetch XML من raw.githubusercontent.com ──► rss.js (DOMParser)
                               ├──► share-links.js (روابط المشاركة وstartapp — نقي بلا DOM)
                               ├──► fetch search-index.json (عند أول بحث فقط)
                               ├──► fetch stats.json + Abacus hit/get (الإحصاءات المجهولة)
@@ -34,7 +35,8 @@ GitHub Pages ◄── index.html + theme.js + styles.css + app.js + share-links
 | `index.html` | الهيكل الثابت: CSP، سبايت أيقونات SVG، الشريط العلوي (المفضلة/الإعدادات/المظهر)، المشغّل المصغّر، ورقة المشغّل، ورقة مؤقّت النوم، ورقة الإعدادات، التوست |
 | `theme.js` | قراءة السمة من `localStorage` قبل تحميل CSS (يمنع وميض الثيم) |
 | `styles.css` | كل التنسيق: متغيرات CSS للسمتين، RTL، استجابة، أوضاع العرض الثلاثة (`mode-large`/`mode-medium`/`mode-list`)، ورقة الإعدادات والإحصاءات، فقاعة التلميح `.longpress-tip`، `@supports` لبدائل `color-mix` و`aspect-ratio`، `prefers-reduced-motion`، `html.low-fx` |
-| `app.js` | كل منطق التطبيق داخل IIFE واحد: الحالة، التوجيه بالـ hash، العرض والقوالب، المشغّل الصوتي، البحث، المفضلة (حلقات/شخصيات/قوائم)، الاستئناف المتعدد، الاستماع دون اتصال (Cache Storage + فهرس محلي)، الإعدادات، الإحصاءات، المشاركة وتلميح الضغط المطوّل، المزامنة، تكامل تيليجرام |
+| `app.js` | كل منطق التطبيق داخل IIFE واحد: الحالة، التوجيه بالـ hash، العرض والقوالب، المشغّل الصوتي، البحث، المفضلة (حلقات/شخصيات/قوائم)، الاستئناف المتعدد، الاستماع دون اتصال (Cache Storage + فهرس محلي)، الإعدادات، الإحصاءات، المشاركة وتلميح الضغط المطوّل، تسجيل Service Worker وشريط النسخة المحفوظة (`registerShellWorker`/`setNetworkBanner`/`refreshCatalog`)، المزامنة، تكامل تيليجرام |
+| `sw.js` | Service Worker لقوقعة التطبيق دون اتصال: تثبيت مسبق لملفات القوقعة والكتالوج وكل الخطوط والصور، استراتيجيات الشبكة/الكاش، ترويسة `X-Islam-Offline`، تنظيف الكاشات القديمة |
 | `stats-keys.js` | مولّد مفاتيح الإحصاءات المجزّأة (UMD: `globalThis.IslamStatsKeys`) — يُحمَّل قبل `app.js` ويستورده `scripts/build-stats.mjs` |
 | `share-links.js` | روابط المشاركة وstartapp (UMD: `globalThis.IslamShareLinks` بلا DOM): `tmeStartapp`، `shareUrl`، `playlistParam`، `episodeParam` (بصيغة `pl_<sha>_<index>`)، `resolveStartappParam` — يُحمَّل قبل `app.js` ويستورده اختبار `share-links.test.mjs` |
 | `rss.js` | محلّل خلاصات RSS 2.0 / Atom / RDF عبر `DOMParser` مع تعقيم الروابط، وتسجيل `window.IslamRss` و`globalThis.IslamRss` |
@@ -89,7 +91,7 @@ GitHub Pages ◄── index.html + theme.js + styles.css + app.js + share-links
 
 ### حالة العميل (`app.js`)
 
-- `state` كائن واحد: المسار الحالي و`routeToken` (لمنع تسابق الطلبات)، كاش الخلاصات `feeds` (Map من `Promise`)، `episodes`، قائمة الانتظار `queue` + `qIndex` + `queueKey`، أعلام التشغيل (`playing/loading/error/seeking`)، `pendingSeek`/`lastStartAt`/`httpTried`، البحث (`search` مع فهرس الحلقات المحمّل وأعلام التحميل/الفشل)، `pendingEpisode`، المفضلة `favs`/`favMap` (حلقات) و`favPersonalities`/`favPersonalitySet`/`favPersonalitiesAt` و`favPlaylists`/`favPlaylistMap`/`favPlaylistsAt`، الاستئناف `resumes`/`resumesAt`/`resumeReq`/`resumeDismissed`، الإعدادات (`speed`/`repeat`/`shuffle`/`timerEnd`/`timerMin`/`showImages`/`cardMode`)، الإحصاءات (`statsOpen`/كاش القراءة/طابور العدّادات)، والاستماع دون اتصال (`offlineItems`/`offlineMap`/`offlineSaving`/`offlineAbort`/`offlineEpoch`/`offlineJob`/`offlinePlayUrl`/`playSeq`/`offlineEstRev`/`offlineClearTimer`/`offlineClearArmed`).
+- `state` كائن واحد: المسار الحالي و`routeToken` (لمنع تسابق الطلبات)، كاش الخلاصات `feeds` (Map من `Promise`)، `episodes`، قائمة الانتظار `queue` + `qIndex` + `queueKey`، أعلام التشغيل (`playing/loading/error/seeking`)، `pendingSeek`/`lastStartAt`/`httpTried`، البحث (`search` مع فهرس الحلقات المحمّل وأعلام التحميل/الفشل)، `pendingEpisode`، المفضلة `favs`/`favMap` (حلقات) و`favPersonalities`/`favPersonalitySet`/`favPersonalitiesAt` و`favPlaylists`/`favPlaylistMap`/`favPlaylistsAt`، الاستئناف `resumes`/`resumesAt`/`resumeReq`/`resumeDismissed`، الإعدادات (`speed`/`repeat`/`shuffle`/`timerEnd`/`timerMin`/`showImages`/`cardMode`)، الإحصاءات (`statsOpen`/كاش القراءة/طابور العدّادات)، والاستماع دون اتصال (`offlineItems`/`offlineMap`/`offlineSaving`/`offlineAbort`/`offlineEpoch`/`offlineJob`/`offlinePlayUrl`/`playSeq`/`offlineEstRev`/`offlineClearTimer`/`offlineClearArmed`)، وقوقعة التطبيق دون اتصال (`offlineCatalog`/`catalogRefreshing`).
 - **الإعدادات (`showImages`, `cardMode`)**: الحالة الافتراضية `showImages=true` و`cardMode='large'`؛ `applySettingsToDom()` تضبط `html[data-card-mode]` و`home-grid.mode-*`، و`rerenderForDisplayPrefs()` تعيد رسم الرئيسية/المفضلة/صفحة الشخصية عند التغيير (داخل الورقة تُحدَّث شبكة الرئيسية عبر `refreshHomeGrid()` دون لمس حقل البحث). `setCardMode`/`setShowImages` تحفظان محليًا وتبدآن مزامنة سحابية.
 - كل القوالب HTML تُبنى كنصوص وتُمرَّر عبر `esc()` (تهريب `& < > " '`). الروابط تُمرَّر عبر قائمة سماح `http/https`.
 
@@ -103,6 +105,7 @@ GitHub Pages ◄── index.html + theme.js + styles.css + app.js + share-links
 | `islampodcast_visit_v1` | localStorage | طابع وقت آخر زيارة محتسبة (لمنع التكرار خلال 30 دقيقة) |
 | `islampodcast_offline_v1` | localStorage | فهرس الملفات المحفوظة للاستماع دون اتصال: `[{url,title,playlistId,playlistKind,playlistTitle,index,size,mime,savedAt}]` (حتى 1000، الأحدث أولًا، لا يُزامن) |
 | `islampodcast-audio-v1` | Cache Storage | استجابات الملفات الصوتية كاملة (بمفتاح الرابط المطبَّع `https`) مع `Content-Type`/`Content-Length` |
+| `islampodcast-shell-v1` | Cache Storage | قوقعة التطبيق الثابتة (HTML/CSS/JS والكتالوج والخطوط والصور، و`search-index.json` بعد أول بحث ناجح) — يديرها `sw.js` فقط |
 | `islampodcast_v1_meta` | CloudStorage | `{n, updatedAt, gen}` — عدد الأجزاء وآخر تعديل ووسم الجيل |
 | `islampodcast_v1_p_<gen>_<i>` | CloudStorage | أجزاء الحمولة (JSON مُرمَّز بـ `encodeURIComponent`، كل جزء ≤ 3500 حرف) |
 | `islampodcast_v1_part_<i>` | CloudStorage | التنسيق القديم (قراءة فقط للتوافق عند غياب `gen`) |
@@ -114,6 +117,21 @@ GitHub Pages ◄── index.html + theme.js + styles.css + app.js + share-links
 - **تصنيف الأخطاء** (`offlineReasonFromError`): `unsupported` (لا Cache Storage/Response/URL.createObjectURL)، `invalid`، `busy`، `limit`، `http` (رد غير ناجح)، `timeout`، `quota` (QuotaExceededError)، `empty`، `aborted`، وإلا `cors`/`network` — ولكل حالة رسالة عربية في `offlineErrorMessage` تُعرض في توست مع `haptic('error')`، ولا يبقى أثر جزئي (يُحذف مفتاح الكاش عند الفشل). ملفات المصادر التي لا ترسل `Access-Control-Allow-Origin` تفشل هنا فقط؛ تشغيلها المباشر بالشبكة يبقى يعمل كما هو.
 - **الواجهة**: `#offlinePlaylistBtn` في رأس القائمة (حالات `idle/partial/saving/cached` عبر `data-offline-state` وتحديث `syncOfflineButtons`)، وزر `.ep-offline` في كل صف حلقة (`aria-pressed` + أيقونتا `#i-offline`/`#i-check` + دوران أثناء الحفظ)، و`#sheetOfflineBtn` في ورقة المشغّل (`updateSheetOffline`)، وقسم `#offlineTitle` في الإعدادات (`syncOfflineSettings` يعرض الملخص والحجم و`navigator.storage.estimate` عند توفّره والقائمة وأزرار الحذف و`#offlineClearAll` بتأكيد خطوتين داخل الزر نفسه دون `window.confirm`).
 - **التشغيل**: في `playIndex` إن كان الرابط محفوظًا يُقرأ الـ Blob من الكاش (`offlineGetBlob`) ويُشتق له `blob:` URL عبر `URL.createObjectURL` مع حماية تسابق بـ `state.playSeq`؛ يبقى الرابط الأصلي في `audio.dataset.src` بينما يُحفظ الـ blob URL في `state.offlinePlayUrl` ويُحرَّر بـ `URL.revokeObjectURL` عند تغيير المصدر (`setAudioSource`) أو `stopPlayback`. إن غاب الكاش/تلف أو فشل تشغيل الـ blob يرجع المشغّل تلقائيًا إلى رابط الشبكة ثم إلى مسار ترقية http → https المعتاد.
+
+### قوقعة التطبيق دون اتصال (`sw.js`)
+
+- **التسجيل**: `registerShellWorker()` في `boot()` يسجّل `sw.js` بنطاق `./` عند توفّر `navigator.serviceWorker` وفي سياق آمن فقط، بصمت ودون تعطيل التطبيق عند الفشل. العامل ينشط فورًا (`skipWaiting`) ويستحوذ على الصفحات المفتوحة (`clients.claim`).
+- **التثبيت المسبق**: `SHELL_FILES` (`index.html`, `styles.css`, `theme.js`, `rss.js`, `stats-keys.js`, `share-links.js`, `app.js`, `catalog.json`) + `FONT_FILES` (10 خطوط woff2) + `IMAGE_FILES` (21 صورة في `assets/`) عبر `fetch(new Request(url, {cache:'reload', credentials:'omit'}))`، ويفشل التثبيت كله إذا فشل أي ملف من `CORE_FILES` (`index.html`, `styles.css`, `app.js`, `catalog.json`) حتى لا تُحفظ قوقعة ناقصة. `search-index.json` ليس ضمن التثبيت المسبق بل يُحفظ وقت التشغيل عند أول جلب ناجح.
+- **الكاشات**: `CACHE_PREFIX = 'islampodcast-shell-'` و`CACHE_NAME = CACHE_PREFIX + 'v1'`. عند التفعيل تُحذف الكاشات التي تبدأ بالبادئة فقط وليست الحالية؛ لا يلمس العامل `islampodcast-audio-v1` ولا أي كاش آخر (تغيير إصدار القوقعة = رفع `v1` في `sw.js`).
+- **الاستراتيجيات** (طلبات GET فقط، ضمن نطاق العامل، ونفس الأصل فقط — الطلبات الخارجية و`Range` تُترك للمتصفح):
+  - تنقّل الصفحة (`request.mode === 'navigate'` أو `index.html`): شبكة أولًا بمهلة 4.5 ثانية ثم `index.html` من الكاش.
+  - `catalog.json`: شبكة أولًا بمهلة 3.5 ثانية؛ عند الرجوع للكاش يُعاد بناء الرد بترويسة `X-Islam-Offline: 1`؛ الشبكة الفاشلة مع كاش تُحدَّث في الخلفية عبر `event.waitUntil` إن نجحت لاحقًا.
+  - `search-index.json`: شبكة أولًا بمهلة 5 ثوانٍ ثم الكاش مع حفظ النسخة الجديدة عند النجاح.
+  - ملفات القوقعة (JS/CSS): شبكة أولًا بمهلة 3 ثوانٍ ثم الكاش.
+  - `assets/*` و`fonts/*`: كاش أولًا مع إعادة تحقق خلفية (`stale-while-revalidate`).
+  - `stats.json` و`sync-report.json` وطلبات غير GET: لا يتدخّل فيها العامل إطلاقًا.
+  - بلا كاش وفشل شبكة: رد `503 Offline` فارغ بدل خطأ غير معالَج.
+- **الجانب التطبيقي**: `fetchCatalog()` يعيد `{cat, fromCache}` حيث `fromCache` من ترويسة `X-Islam-Offline`؛ `state.offlineCatalog` يحفظ الحالة و`setNetworkBanner('stale'|'offline'|'retrying'|'')` يضبط `#offlineBanner` و`#offlineBannerText`. زر `#offlineRetry` وحدث `online` يستدعيان `refreshCatalog()` الذي يعيد جلب الكتالوج ويعيد رسم الرئيسية (ما لم يكن حقل البحث مركَّزًا) ويخفي الشريط برسالة «تم تحديث المكتبة»، وعند الفشل يبقى الشريط. التسمية تُضبط بـ `textContent` (لا HTML).
 
 ### المزامنة السحابية (نسخ-عند-الكتابة)
 
@@ -180,6 +198,6 @@ GitHub Pages ◄── index.html + theme.js + styles.css + app.js + share-links
 
 ## التوافق
 
-- **المتصفحات/WebView**: يعتمد على ميزات حديثة لكن مع بدائل: `color-mix` له بدائل متغيرات CSS، `aspect-ratio` له `@supports not`، `dvh` معه `vh` كسُلّم، `inert` يُضبط كخاصية DOM (يتجاهله المتصفح القديم بهدوء دون كسر)، `AbortController` و`getItems`/`getKeys` تُفحص قبل الاستخدام. الاستماع دون اتصال يُفحص توفّره (`offlineSupported`: `caches` + `Response` + `URL.createObjectURL`) وتُخفى أزراره في البيئات غير المدعومة، ويعمل فقط في السياق الآمن (https) وفقط للخوادم التي تسمح بـ CORS.
+- **المتصفحات/WebView**: يعتمد على ميزات حديثة لكن مع بدائل: `color-mix` له بدائل متغيرات CSS، `aspect-ratio` له `@supports not`، `dvh` معه `vh` كسُلّم، `inert` يُضبط كخاصية DOM (يتجاهله المتصفح القديم بهدوء دون كسر)، `AbortController` و`getItems`/`getKeys` تُفحص قبل الاستخدام. الاستماع دون اتصال يُفحص توفّره (`offlineSupported`: `caches` + `Response` + `URL.createObjectURL`) وتُخفى أزراره في البيئات غير المدعومة، ويعمل فقط في السياق الآمن (https) وفقط للخوادم التي تسمح بـ CORS. قوقعة التطبيق تُسجَّل فقط عند توفّر `navigator.serviceWorker` وفي السياق الآمن، وإن غاب Service Worker (WebView قديم أو نافذة خاصة) يعمل التطبيق عاديًا بالشبكة فقط دون شريط النسخة المحفوظة.
 - **iOS/Android**: ملفات صوتية عبر `<audio>` القياسي، `playsinline` غير مطلوب للصوت، والاستئناف بعد `NotAllowedError` يعرض «اضغط زر التشغيل للمتابعة». أزرار الوسائط عبر `Media Session` حيث تتوفر.
 - **روابط http**: عند فتح الموقع عبر HTTPS يمنع المتصفح المحتوى المختلط، لذا الترقية إلى https أساسية؛ والرجوع إلى http يفيد أساسًا في المعاينة المحلية أو إن سمح المتصفح.

@@ -278,6 +278,19 @@ body.sheet-open .view { padding-bottom: 40px; }
 .boot-error h1 { font-size: 1.2rem; color: var(--text); }
 .boot-error p { color: var(--muted); max-width: 46ch; }
 
+/* ---------- شريط النسخة المحفوظة (تعذّر تحديث المكتبة) ---------- */
+.offline-banner {
+  position: sticky; top: calc(var(--topbar-h) + var(--safe-top) + var(--content-top)); z-index: 39;
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 10px;
+  padding: 7px max(14px, var(--safe-right), var(--content-right)) 7px max(14px, var(--safe-left), var(--content-left));
+  background: var(--gold-soft); color: var(--text); border-bottom: 1px solid var(--line-gold-40);
+  font-size: .8rem; line-height: 1.6; text-align: center;
+}
+.offline-banner > .icon { width: 18px; height: 18px; flex: none; color: var(--gold); }
+.offline-banner-text { max-width: 54ch; }
+.offline-banner .btn { min-height: 32px; padding: 0 12px; font-size: .76rem; border-radius: 999px; flex: none; }
+.offline-banner .btn .icon { width: 16px; height: 16px; }
+
 /* ---------- أزرار ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;

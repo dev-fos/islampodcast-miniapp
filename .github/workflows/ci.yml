@@ -32,6 +32,7 @@ jobs:
           node --check theme.js
           node --check stats-keys.js
           node --check share-links.js
+          node --check sw.js
           node --check serve.mjs
           node --check scripts/build-catalog.mjs
           node --check scripts/check-catalog.mjs

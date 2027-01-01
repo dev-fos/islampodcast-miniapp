@@ -44,6 +44,8 @@
   var OFFLINE_KEY = 'islampodcast_offline_v1';
   var MAX_OFFLINE = 1000;
   var OFFLINE_IDLE_MS = 60000;
+  // قوقعة التطبيق دون اتصال (sw.js): هذه الترويسة تعني أن الكتالوج جاء من النسخة المحفوظة لتعذّر الشبكة
+  var SHELL_OFFLINE_HEADER = 'X-Islam-Offline';
   // إحصاءات مجهولة عبر عدّادات Abacus (بدون حسابات أو معرّفات شخصية)
   var STATS_NS = 'islampodcast-miniapp';
   var STATS_BASE = 'https://abacus.jasoncameron.dev';
@@ -75,6 +77,8 @@
     routeToken: 0,
     navDepth: 0,             // عمق التنقّل الداخلي في history لزر الرجوع
     booted: false,
+    offlineCatalog: false,   // الكتالوج المعروض من آخر نسخة محفوظة (تعذّر الوصول للشبكة)
+    catalogRefreshing: false,
     feeds: new Map(),        // مفتاح القائمة -> Promise<{items}>
     episodes: null,          // { key, node, kind, items, status, error }
     queue: [],
@@ -4996,6 +5000,105 @@
     });
   }
 
+  // ---------- قوقعة التطبيق دون اتصال (Service Worker + الكتالوج المحفوظ) ----------
+
+  function registerShellWorker() {
+    if (!('serviceWorker' in navigator)) return;
+    if (location.protocol !== 'https:' && location.protocol !== 'http:') return;
+    try {
+      navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function networkBannerEls() {
+    return { box: $('#offlineBanner'), text: $('#offlineBannerText'), retry: $('#offlineRetry') };
+  }
+
+  // mode: 'stale' (تعذّر تحديث المكتبة) | 'offline' (انقطع الاتصال بعد الإقلاع) | 'retrying' | '' (إخفاء)
+  function setNetworkBanner(mode) {
+    var els = networkBannerEls();
+    if (!els.box) return;
+    if (!mode) { els.box.hidden = true; return; }
+    var msg = 'تعذّر تحديث المكتبة — تُعرض آخر نسخة محفوظة على جهازك.';
+    if (mode === 'offline') msg = 'انقطع الاتصال بالإنترنت — سيُعاد التحديث تلقائيًا عند عودته.';
+    else if (mode === 'retrying') msg = 'جارٍ تحديث المكتبة…';
+    if (els.text) els.text.textContent = msg;
+    els.box.hidden = false;
+  }
+
+  function normalizeCatalog(cat) {
+    if (!cat || typeof cat !== 'object') throw new Error('ملف الكتالوج غير مكتمل');
+    // توافق مؤقت مع كتالوج قديم قبل إعادة تسمية البنية
+    if (!Array.isArray(cat.personalities) && Array.isArray(cat.sheikhs)) {
+      cat.personalities = cat.sheikhs.map(function (n) {
+        if (n && n.type === 'sheikh') n.type = 'personality';
+        if (n && typeof n.id === 'string' && n.id.indexOf('sheikh:') === 0) n.id = 'personality:' + n.id.slice(7);
+        return n;
+      });
+    }
+    if (!Array.isArray(cat.personalities)) throw new Error('ملف الكتالوج غير مكتمل');
+    return cat;
+  }
+
+  // يعيد { cat, fromCache }؛ fromCache=true عندما يخدم Service Worker النسخة المحفوظة لتعذّر الشبكة
+  function fetchCatalog() {
+    return fetch('catalog.json', { cache: 'no-cache' }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var fromCache = false;
+      try { fromCache = res.headers.get(SHELL_OFFLINE_HEADER) === '1'; } catch (e) {}
+      return res.json().then(function (cat) {
+        return { cat: normalizeCatalog(cat), fromCache: fromCache };
+      });
+    });
+  }
+
+  // عند عودة الشبكة أو ضغط «إعادة المحاولة» في شريط النسخة المحفوظة: نجلب الكتالوج من الشبكة ونخفي الشريط عند النجاح فقط
+  function refreshCatalog() {
+    if (state.catalogRefreshing || !state.booted) return Promise.resolve(false);
+    state.catalogRefreshing = true;
+    var els = networkBannerEls();
+    if (els.retry) els.retry.disabled = true;
+    setNetworkBanner('retrying');
+    return fetchCatalog().then(function (res) {
+      if (res.fromCache) {
+        // ما زال الرابط غير قابل للوصول: نُبقي النسخة المحفوظة وشريط التنبيه
+        state.offlineCatalog = true;
+        setNetworkBanner('stale');
+        return false;
+      }
+      state.catalog = res.cat;
+      state.offlineCatalog = false;
+      setNetworkBanner('');
+      showToast('تم تحديث المكتبة');
+      // إعادة رسم الرئيسية فقط إن لم يكن المستخدم يكتب في البحث
+      var ae = document.activeElement;
+      if (state.route && state.route.name === 'home' && !(ae && ae.id === 'searchInput')) route();
+      return true;
+    }).catch(function () {
+      setNetworkBanner(state.offlineCatalog ? 'stale' : (navigator.onLine === false ? 'offline' : 'stale'));
+      return false;
+    }).then(function (ok) {
+      state.catalogRefreshing = false;
+      if (els.retry) els.retry.disabled = false;
+      return ok;
+    });
+  }
+
+  function bindNetworkBanner() {
+    var els = networkBannerEls();
+    if (els.retry) {
+      els.retry.addEventListener('click', function () { refreshCatalog(); });
+    }
+    window.addEventListener('online', function () {
+      if (state.catalogRefreshing || !state.booted) return;
+      if (state.offlineCatalog || (els.box && !els.box.hidden)) refreshCatalog();
+    });
+    window.addEventListener('offline', function () {
+      if (!state.booted || state.catalogRefreshing) return;
+      setNetworkBanner(state.offlineCatalog ? 'stale' : 'offline');
+    });
+  }
+
   function boot() {
     initTheme();
     try {
@@ -5029,23 +5132,16 @@
     startClock();
     initCloud();
     statsBoot();
+    bindNetworkBanner();
+    registerShellWorker();
 
-    fetch('catalog.json', { cache: 'no-cache' }).then(function (res) {
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.json();
-    }).then(function (cat) {
-      if (!cat || typeof cat !== 'object') throw new Error('ملف الكتالوج غير مكتمل');
-      // توافق مؤقت مع كتالوج قديم قبل إعادة تسمية البنية
-      if (!Array.isArray(cat.personalities) && Array.isArray(cat.sheikhs)) {
-        cat.personalities = cat.sheikhs.map(function (n) {
-          if (n && n.type === 'sheikh') n.type = 'personality';
-          if (n && typeof n.id === 'string' && n.id.indexOf('sheikh:') === 0) n.id = 'personality:' + n.id.slice(7);
-          return n;
-        });
-      }
-      if (!Array.isArray(cat.personalities)) throw new Error('ملف الكتالوج غير مكتمل');
-      state.catalog = cat;
+    fetchCatalog().then(function (res) {
+      state.catalog = res.cat;
       state.booted = true;
+      state.offlineCatalog = !!res.fromCache;
+      // كتالوج من النسخة المحفوظة بسبب تعذّر الشبكة: نُظهر شريطًا واضحًا بدل الإيهام بأن البيانات لايف
+      if (state.offlineCatalog) setNetworkBanner('stale');
+      else setNetworkBanner('');
       // رابط startapp يُطبَّق مرة واحدة عند الإقلاع ما لم يفتح المستخدم مسارًا داخليًا صريحًا (#/...)
       if (startapp && !hadRouteHash) {
         var startHash = resolveStartapp(startapp);
@@ -5058,7 +5154,7 @@
       view.innerHTML = '<div class="boot-error" role="alert">' +
         '<span class="state-icon" aria-hidden="true">' + icon('alert') + '</span>' +
         '<h1>تعذّر تحميل مكتبة إسلام بودكاست</h1>' +
-        '<p>تأكد من اتصالك بالإنترنت ثم أعد المحاولة. (' + esc(err && err.message ? err.message : 'خطأ غير معروف') + ')</p>' +
+        '<p>لم نتمكن من الوصول إلى المكتبة ولا توجد نسخة محفوظة على هذا الجهاز بعد. تأكد من اتصالك بالإنترنت ثم أعد المحاولة. (' + esc(err && err.message ? err.message : 'خطأ غير معروف') + ')</p>' +
         '<button class="btn btn-gold" type="button" id="bootRetry">' + icon('refresh') + '<span>إعادة المحاولة</span></button>' +
       '</div>';
       var b = $('#bootRetry');

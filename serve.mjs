@@ -20,7 +20,7 @@ const PORT = (() => {
 
 // نفس سياسة المحتوى في <meta> داخل index.html + رؤوس أمان إضافية للمعاينة المحلية
 // (ملاحظة: GitHub Pages لا يسمح برؤوس مخصصة، لذا meta هي الأساس في الإنتاج)
-const CSP = "default-src 'self'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' https: http: data: blob:; media-src 'self' https: http: blob:; connect-src 'self' https: http:; font-src 'self'; frame-src https://telegram.org blob:; child-src https://telegram.org blob:; object-src 'none'; base-uri 'self'; form-action 'none'";
+const CSP = "default-src 'self'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' https: http: data: blob:; media-src 'self' https: http: blob:; connect-src 'self' https: http:; worker-src 'self'; font-src 'self'; frame-src https://telegram.org blob:; child-src https://telegram.org blob:; object-src 'none'; base-uri 'self'; form-action 'none'";
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -39,7 +39,7 @@ const TYPES = {
 };
 
 // الملفات المنشورة في جذر التطبيق + المجلدان العامان assets/ وfonts/
-const ROOT_FILES = new Set(['index.html', 'app.js', 'rss.js', 'theme.js', 'styles.css', 'catalog.json', 'search-index.json', 'stats.json', 'stats-keys.js', 'share-links.js']);
+const ROOT_FILES = new Set(['index.html', 'app.js', 'rss.js', 'theme.js', 'styles.css', 'sw.js', 'catalog.json', 'search-index.json', 'stats.json', 'stats-keys.js', 'share-links.js']);
 const PUBLIC_DIRS = new Set(['assets', 'fonts']);
 
 function resolvePublicPath(rawUrl) {
